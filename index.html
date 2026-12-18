@@ -445,6 +445,8 @@
           <div class="choices"><label><input type="checkbox" id="optLan">direkt im WLAN (fragt nach der Kamera)</label></div>
           <div class="lbl">Bei Verzögerung</div>
           <div class="choices"><label><input type="checkbox" id="optPredict">eigene Ameise sofort bewegen</label></div>
+          <div class="lbl">Als Gastgeber</div>
+          <div class="choices"><label><input type="checkbox" id="optFair">Fairness-Ausgleich (eigene Tipps wie über WLAN)</label></div>
           <div class="lbl">Vollbild</div>
           <div class="choices"><label><input type="checkbox" id="optFs">automatisch</label></div>
         </div>
@@ -3754,7 +3756,7 @@ requestAnimationFrame(loop);
 // =====================================================================
 const NET = (() => {
   const $ = id => document.getElementById(id);
-  const VER = 1, PREFIX = 'drunkenant-v1-', BUILD = '19.12. 00:11';
+  const VER = 1, PREFIX = 'drunkenant-v1-', BUILD = '19.12. 00:27';
   const SEND_MS = 1000 / 45;              // so oft geht der Spielstand raus (bei schwacher Verbindung 30/s)
   const BTN = ['l', 'r', 'j', 't', 'k'];
   const store = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem('da_' + k)); localStorage.setItem('da_' + k, JSON.stringify(v)); } catch (err) { /* egal */ } return v; };
@@ -4533,7 +4535,8 @@ const NET = (() => {
     $('lobStart').classList.toggle('hidden', !host);
     $('lobStart').disabled = !ready;
     const slow = (host ? st.members.some(m => m.link && m.link.open && (m.link.kind === 'relay' || m.link.kind === 'net')) : st.host && (st.host.kind === 'relay' || st.host.kind === 'net'));
-    $('lobHint').textContent = slow ? 'Verbindung läuft nicht direkt im WLAN. Tipp: alle ins Router-WLAN – das Handy, das den Hotspot macht, kann sich meist nicht direkt verbinden.' : host ? (ready ? (st.phase === 'lobby' ? '' : 'Spiel läuft gerade.') : 'Tippe bei zwei Leuten auf „Links“ und „Rechts“.') : 'Warte auf den Gastgeber …';
+    const hostPlays = host && st.seats.includes(myId) && st.members.length > 1;
+    $('lobHint').textContent = slow ? 'Verbindung läuft nicht direkt im WLAN. Tipp: alle ins Router-WLAN – das Handy, das den Hotspot macht, kann sich meist nicht direkt verbinden.' : host ? (ready ? (st.phase === 'lobby' ? (hostPlays ? 'Am fairsten: ein drittes Gerät (Tablet, Laptop, altes Handy) eröffnet und schaut zu – dann haben beide Spieler die gleiche Verbindung.' : '') : 'Spiel läuft gerade.') : 'Tippe bei zwei Leuten auf „Links“ und „Rechts“.') : 'Warte auf den Gastgeber …';
   }
   document.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b || st.role !== 'host') return;
@@ -4552,6 +4555,10 @@ const NET = (() => {
     },
     dbgLinks: () => st.members.map(m => m.link ? [m.name, m.link.rel.readyState, m.link.rx, m.link.tx, m.link.rel.id, m.link.pc.connectionState] : [m.name, null]).concat(st.host ? [['host', st.host.rel.readyState, st.host.rx, st.host.tx, st.host.rel.id, st.host.pc.connectionState]] : []),
     dbg: () => ({snaps: snaps.length, offEst, jitter, lastK, ev: evIn.length, fx: cfx.length}),
+    fairDelay: c => {   // halbe Verbindungszeit des Gegners (max. 70 ms)
+      const opp = memberOf(st.seats[1 - c]);
+      return opp && !opp.host && opp.on && opp.rtt ? clamp(opp.rtt / 2 + 6, 0, 70) : 0;
+    },
     lanStop, lanEnabled: () => !store('lanNo'), setLan: on => { store('lanNo', !on); if (on) store('lanOk', false); },
     BUILD,
     get role() { return st.role; }, get phase() { return st.phase; },
@@ -4580,7 +4587,7 @@ var MOB = (() => {
   // Geräte-Einstellungen (gelten nur für dieses Handy)
   const S = {
     music: store.get('music', true), musicGuest: store.get('musicGuest', false), sfx: store.get('sfx', true),
-    gfx: store.get('gfx', 'auto'), predict: store.get('predict', true), lefty: store.get('lefty', false), vib: store.get('vib', true), fs: store.get('fs', true),
+    gfx: store.get('gfx', 'auto'), predict: store.get('predict', true), fair: store.get('fair', true), lefty: store.get('lefty', false), vib: store.get('vib', true), fs: store.get('fs', true),
   };
   let myName = store.get('name', null) || pick(NAME_POOL);
   const KEYMAP = [{l: 'KeyA', r: 'KeyD', j: 'KeyW', t: 'KeyS', k: 'KeyQ'}, {l: 'ArrowLeft', r: 'ArrowRight', j: 'ArrowUp', t: 'ArrowDown', k: 'Enter'}];
@@ -4670,6 +4677,7 @@ var MOB = (() => {
     drawScene(t);
     if (g.halo) drawKnauerVision(g.halo, g.time);
     ctx.restore();
+    drawWalls(t);
     // unterhalb der Welt: Erde als Knopf-Streifen
     const yb = cam.oy + H * z;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -4694,6 +4702,35 @@ var MOB = (() => {
       ctx.beginPath(); ctx.moveTo(x, ay); ctx.lineTo(x - 14, ay + 24); ctx.lineTo(x + 14, ay + 24); ctx.closePath(); ctx.fill(); ctx.stroke();
     }
   };
+  // Seitenwände: Holzbalken wie an der Decke, mit dezent herabrankenden Blättern; daneben ein sanfter Verlauf
+  function drawWalls(t) {
+    const z = cam.z, mw = cam.ox / z;   // Randbreite in Weltkoordinaten
+    if (mw < 2) return;
+    for (const sd of [0, 1]) {
+      const x0 = sd === 0 ? -mw : W, edge = sd === 0 ? 0 : W, dir = sd === 0 ? 1 : -1;
+      const gr = ctx.createLinearGradient(x0, 0, x0 + mw, 0);
+      const dark = g.night ? 'rgba(10,6,16,0.55)' : 'rgba(20,10,4,0.55)', clear = 'rgba(20,10,4,0)';
+      gr.addColorStop(0, sd === 0 ? dark : clear); gr.addColorStop(1, sd === 0 ? clear : dark);
+      ctx.fillStyle = gr; ctx.fillRect(x0, -400, mw, GROUND + 400);
+      // Balken
+      ctx.fillStyle = '#6b4220'; ctx.fillRect(edge - dir * 9 - (dir < 0 ? 0 : 0), 0, 9 * (dir > 0 ? 1 : 1), GROUND);
+      ctx.fillStyle = '#8b5a2b'; ctx.fillRect(sd === 0 ? -5 : W, 0, 5, GROUND);
+      // Blätter, etwas kleiner und blasser als an der Decke, wiegen sich leicht
+      ctx.save(); ctx.globalAlpha = g.night ? 0.45 : 0.7;
+      for (let y = 30, k = 0; y < GROUND - 10; y += 38, k++) {
+        const sw = Math.sin(t * 1.8 + y * 0.05 + sd) * 0.15;
+        ctx.save(); ctx.translate(sd === 0 ? -9 : W + 9, y); ctx.rotate(dir * (-1.25 + sw));
+        ctx.fillStyle = k % 2 ? '#5f8f2a' : '#4e7a22'; ellipse(0, dir * 0 + 8, 5.5, 10.5);
+        ctx.restore();
+        if (k % 3 === 1) {   // ab und zu ein Blatt nach außen
+          ctx.save(); ctx.translate(sd === 0 ? -9 : W + 9, y + 16); ctx.rotate(dir * (1.3 + sw)); ctx.fillStyle = '#4e7a22'; ellipse(0, 7, 4.5, 9); ctx.restore();
+        }
+      }
+      ctx.restore();
+    }
+    // Ecken oben: Balken treffen sich
+    ctx.fillStyle = '#6b4220'; ctx.fillRect(-9, 0, 9, 11); ctx.fillRect(W, 0, 9, 11);
+  }
   // Schlanke Anzeige: Name, Bierröhre mit Freischalt-Strichen, Nitro, Sätze – und die Klapptafel in der Mitte
   function drawHudMobile(SW, t) {
     const hz = canvas.height / 720, cssToHud = q / hz;
@@ -4932,7 +4969,11 @@ var MOB = (() => {
     if (down && S.vib && navigator.vibrate) try { navigator.vibrate(8); } catch (err) { /* egal */ }
     if (NET.role === 'client') return NET.sendInput(h.b, down);
     const c = ctrlForSlot(h.slot);
-    if (c >= 0) vkey(KEYMAP[c][h.b], down);
+    if (c < 0) return;
+    // Fairness: Spielt der Gastgeber selbst gegen ein anderes Handy, kommen seine Tipps um die halbe
+    // Verbindungszeit des Gegners verzögert an – so haben beide etwa die gleiche Reaktionszeit
+    const fd = NET.role === 'host' && S.fair ? NET.fairDelay(c) : 0;
+    if (fd > 0) setTimeout(() => vkey(KEYMAP[c][h.b], down), fd); else vkey(KEYMAP[c][h.b], down);
   }
   function releaseAll() {
     for (const h of held.values()) press(h, false);
@@ -5055,48 +5096,109 @@ var MOB = (() => {
     on: false, keys: {}, next: 0, err: 0, aimT: 0, jumpT: 0, throwAt: 0, burst: 0, knAt: 0,
     reset() { this.keys = {}; this.next = 0; this.err = 0; this.throwAt = performance.now() + rand(6000, 11000); this.burst = 0; this.knAt = 0; },
     press(b, on) { if (!!this.keys[b] === on) return; this.keys[b] = on; vkey(KEYMAP[1][b], on); },
-    // Wo kommt der Krug auf Kopfhöhe runter? (einfache Flugbahn mit Wänden, ohne Drall)
-    landing(b) {
-      let x = b.x, y = b.y, vx = b.vx, vy = b.vy;
-      const grav = BALL_GRAV * (b.rainbow ? 1.3 : 1) * (b.hot ? 1.15 : 1), hitY = GROUND - 120;
-      for (let k = 0; k < 240; k++) {
-        vy += grav / 60; x += vx / 60; y += vy / 60;
-        if (x < BALL_R) { x = BALL_R; vx = Math.abs(vx) * 0.9; }
-        if (x > W - BALL_R) { x = W - BALL_R; vx = -Math.abs(vx) * 0.9; }
-        if (g.ceiling !== 'open' && y < CEIL_Y + BALL_R && vy < 0) vy = -vy * (g.ceiling === 'bouncy' ? 0.85 : 0.3);
-        if (vy > 0 && y >= hitY) return {x, t: k / 60};
+    // Flug des Krugs Schritt für Schritt – mit Schwerkraft, Drall, Luftwiderstand, Wänden und Decke (wie im Spiel)
+    step(o, dt) {
+      o.vy += o.grav * dt;
+      o.vx += -SPIN_CURVE * o.spin * o.vy * dt; o.vy += SPIN_CURVE * o.spin * o.vx * dt;
+      o.vx *= 1 - AIR_DRAG * dt;
+      const sp = Math.hypot(o.vx, o.vy); if (sp > o.max) { o.vx *= o.max / sp; o.vy *= o.max / sp; }
+      o.x += o.vx * dt; o.y += o.vy * dt; o.spin *= 1 - 0.4 * dt;
+      if (o.x < BALL_R) { o.x = BALL_R; o.vx = Math.abs(o.vx) * 0.9; }
+      if (o.x > W - BALL_R) { o.x = W - BALL_R; o.vx = -Math.abs(o.vx) * 0.9; }
+      if (g.ceiling !== 'open' && o.y < CEIL_Y + BALL_R && o.vy < 0) { o.y = CEIL_Y + BALL_R; o.vy = -o.vy * (g.ceiling === 'bouncy' ? 0.85 : 0.3); o.vx *= 0.92; }
+    },
+    ballState(b, vx = b.vx, vy = b.vy, spin = b.spin) {
+      return {x: b.x, y: b.y, vx, vy, spin, grav: BALL_GRAV * (b.rainbow ? 1.3 : 1) * (b.hot ? 1.15 : 1), max: MAX_SPEED * (b.rainbow ? 1.3 : 1)};
+    },
+    // Landet ein Kopfball mit dieser Richtung beim Gegner? (Netz = Giraffe von NET_TOP bis zum Boden)
+    clears(b, x, y, vx, vy, side) {
+      const o = this.ballState(b, vx, vy, clamp(-Math.sign(vx) * 2.5, -6, 6)); o.x = x; o.y = y;
+      for (let k = 0; k < 400; k++) {
+        this.step(o, 1 / 120);
+        if (Math.abs(o.x - NET_X) < NET_W / 2 + BALL_R - 4 && o.y > NET_TOP - BALL_R + 6) return null;   // ins Netz
+        if (o.y >= GROUND - BALL_R) return ((o.x < NET_X ? 0 : 1) !== side) ? o.x : null;
       }
-      return {x, t: 4};
+      return null;
+    },
+    // Plan für einen Kopfball im Stehen: Krug kommt runter – an welcher Stelle unter ihm muss ich stehen?
+    plan(b, side, minX, maxX) {
+      const inc = this.ballState(b), hy = GROUND - 48, R = BALL_R + P_R, hs = HIT_SPEED * (b.rainbow ? 1.2 : 1), toNet = side === 0 ? 1 : -1;
+      const path = [];
+      for (let k = 0; k < 360; k++) {
+        this.step(inc, 1 / 120);
+        path.push({x: inc.x, y: inc.y, vy: inc.vy, t: (k + 1) / 120});
+        if (inc.y > GROUND) break;
+      }
+      const opts = [];
+      for (let off = -54; off <= 54; off += 6) {   // off = Krug relativ zur Kopfmitte (negativ = Richtung links)
+        const cy = hy - Math.sqrt(Math.max(0, R * R - off * off));
+        const c = path.find(q => q.vy > 0 && q.y >= cy);
+        if (!c) continue;
+        const px = c.x - off;
+        if (px < minX || px > maxX || (c.x < NET_X ? 0 : 1) !== side) continue;
+        const nx = off / R, ny = (cy - hy) / R;
+        const land = this.clears(b, c.x, cy, nx * hs, Math.min(ny * hs, -MIN_UP), side);
+        if (land !== null) opts.push({px, t: c.t, off, land});
+      }
+      if (!opts.length) {   // geht nicht direkt rüber: hochspielen und nochmal (Kontakt mittig)
+        const c = path.find(q => q.vy > 0 && q.y >= hy - R + 4);
+        return c ? {px: clamp(c.x + toNet * 4, minX, maxX), t: c.t, set: true} : null;
+      }
+      const opp = g.players[1 - side].x;   // lieber dahin, wo der Gegner gerade nicht steht
+      opts.forEach(o => { o.score = Math.abs(o.land - opp) - Math.abs(o.off) * 0.8 + rand(0, 60); });
+      opts.sort((a, b) => b.score - a.score);
+      return opts[0];
+    },
+    // Aufschlag: Krug schwebt – mit Sprung von unten so anköpfen, dass er rübergeht
+    servePlan(b, side, minX, maxX) {
+      const hy = GROUND - 48, R = BALL_R + P_R, hs = HIT_SPEED * (b.rainbow ? 1.2 : 1), opts = [];
+      for (let off = -48; off <= 48; off += 6) {
+        const headY = b.y + Math.sqrt(R * R - off * off), rise = hy - headY;
+        if (rise <= 0 || rise > P_JUMP * P_JUMP / (2 * P_GRAV) - 4) continue;
+        const pvy = -Math.sqrt(P_JUMP * P_JUMP - 2 * P_GRAV * rise);
+        const nx = -off / R, ny = (b.y - headY) / R;   // Normale vom Kopf zum Krug
+        const vx = -nx * hs * -1, vy = Math.min(ny * hs + pvy * 0.2, -MIN_UP);
+        const px = b.x + off;
+        if (px < minX || px > maxX) continue;
+        const land = this.clears(b, b.x, b.y, (b.x - px) / R * hs, vy, side);
+        void vx;
+        if (land !== null) opts.push({px, land, score: rand(0, 1) - Math.abs(off) / 100});
+      }
+      opts.sort((a, b) => b.score - a.score);
+      return opts[0] || {px: b.x - (side === 0 ? 1 : -1) * 30};
     },
     tick(now) {
       if (!this.on || !g || mode !== 'play') { if (this.on && mode !== 'play') for (const b in this.keys) this.press(b, false); return; }
-      const side = g.swap ? 0 : 1, p = g.players[side], b = g.ball, toNet = side === 0 ? 1 : -1;
+      const side = g.swap ? 0 : 1, p = g.players[side], b = g.ball;
       const minX = side === 0 ? P_R : NET_X + NET_W / 2 + P_R, maxX = side === 0 ? NET_X - NET_W / 2 - P_R : W - P_R;
       const home = side === 0 ? W * 0.25 : W * 0.75;
-      // Entscheidung nur alle ~0,12 s (Reaktionszeit), mit leichtem Zielfehler pro Ballwechsel
+      // Entscheidungen mit menschlicher Reaktionszeit; je näher der Krug, desto öfter wird nachjustiert
       if (now > this.next) {
-        this.next = now + rand(90, 160);
-        let target = home, jump = false;
+        let target = home, jump = false, soon = false;
         const forbidden = b.stale && g.staleBy !== side && !g.staleCrossed;   // olles Bier nicht anfassen!
         if (b.held && !b.tip) {
           const mine = (b.x < NET_X ? 0 : 1) === side;
-          if (mine && b.filling <= 0) { target = b.x - toNet * 34; jump = Math.abs(p.x - target) < 14 && Math.random() < 0.5; }
-          else if (mine) target = b.x - toNet * 30;
+          if (mine && b.filling <= 0) {
+            if (!this.serve) this.serve = this.servePlan(b, side, minX, maxX);
+            target = this.serve.px; soon = true;
+            jump = Math.abs(p.x - target) < 8 && p.y >= GROUND - 1 && Math.random() < 0.6;
+          } else if (mine) { this.serve = null; target = b.x; }
         } else if (!b.tip && !forbidden) {
-          const L = this.landing(b), mine = (L.x < NET_X ? 0 : 1) === side;
-          if (mine) {
-            if (L.t < 0.05 || !this.aimT) { this.err = rand(-16, 16); this.aimT = 1; }
-            target = L.x - toNet * 36 + this.err;   // hinter dem Krug, damit er Richtung Netz fliegt
-            if (L.t < 0.28 && Math.abs(b.x - p.x) < 90) target = p.x + toNet * 60;   // kurz vorm Kopfball ins Netz hineinlaufen = mehr Schwung rüber
-            const dx = Math.abs(b.x - p.x), above = p.y - 48 - b.y;
-            jump = dx < 70 && above > 40 && above < 230 && b.vy > -150;
-            if (p.y < GROUND - 30 && above > 120 && has(p, 'double') && !this.keys.j && Math.random() < 0.35) jump = true;   // Hicks-Sprung
-          } else this.aimT = 0;
+          this.serve = null;
+          const P = this.plan(b, side, minX, maxX);
+          if (P) {
+            if (!this.ballId || Math.abs(P.t - (this.lastT || 9) + (now - (this.lastNow || now)) / 1000) > 0.2) {   // neuer Ball: neuer kleiner Fehler
+              this.err = Math.random() < 0.12 ? rand(-30, 30) : rand(-5, 5); this.ballId = 1;
+            }
+            this.lastT = P.t; this.lastNow = now;
+            target = P.px + this.err; soon = P.t < 0.7;
+          } else this.ballId = 0;
         } else if (forbidden) target = b.x < (minX + maxX) / 2 ? maxX - 20 : minX + 20;
         target = clamp(target, minX, maxX);
-        const d = target - p.x;
-        this.press('l', d < -10); this.press('r', d > 10);
-        if (jump && !this.keys.j) { this.press('j', true); this.jumpT = now + rand(120, 260); }
+        const d = target - p.x, dead = soon ? 4 : 10;
+        this.press('l', d < -dead); this.press('r', d > dead);
+        if (jump && !this.keys.j) { this.press('j', true); this.jumpT = now + rand(150, 260); }
+        this.next = now + (soon ? rand(30, 60) : rand(90, 150));
       }
       if (this.keys.j && now > this.jumpT) this.press('j', false);
       // Lecker Bierchen: blind, zufällig – mal einzeln, mal als Salve (sobald die Abklingzeit es zulässt)
@@ -5105,8 +5207,8 @@ var MOB = (() => {
         else if (now > this.throwAt && p.throwCd <= 0) {
           this.press('t', true);
           if (this.burst > 0) { this.burst--; this.throwAt = now + rand(50, 300); }
-          else if (Math.random() < 0.25) { this.burst = Math.random() < 0.5 ? 1 : 2; this.throwAt = now + rand(50, 300); }
-          else this.throwAt = now + rand(5000, 12000);
+          else if (Math.random() < 0.2) { this.burst = Math.random() < 0.5 ? 1 : 2; this.throwAt = now + rand(50, 300); }
+          else this.throwAt = now + rand(7000, 15000);
         }
       }
       // Knauer: irgendwann, wenn er bereit ist
@@ -5316,7 +5418,7 @@ var MOB = (() => {
   const lanEl = $('optLan');
   const syncLanOpt = () => { lanEl.checked = NET.lanEnabled(); };
   syncLanOpt(); lanEl.addEventListener('change', () => NET.setLan(lanEl.checked));
-  bind('optPredict', 'predict');
+  bind('optPredict', 'predict'); bind('optFair', 'fair');
   bind('optMusic', 'music'); bind('optMusicGuest', 'musicGuest'); bind('optSfx', 'sfx'); bind('optLefty', 'lefty'); bind('optVib', 'vib'); bind('optFs', 'fs');
   document.querySelectorAll('input[name=gfx]').forEach(el => {
     el.checked = el.value === S.gfx;
