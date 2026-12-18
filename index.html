@@ -186,6 +186,7 @@
   .mrow button, #menu #settingsBtn { display: inline-block; margin: 6px 0 0; font-size: 18px; padding: 6px 18px; background: transparent; border: 3px solid #7a4a1f; }
   #menuTip { margin: 8px 0 0; font-size: 16px; color: #ffd86b; min-height: 0; }
   #moodBox { font-size: 16px; }
+  #verTag { font: 12px Verdana, Arial, sans-serif; color: rgba(255,243,214,0.45); margin-top: 6px; }
   #moodBox input { width: 200px; }
   /* Einstellungen größer und scrollbar */
   #settings .panel { width: 860px; max-height: 700px; padding: 12px 28px 14px; }
@@ -322,6 +323,7 @@
         <button id="installBtn" class="small hidden">📲 Als App installieren</button>
       </div>
       <p class="help" id="menuTip"></p>
+      <div id="verTag"></div>
       <div class="hidden"><input type="radio" name="game" value="volley" checked><p id="helpText"></p></div>
 
     </div>
@@ -3747,7 +3749,7 @@ requestAnimationFrame(loop);
 // =====================================================================
 const NET = (() => {
   const $ = id => document.getElementById(id);
-  const VER = 1, PREFIX = 'drunkenant-v1-';
+  const VER = 1, PREFIX = 'drunkenant-v1-', BUILD = '18.12. 23:19';
   const SEND_MS = 1000 / 45;              // so oft geht der Spielstand raus
   const store = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem('da_' + k)); localStorage.setItem('da_' + k, JSON.stringify(v)); } catch (err) { /* egal */ } return v; };
   const rid = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), x => (x % 36).toString(36)).join('');
@@ -4012,7 +4014,8 @@ const NET = (() => {
       if (mem && mem.link && mem.link !== L) { const old = mem.link; mem.link = null; old.close(); }
       const back = !!mem;
       if (!mem) { mem = {id: m.id, host: false}; st.members.push(mem); if (st.phase === 'lobby') autoSeat(mem.id); }
-      mem.name = cleanName(m.name); mem.on = true; mem.link = L; L.mem = mem;
+      mem.name = cleanName(m.name); mem.on = true; mem.link = L; L.mem = mem; mem.build = m.b || '';
+      if (mem.build !== BUILD && !again) MOB.toast(`${mem.name} hat eine andere Spielversion – bitte bei allen die App schließen und neu öffnen`, 5000);
       L.send({t: 'welcome', id: mem.id, host: MOB.myName()});
       if (!again) MOB.toast(back ? `${mem.name} ist wieder da` : `${mem.name} ist da`);
       broadcastLobby();
@@ -4230,7 +4233,7 @@ const NET = (() => {
     L.onclose = () => clientLost(L);
     // Hallo sagen – und wiederholen, bis der Gastgeber antwortet (sein Kanal ist evtl. noch nicht ganz bereit)
     st.welcomed = false;
-    const hello = () => L.send({t: 'hello', v: VER, id: myId, name: MOB.myName()});
+    const hello = () => L.send({t: 'hello', v: VER, b: BUILD, id: myId, name: MOB.myName()});
     hello();
     clearInterval(st.pingT);
     st.pingT = setInterval(() => {
@@ -4473,7 +4476,7 @@ const NET = (() => {
     $('lobList').innerHTML = ms.map(m => {
       const c = st.seats.indexOf(m.id), ro = host ? '' : ' ro';
       const seat = (k, label) => `<button class="seat${c === k ? ' on' + (k < 0 ? 'S' : k) : ''}${ro}" data-id="${esc(m.id)}" data-c="${k}">${label}</button>`;
-      return `<div class="mem${m.on ? '' : ' off'}${m.id === myId ? ' me' : ''}"><span class="nm">${esc(m.name)}<span class="tag">${m.host ? 'Gastgeber' : ''}${m.id === myId ? ' (du)' : ''}${m.on ? '' : ' – weg'}${m.link && m.link.kind ? ' ' + PATH_TXT[m.link.kind] : ''}${m.on && m.rtt ? ` · ${m.rtt} ms` : ''}</span></span>`
+      return `<div class="mem${m.on ? '' : ' off'}${m.id === myId ? ' me' : ''}"><span class="nm">${esc(m.name)}<span class="tag">${m.host ? 'Gastgeber' : ''}${m.id === myId ? ' (du)' : ''}${m.on ? '' : ' – weg'}${m.link && m.link.kind ? ' ' + PATH_TXT[m.link.kind] : ''}${m.on && m.rtt ? ` · ${m.rtt} ms` : ''}${!m.host && m.on && m.build !== BUILD ? ' · andere Version!' : ''}</span></span>`
         + seat(0, 'Links') + seat(1, 'Rechts') + seat(-1, 'Zuschauen') + '</div>';
     }).join('') + (ms.length < 2 ? '<p class="help">Noch niemand da. Lass deine Freunde beitreten!</p>' : '');
     const R = host ? rules() : (st.rules || rules());
@@ -4506,6 +4509,7 @@ const NET = (() => {
     dbgLinks: () => st.members.map(m => m.link ? [m.name, m.link.rel.readyState, m.link.rx, m.link.tx, m.link.rel.id, m.link.pc.connectionState] : [m.name, null]).concat(st.host ? [['host', st.host.rel.readyState, st.host.rx, st.host.tx, st.host.rel.id, st.host.pc.connectionState]] : []),
     dbg: () => ({snaps: snaps.length, offEst, jitter, lastK, ev: evIn.length, fx: cfx.length}),
     lanStop, lanEnabled: () => !store('lanNo'), setLan: on => { store('lanNo', !on); if (on) store('lanOk', false); },
+    BUILD,
     get role() { return st.role; }, get phase() { return st.phase; },
     active: () => !!st.role,
     stats: () => st.stats, best: () => st.best,
@@ -5104,7 +5108,17 @@ var MOB = (() => {
     updateTip();
     fit();
     checkHash();
-    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
+    $('verTag').textContent = 'Version ' + NET.BUILD;
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+      const hadCtrl = !!navigator.serviceWorker.controller;
+      navigator.serviceWorker.register('sw.js', {updateViaCache: 'none'}).then(r => r.update()).catch(() => {});
+      // Neue Version installiert: im Menü sofort neu laden, sonst Hinweis
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (!hadCtrl) return;
+        if (mode === 'menu' && !NET.active()) location.reload();
+        else toast('Neue Spielversion da – nach dem Spiel die App neu öffnen', 5000);
+      });
+    }
   }
 
   return {
