@@ -3754,8 +3754,9 @@ requestAnimationFrame(loop);
 // =====================================================================
 const NET = (() => {
   const $ = id => document.getElementById(id);
-  const VER = 1, PREFIX = 'drunkenant-v1-', BUILD = '19.12. 00:08';
-  const SEND_MS = 1000 / 45;              // so oft geht der Spielstand raus
+  const VER = 1, PREFIX = 'drunkenant-v1-', BUILD = '19.12. 00:11';
+  const SEND_MS = 1000 / 45;              // so oft geht der Spielstand raus (bei schwacher Verbindung 30/s)
+  const BTN = ['l', 'r', 'j', 't', 'k'];
   const store = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem('da_' + k)); localStorage.setItem('da_' + k, JSON.stringify(v)); } catch (err) { /* egal */ } return v; };
   const rid = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), x => (x % 36).toString(36)).join('');
   const myId = store('devId') || store('devId', rid(10));
@@ -4005,7 +4006,12 @@ const NET = (() => {
   function offlineView() { st.view = 'offline'; connView('cOffline'); offlineIdle(); }
 
   function hostAccept(L) {
-    L.onmsg = (data, fast) => { if (!fast) hostMsg(L, data); };
+    L.onmsg = (data, fast) => {
+      if (!fast) return hostMsg(L, data);
+      const m = JSON.parse(data);
+      if (m.t === 'k') L.sendFast(`{"t":"K","c":${+m.c || 0}}`);   // Ping-Echo sofort zurück
+      else if (m.t === 'in') hostMsg(L, data);
+    };
     L.onclose = () => hostLost(L);
   }
   const memberOf = id => st.members.find(m => m.id === id);
@@ -4019,7 +4025,7 @@ const NET = (() => {
       if (mem && mem.link && mem.link !== L) { const old = mem.link; mem.link = null; old.close(); }
       const back = !!mem;
       if (!mem) { mem = {id: m.id, host: false}; st.members.push(mem); if (st.phase === 'lobby') autoSeat(mem.id); }
-      mem.name = cleanName(m.name); mem.on = true; mem.link = L; L.mem = mem; mem.build = m.b || '';
+      mem.name = cleanName(m.name); mem.on = true; if (mem.link !== L) { mem.inSeq = 0; mem.inMask = 0; } mem.link = L; L.mem = mem; mem.build = m.b || '';
       if (mem.build !== BUILD && !again) MOB.toast(`${mem.name} hat eine andere Spielversion – bitte bei allen die App schließen und neu öffnen`, 5000);
       L.send({t: 'welcome', id: mem.id, host: MOB.myName()});
       if (!again) MOB.toast(back ? `${mem.name} ist wieder da` : `${mem.name} ist da`);
@@ -4033,7 +4039,15 @@ const NET = (() => {
     const mem = L.mem; if (!mem) return;
     const c = st.seats.indexOf(mem.id);
     switch (m.t) {
-      case 'in': if (c >= 0 && mode === 'play' && MOB.KEYMAP[c][m.b]) MOB.vkey(MOB.KEYMAP[c][m.b], !!m.d); break;
+      case 'in': {
+        if (m.s !== undefined) {   // neue Form: alle Knöpfe auf einmal
+          if (m.s <= (mem.inSeq || 0)) break;
+          mem.inSeq = m.s;
+          const prev = mem.inMask || 0; mem.inMask = m.m;
+          if (c >= 0 && mode === 'play') BTN.forEach((b, k) => { const on = !!(m.m & (1 << k)); if (on !== !!(prev & (1 << k))) MOB.vkey(MOB.KEYMAP[c][b], on); });
+        } else if (c >= 0 && mode === 'play' && MOB.KEYMAP[c][m.b]) MOB.vkey(MOB.KEYMAP[c][m.b], !!m.d);
+        break;
+      }
       case 'pause': if (c >= 0 && mode === 'play') { pauseGame(); MOB.toast(`${mem.name} hat pausiert`); } break;
       case 'resume': if (c >= 0 && mode === 'pause' && canResume()) { st.autoPaused = false; resumeGame(); } break;
       case 'cheer': cheer(mem); break;
@@ -4152,7 +4166,9 @@ const NET = (() => {
       evq = [];
       for (const L of ls) { if (!L.busy()) L.send(all); else if (lite) L.send(lite); }
     }
-    if (now - lastSnap >= SEND_MS - 2) {
+    if (now - lastPing < 20) st.weak = st.members.some(m => m.link && m.link.open && ((m.rtt || 0) > 90 || (m.link.skipped || 0) > (m.link.skipSeen || 0) + 5));
+    if (now - lastPing < 20) for (const m of st.members) if (m.link) m.link.skipSeen = m.link.skipped || 0;
+    if (now - lastSnap >= (st.weak ? 1000 / 30 : SEND_MS) - 2) {
       lastSnap = now;
       const str = JSON.stringify({k: ++seq, ht: Math.round(now), m: mode, mt: Music.tension || 0, g}, repl);
       for (const L of ls) L.sendFast(str);
@@ -4231,7 +4247,7 @@ const NET = (() => {
     } catch (err) { MOB.joinStatus('Fehler: ' + err.message); st.role = null; }
   }
   function clientAttach(L) {
-    st.host = L; st.retry = 0;
+    st.host = L; st.retry = 0; rttS.length = 0; inMask = 0;
     lanStop(4000);
     setTimeout(() => checkPath(L, ''), 3000);
     L.onmsg = clientMsg;
@@ -4267,7 +4283,14 @@ const NET = (() => {
       () => { if (code) { MOB.openJoin(); joinOnline(code); } });
   }
   function clientMsg(data, fast) {
-    if (fast) return onSnap(data);
+    if (fast) {
+      if (data.charCodeAt(2) === 116) {   // '{"t":...' = Echo oder Steuerung
+        const m = JSON.parse(data);
+        if (m.t === 'K') { rttS.push(performance.now() - m.c); if (rttS.length > 30) rttS.shift(); const so = rttS.slice().sort((a, b) => a - b); st.rtt = so[Math.floor(so.length / 2)]; }
+        return;
+      }
+      return onSnap(data);
+    }
     const m = JSON.parse(data);
     switch (m.t) {
       case 'welcome': if (st.welcomed) break; st.welcomed = true; st.hostName = m.host; MOB.joinStatus(''); MOB.showLobby(); break;
@@ -4280,7 +4303,7 @@ const NET = (() => {
       case 'start': clientStart(m); break;
       case 'ev': for (const e of m.l) evIn.push([m.ht, e]); break;
       case 'stats': st.stats = m.s; st.best = m.b; break;
-      case 'q': { const r = performance.now() - m.c; st.rtt = st.rtt ? st.rtt * 0.7 + r * 0.3 : r; break; }
+      case 'q': if (!rttS.length) { const r = performance.now() - m.c; st.rtt = st.rtt ? st.rtt * 0.7 + r * 0.3 : r; } break;
       case 'end': st.phase = 'end'; MOB.showEnd(m.html); break;
       case 'err': MOB.toast(m.msg); MOB.joinStatus(m.msg); break;
       case 'bye': { const L = st.host; st.host = null; st.role = null; if (L) L.close(); MOB.restoreDev(); MOB.leftGame(); MOB.ask('Raum geschlossen', 'Der Gastgeber hat den Raum geschlossen.', 'OK', () => {}); break; }
@@ -4432,7 +4455,22 @@ const NET = (() => {
     leaveSilently();
     MOB.restoreDev();
   }
-  function sendInput(b, d) { if (st.host) st.host.send({t: 'in', b, d: d ? 1 : 0}); }
+  // Knopfdruck: kompletter Knopf-Zustand mit laufender Nummer, über beide Kanäle (schnell + sicher)
+  let inMask = 0, inSeq = 0;
+  const rttS = [];
+  function sendInput(b, d) {
+    const bit = 1 << BTN.indexOf(b);
+    inMask = d ? inMask | bit : inMask & ~bit;
+    const msg = `{"t":"in","s":${++inSeq},"m":${inMask}}`;
+    if (st.host) { st.host.sendFast(msg); st.host.send(msg); }
+  }
+  // Funk wach halten: Handys schalten das WLAN sonst zwischen zwei Paketen in den Stromsparmodus,
+  // dann kommen Spielstände gebündelt und verspätet an. Ein winziges Lebenszeichen alle 50 ms verhindert das.
+  setInterval(() => {
+    const L = st.host;
+    if (st.role !== 'client' || !L || !L.open || document.visibilityState !== 'visible') return;
+    L.sendFast(`{"t":"k","c":${Math.round(performance.now())}}`);
+  }, 50);
   function requestPause(on) {
     if (st.role === 'client') { if (st.host) st.host.send({t: on ? 'pause' : 'resume'}); }
     else if (on && mode === 'play') pauseGame();
