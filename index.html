@@ -3750,7 +3750,7 @@ requestAnimationFrame(loop);
 // =====================================================================
 const NET = (() => {
   const $ = id => document.getElementById(id);
-  const VER = 1, PREFIX = 'drunkenant-v1-', BUILD = '18.12. 23:35';
+  const VER = 1, PREFIX = 'drunkenant-v1-', BUILD = '18.12. 23:54';
   const SEND_MS = 1000 / 45;              // so oft geht der Spielstand raus
   const store = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem('da_' + k)); localStorage.setItem('da_' + k, JSON.stringify(v)); } catch (err) { /* egal */ } return v; };
   const rid = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), x => (x % 36).toString(36)).join('');
@@ -4605,22 +4605,12 @@ var MOB = (() => {
   const cam = {z: 0, ox: 0, oy: 0, top: 0, t: 0};
   const stripCss = () => clamp(innerHeight * 0.23, 72, 130) + (view.sb || 0);
   function camUpdate() {
-    const now = performance.now(), dt = Math.min(0.1, (now - (cam.t || now)) / 1000); cam.t = now;
+    // Feste Kamera: Spielfeld so breit wie der Bildschirm, Boden über dem Knopf-Streifen. Kein Zoomen.
+    // Fliegt der Krug über den oberen Rand, zeigt ein Pfeil, wo er ist.
     const cw = canvas.width, ch = canvas.height, groundC = ch - stripCss() * q;
-    let need = BASE_TOP;
-    const b = g.ball;
-    if (b && !b.tip) {
-      need = Math.min(need, b.y - BALL_R - 40);
-      if (!b.held && b.vy < 0) need = Math.min(need, b.y - b.vy * b.vy / (2 * BALL_GRAV) - BALL_R - 40);   // Scheitelpunkt vorausahnen
-    }
-    for (const sh of g.shots) need = Math.min(need, sh.y - 40);
-    need = Math.max(need, 20);
-    const zt = Math.min(cw / W, groundC / (GROUND - need));
-    if (!cam.z || mode === 'pause') cam.z = zt;
-    else cam.z += (zt - cam.z) * (1 - Math.exp(-dt * (zt < cam.z ? 7 : 1.6)));   // schnell raus, gemütlich wieder rein
-    const z = cam.z;
-    const top = Math.max(-160, GROUND - groundC / z);   // Tablets: etwas Himmel über der Welt statt riesigem Knopf-Streifen
-    cam.top = top; cam.ox = (cw - W * z) / 2; cam.oy = -top * z;
+    const z = cw / W;
+    const top = Math.max(0, GROUND - groundC / z);   // nie leerer Platz über dem Spielfeld
+    cam.z = z; cam.top = top; cam.ox = 0; cam.oy = -top * z;
   }
   // Ersetzt render() des Spiels: Welt mit Kamera, darüber die schlanke Handy-Anzeige
   render = function (t) {
