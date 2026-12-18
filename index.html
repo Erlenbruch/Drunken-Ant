@@ -445,8 +445,6 @@
           <div class="choices"><label><input type="checkbox" id="optLan">direkt im WLAN (fragt nach der Kamera)</label></div>
           <div class="lbl">Bei Verzögerung</div>
           <div class="choices"><label><input type="checkbox" id="optPredict">eigene Ameise sofort bewegen</label></div>
-          <div class="lbl">Als Gastgeber</div>
-          <div class="choices"><label><input type="checkbox" id="optFair">Fairness-Ausgleich (eigene Tipps wie über WLAN)</label></div>
           <div class="lbl">Vollbild</div>
           <div class="choices"><label><input type="checkbox" id="optFs">automatisch</label></div>
         </div>
@@ -3756,7 +3754,7 @@ requestAnimationFrame(loop);
 // =====================================================================
 const NET = (() => {
   const $ = id => document.getElementById(id);
-  const VER = 1, PREFIX = 'drunkenant-v1-', BUILD = '19.12. 00:27';
+  const VER = 1, PREFIX = 'drunkenant-v1-', BUILD = '19.12. 00:29';
   const SEND_MS = 1000 / 45;              // so oft geht der Spielstand raus (bei schwacher Verbindung 30/s)
   const BTN = ['l', 'r', 'j', 't', 'k'];
   const store = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem('da_' + k)); localStorage.setItem('da_' + k, JSON.stringify(v)); } catch (err) { /* egal */ } return v; };
@@ -4555,10 +4553,6 @@ const NET = (() => {
     },
     dbgLinks: () => st.members.map(m => m.link ? [m.name, m.link.rel.readyState, m.link.rx, m.link.tx, m.link.rel.id, m.link.pc.connectionState] : [m.name, null]).concat(st.host ? [['host', st.host.rel.readyState, st.host.rx, st.host.tx, st.host.rel.id, st.host.pc.connectionState]] : []),
     dbg: () => ({snaps: snaps.length, offEst, jitter, lastK, ev: evIn.length, fx: cfx.length}),
-    fairDelay: c => {   // halbe Verbindungszeit des Gegners (max. 70 ms)
-      const opp = memberOf(st.seats[1 - c]);
-      return opp && !opp.host && opp.on && opp.rtt ? clamp(opp.rtt / 2 + 6, 0, 70) : 0;
-    },
     lanStop, lanEnabled: () => !store('lanNo'), setLan: on => { store('lanNo', !on); if (on) store('lanOk', false); },
     BUILD,
     get role() { return st.role; }, get phase() { return st.phase; },
@@ -4587,7 +4581,7 @@ var MOB = (() => {
   // Geräte-Einstellungen (gelten nur für dieses Handy)
   const S = {
     music: store.get('music', true), musicGuest: store.get('musicGuest', false), sfx: store.get('sfx', true),
-    gfx: store.get('gfx', 'auto'), predict: store.get('predict', true), fair: store.get('fair', true), lefty: store.get('lefty', false), vib: store.get('vib', true), fs: store.get('fs', true),
+    gfx: store.get('gfx', 'auto'), predict: store.get('predict', true), lefty: store.get('lefty', false), vib: store.get('vib', true), fs: store.get('fs', true),
   };
   let myName = store.get('name', null) || pick(NAME_POOL);
   const KEYMAP = [{l: 'KeyA', r: 'KeyD', j: 'KeyW', t: 'KeyS', k: 'KeyQ'}, {l: 'ArrowLeft', r: 'ArrowRight', j: 'ArrowUp', t: 'ArrowDown', k: 'Enter'}];
@@ -4969,11 +4963,7 @@ var MOB = (() => {
     if (down && S.vib && navigator.vibrate) try { navigator.vibrate(8); } catch (err) { /* egal */ }
     if (NET.role === 'client') return NET.sendInput(h.b, down);
     const c = ctrlForSlot(h.slot);
-    if (c < 0) return;
-    // Fairness: Spielt der Gastgeber selbst gegen ein anderes Handy, kommen seine Tipps um die halbe
-    // Verbindungszeit des Gegners verzögert an – so haben beide etwa die gleiche Reaktionszeit
-    const fd = NET.role === 'host' && S.fair ? NET.fairDelay(c) : 0;
-    if (fd > 0) setTimeout(() => vkey(KEYMAP[c][h.b], down), fd); else vkey(KEYMAP[c][h.b], down);
+    if (c >= 0) vkey(KEYMAP[c][h.b], down);
   }
   function releaseAll() {
     for (const h of held.values()) press(h, false);
@@ -5418,7 +5408,7 @@ var MOB = (() => {
   const lanEl = $('optLan');
   const syncLanOpt = () => { lanEl.checked = NET.lanEnabled(); };
   syncLanOpt(); lanEl.addEventListener('change', () => NET.setLan(lanEl.checked));
-  bind('optPredict', 'predict'); bind('optFair', 'fair');
+  bind('optPredict', 'predict');
   bind('optMusic', 'music'); bind('optMusicGuest', 'musicGuest'); bind('optSfx', 'sfx'); bind('optLefty', 'lefty'); bind('optVib', 'vib'); bind('optFs', 'fs');
   document.querySelectorAll('input[name=gfx]').forEach(el => {
     el.checked = el.value === S.gfx;
