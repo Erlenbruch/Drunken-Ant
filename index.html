@@ -175,14 +175,15 @@
   .panel { font-size: 22px; }
   .help { font-size: 18px; opacity: 0.85; }
   /* Hauptmenü */
-  #menu .panel { width: 640px; padding: 16px 34px 18px; }
+  #menu .panel { width: 700px; padding: 16px 30px 16px; }
   #menu h1 { font-size: 64px; margin: 0; }
   .msub { font-size: 26px; color: #fff3d6; margin: -2px 0 8px; letter-spacing: 3px; }
   .nameLine { display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 22px; color: #f2b33d; margin: 4px 0 6px; }
   .nameLine input[type=text] { font-size: 26px; width: 250px; text-align: center; }
   .mbtns { display: flex; gap: 14px; justify-content: center; }
-  .mbtns button { font-size: 32px; padding: 12px 26px; margin: 6px 0; flex: 1; }
-  #menu #startBtn { display: block; margin: 6px auto 0; font-size: 22px; padding: 8px 28px; }
+  .mbtns button { font-size: 30px; padding: 10px 16px; margin: 6px 0; flex: 1; white-space: nowrap; }
+  .mrow2 { display: flex; gap: 12px; justify-content: center; }
+  #menu .mrow2 button { margin: 8px 0 0; font-size: 20px; padding: 8px 12px; flex: 1; display: block; white-space: nowrap; }
   .mrow { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 4px; }
   .mrow button, #menu #settingsBtn { display: inline-block; margin: 6px 0 0; font-size: 18px; padding: 6px 18px; background: transparent; border: 3px solid #7a4a1f; }
   #menuTip { margin: 8px 0 0; font-size: 16px; color: #ffd86b; min-height: 0; }
@@ -317,7 +318,10 @@
         <button id="hostBtn">Spiel eröffnen</button>
         <button id="joinBtn">Beitreten</button>
       </div>
-      <button id="startBtn" class="small">Ein Handy, zwei Spieler</button>
+      <div class="mrow2">
+        <button id="soloBtn" class="small">Gegen die Computer-Ameise</button>
+        <button id="startBtn" class="small">Ein Handy, zwei Spieler</button>
+      </div>
       <div class="mrow">
         <button id="settingsBtn" class="small">⚙ Einstellungen</button>
         <button id="helpBtn" class="small">? Hilfe</button>
@@ -3750,7 +3754,7 @@ requestAnimationFrame(loop);
 // =====================================================================
 const NET = (() => {
   const $ = id => document.getElementById(id);
-  const VER = 1, PREFIX = 'drunkenant-v1-', BUILD = '18.12. 23:54';
+  const VER = 1, PREFIX = 'drunkenant-v1-', BUILD = '19.12. 00:02';
   const SEND_MS = 1000 / 45;              // so oft geht der Spielstand raus
   const store = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem('da_' + k)); localStorage.setItem('da_' + k, JSON.stringify(v)); } catch (err) { /* egal */ } return v; };
   const rid = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), x => (x % 36).toString(36)).join('');
@@ -4591,6 +4595,7 @@ var MOB = (() => {
   }
   // Jedes Bild: Leinwand leeren, Menü & Co. mittig im 16:9-Format (das Spiel selbst setzt danach die Kamera)
   function frameStart() {
+    AI.tick(performance.now());
     ctx = mainCtx;
     const cw = canvas.width, ch = canvas.height, z = Math.min(cw / 1280, ch / 720);
     mainCtx.setTransform(1, 0, 0, 1, 0, 0);
@@ -4917,7 +4922,7 @@ var MOB = (() => {
   }
   // aktuelle Laufrichtung dieses Handys (Touch oder Tastatur), für die Vorausberechnung
   const localDir = () => ((count['0:r'] || 0) > 0 || kbHeld.r > 0 ? 1 : 0) - ((count['0:l'] || 0) > 0 || kbHeld.l > 0 ? 1 : 0);
-  const touchCtrl = c => NET.active() ? coarse || NET.st.seats[c] !== NET.myId : touchMode === 'split';
+  const touchCtrl = c => NET.active() ? coarse || NET.st.seats[c] !== NET.myId : touchMode === 'split' || (touchMode === 'one' && c === myCtrl);
   // Gast am PC/Tablet mit Tastatur: WASD oder Pfeile gehen auch
   const KEYB = {KeyA: 'l', KeyD: 'r', KeyW: 'j', KeyS: 't', KeyQ: 'k', KeyE: 'k', ArrowLeft: 'l', ArrowRight: 'r', ArrowUp: 'j', ArrowDown: 't', Enter: 'k', Space: 'j'};
   const kbHeld = {};
@@ -4967,13 +4972,89 @@ var MOB = (() => {
   nameEl.addEventListener('change', saveName);
   nameEl.addEventListener('keydown', e => { if (e.key === 'Enter') nameEl.blur(); });
   $('myDice').onclick = () => { nameEl.value = pick(NAME_POOL.filter(n => n !== nameEl.value)); saveName(); };
-  $('hostBtn').onclick = () => { saveName(); menuEl.classList.add('hidden'); NET.hostOpen(); };
-  $('joinBtn').onclick = () => { saveName(); openJoin(); };
+  $('hostBtn').onclick = () => { AI.on = false; saveName(); menuEl.classList.add('hidden'); NET.hostOpen(); };
+  $('joinBtn').onclick = () => { AI.on = false; saveName(); openJoin(); };
   $('helpBtn').onclick = () => $('helpDlg').classList.remove('hidden');
   $('helpBack').onclick = () => $('helpDlg').classList.add('hidden');
   // "Ein Handy, zwei Spieler": alter Ablauf mit Namensdialog
   const coreStart = $('startBtn').onclick;
-  $('startBtn').onclick = () => { if (NET.active()) NET.leave(); coreStart(); };
+  $('startBtn').onclick = () => { if (NET.active()) NET.leave(); AI.on = false; if (PLAYER_ID[1].name === 'Ameisomat') namesAsked = false; coreStart(); };
+  // Einzelspieler: du gegen die Computer-Ameise (sie steuert Ameise 2 mit denselben Knöpfen wie ein Mensch)
+  $('soloBtn').onclick = () => {
+    saveName(); if (NET.active()) NET.leave();
+    AI.on = true; AI.reset();
+    PLAYER_ID[0].name = myName; PLAYER_ID[1].name = 'Ameisomat';
+    namesAsked = true; launchSelected();
+  };
+
+  // ------------------------------------------------------------ Computer-Ameise
+  // Spielt moderat: sieht den Krug kommen, läuft hin (mit etwas Reaktionszeit und Ungenauigkeit) und köpft.
+  // Lecker Bierchen wirft sie blind zu zufälligen Zeiten – nie gezielt –, ab und zu als schnelle Salve.
+  const AI = {
+    on: false, keys: {}, next: 0, err: 0, aimT: 0, jumpT: 0, throwAt: 0, burst: 0, knAt: 0,
+    reset() { this.keys = {}; this.next = 0; this.err = 0; this.throwAt = performance.now() + rand(6000, 11000); this.burst = 0; this.knAt = 0; },
+    press(b, on) { if (!!this.keys[b] === on) return; this.keys[b] = on; vkey(KEYMAP[1][b], on); },
+    // Wo kommt der Krug auf Kopfhöhe runter? (einfache Flugbahn mit Wänden, ohne Drall)
+    landing(b) {
+      let x = b.x, y = b.y, vx = b.vx, vy = b.vy;
+      const grav = BALL_GRAV * (b.rainbow ? 1.3 : 1) * (b.hot ? 1.15 : 1), hitY = GROUND - 120;
+      for (let k = 0; k < 240; k++) {
+        vy += grav / 60; x += vx / 60; y += vy / 60;
+        if (x < BALL_R) { x = BALL_R; vx = Math.abs(vx) * 0.9; }
+        if (x > W - BALL_R) { x = W - BALL_R; vx = -Math.abs(vx) * 0.9; }
+        if (g.ceiling !== 'open' && y < CEIL_Y + BALL_R && vy < 0) vy = -vy * (g.ceiling === 'bouncy' ? 0.85 : 0.3);
+        if (vy > 0 && y >= hitY) return {x, t: k / 60};
+      }
+      return {x, t: 4};
+    },
+    tick(now) {
+      if (!this.on || !g || mode !== 'play') { if (this.on && mode !== 'play') for (const b in this.keys) this.press(b, false); return; }
+      const side = g.swap ? 0 : 1, p = g.players[side], b = g.ball, toNet = side === 0 ? 1 : -1;
+      const minX = side === 0 ? P_R : NET_X + NET_W / 2 + P_R, maxX = side === 0 ? NET_X - NET_W / 2 - P_R : W - P_R;
+      const home = side === 0 ? W * 0.25 : W * 0.75;
+      // Entscheidung nur alle ~0,12 s (Reaktionszeit), mit leichtem Zielfehler pro Ballwechsel
+      if (now > this.next) {
+        this.next = now + rand(90, 160);
+        let target = home, jump = false;
+        const forbidden = b.stale && g.staleBy !== side && !g.staleCrossed;   // olles Bier nicht anfassen!
+        if (b.held && !b.tip) {
+          const mine = (b.x < NET_X ? 0 : 1) === side;
+          if (mine && b.filling <= 0) { target = b.x - toNet * 34; jump = Math.abs(p.x - target) < 14 && Math.random() < 0.5; }
+          else if (mine) target = b.x - toNet * 30;
+        } else if (!b.tip && !forbidden) {
+          const L = this.landing(b), mine = (L.x < NET_X ? 0 : 1) === side;
+          if (mine) {
+            if (L.t < 0.05 || !this.aimT) { this.err = rand(-16, 16); this.aimT = 1; }
+            target = L.x - toNet * 36 + this.err;   // hinter dem Krug, damit er Richtung Netz fliegt
+            if (L.t < 0.28 && Math.abs(b.x - p.x) < 90) target = p.x + toNet * 60;   // kurz vorm Kopfball ins Netz hineinlaufen = mehr Schwung rüber
+            const dx = Math.abs(b.x - p.x), above = p.y - 48 - b.y;
+            jump = dx < 70 && above > 40 && above < 230 && b.vy > -150;
+            if (p.y < GROUND - 30 && above > 120 && has(p, 'double') && !this.keys.j && Math.random() < 0.35) jump = true;   // Hicks-Sprung
+          } else this.aimT = 0;
+        } else if (forbidden) target = b.x < (minX + maxX) / 2 ? maxX - 20 : minX + 20;
+        target = clamp(target, minX, maxX);
+        const d = target - p.x;
+        this.press('l', d < -10); this.press('r', d > 10);
+        if (jump && !this.keys.j) { this.press('j', true); this.jumpT = now + rand(120, 260); }
+      }
+      if (this.keys.j && now > this.jumpT) this.press('j', false);
+      // Lecker Bierchen: blind, zufällig – mal einzeln, mal als Salve (sobald die Abklingzeit es zulässt)
+      if (has(p, 'throw')) {
+        if (this.keys.t) this.press('t', false);
+        else if (now > this.throwAt && p.throwCd <= 0) {
+          this.press('t', true);
+          if (this.burst > 0) { this.burst--; this.throwAt = now + rand(50, 300); }
+          else if (Math.random() < 0.25) { this.burst = Math.random() < 0.5 ? 1 : 2; this.throwAt = now + rand(50, 300); }
+          else this.throwAt = now + rand(5000, 12000);
+        }
+      }
+      // Knauer: irgendwann, wenn er bereit ist
+      if (p.knReady) {
+        if (!this.knAt) this.knAt = now + rand(1500, 6000);
+        if (now > this.knAt) { this.press('k', true); this.knAt = 0; }
+      } else if (this.keys.k) this.press('k', false);
+    },
+  };
 
   // ------------------------------------------------------------ Beitreten
   function openJoin() {
@@ -5078,7 +5159,8 @@ var MOB = (() => {
   // ------------------------------------------------------------ Spiel-Ereignisse aus dem Hauptcode
   function onStart() {
     $('pauseHelp').textContent = coarse ? '' : 'Esc = weiter';
-    if (NET.role === 'host') return NET.onStart();
+    if (NET.role === 'host') { AI.on = false; return NET.onStart(); }
+    if (AI.on) { AI.reset(); setTouch(coarse ? 'one' : null, 0); return; }   // gegen die Computer-Ameise
     setTouch(coarse ? 'split' : null);   // ein Handy, zwei Spieler
   }
   // Während Pause/Menüs liegt die Touch-Ebene nicht über den Knöpfen
