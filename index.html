@@ -3754,7 +3754,7 @@ requestAnimationFrame(loop);
 // =====================================================================
 const NET = (() => {
   const $ = id => document.getElementById(id);
-  const VER = 1, PREFIX = 'drunkenant-v1-', BUILD = '19.12. 00:02';
+  const VER = 1, PREFIX = 'drunkenant-v1-', BUILD = '19.12. 00:08';
   const SEND_MS = 1000 / 45;              // so oft geht der Spielstand raus
   const store = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem('da_' + k)); localStorage.setItem('da_' + k, JSON.stringify(v)); } catch (err) { /* egal */ } return v; };
   const rid = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), x => (x % 36).toString(36)).join('');
@@ -4610,12 +4610,11 @@ var MOB = (() => {
   const cam = {z: 0, ox: 0, oy: 0, top: 0, t: 0};
   const stripCss = () => clamp(innerHeight * 0.23, 72, 130) + (view.sb || 0);
   function camUpdate() {
-    // Feste Kamera: Spielfeld so breit wie der Bildschirm, Boden über dem Knopf-Streifen. Kein Zoomen.
-    // Fliegt der Krug über den oberen Rand, zeigt ein Pfeil, wo er ist.
+    // Feste Kamera: das ganze Spielfeld ist immer zu sehen – beide Ränder und die Decke.
+    // Der Boden liegt über dem Knopf-Streifen; übriger Platz links/rechts bzw. oben nimmt die Anzeige auf.
     const cw = canvas.width, ch = canvas.height, groundC = ch - stripCss() * q;
-    const z = cw / W;
-    const top = Math.max(0, GROUND - groundC / z);   // nie leerer Platz über dem Spielfeld
-    cam.z = z; cam.top = top; cam.ox = 0; cam.oy = -top * z;
+    const z = Math.min(cw / W, groundC / GROUND);
+    cam.z = z; cam.ox = (cw - W * z) / 2; cam.oy = groundC - GROUND * z; cam.top = -cam.oy / z;
   }
   // Ersetzt render() des Spiels: Welt mit Kamera, darüber die schlanke Handy-Anzeige
   render = function (t) {
@@ -4650,41 +4649,65 @@ var MOB = (() => {
     const keepW = W; W = SW;
     try { drawHudMobile(SW, t); drawAnnouncements(); } finally { W = keepW; }
     const b = g.ball;   // Krug über dem Bildrand: Pfeil oben
-    if (b && b.y + BALL_R < cam.top + 8) {
+    if (b && b.y + BALL_R < Math.max(0, cam.top) + 2) {
       const x = (cam.ox + b.x * z) / hz;
       ctx.fillStyle = '#fff3d6'; ctx.strokeStyle = '#2b1a0e'; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.moveTo(x, 132); ctx.lineTo(x - 14, 156); ctx.lineTo(x + 14, 156); ctx.closePath(); ctx.fill(); ctx.stroke();
+      const ay = Math.max(0, cam.oy / hz) + 8;
+      ctx.beginPath(); ctx.moveTo(x, ay); ctx.lineTo(x - 14, ay + 24); ctx.lineTo(x + 14, ay + 24); ctx.closePath(); ctx.fill(); ctx.stroke();
     }
   };
   // Schlanke Anzeige: Name, Bierröhre mit Freischalt-Strichen, Nitro, Sätze – und die Klapptafel in der Mitte
   function drawHudMobile(SW, t) {
     const hz = canvas.height / 720, cssToHud = q / hz;
-    const padL = ((view.sl || 0) + 64) * cssToHud, padR = ((view.sr || 0) + 14) * cssToHud;
-    const PW = Math.min(330, SW / 2 - 150 - Math.max(padL, padR)), PH = 66, y = 10;
-    g.players.forEach((p, i) => {
-      const x = i === 0 ? padL : SW - padR - PW, P = PLAYERS[i];
-      ctx.fillStyle = 'rgba(43,26,14,0.72)'; rrect(x, y, PW, PH, 14); ctx.fill();
-      ctx.fillStyle = P.band; rrect(x, y, 7, PH, 4); ctx.fill();
-      ctx.textBaseline = 'middle'; ctx.textAlign = 'left'; ctx.font = `24px ${FONT}`; ctx.fillStyle = P.band;
-      let nm = P.name; ctx.fillText(nm, x + 18, y + 19);
-      const nw = ctx.measureText(nm).width;
-      if (p.knReady || p.knArmed) outlinedText(p.knArmed ? '⚡ aktiv' : '⚡', x + 30 + nw, y + 19, 18, `rgba(255,226,122,${p.knArmed ? 1 : 0.65 + 0.35 * Math.sin(t * 8)})`, 'left');
-      // Sätze als kleine Kronkorken rechts oben
-      ctx.textAlign = 'right'; ctx.font = `14px ${FONT}`; ctx.fillStyle = '#f2b33d';
-      ctx.fillText(`Sätze ${g.sets ? g.sets[i] : 0}`, x + PW - 12, y + 19);
-      // Bierröhre
-      const tx = x + 18, tw = PW - 32, ty = y + 34, th = 14, f = clamp(p.beers / 10, 0, 1);
-      ctx.fillStyle = 'rgba(255,250,235,0.14)'; rrect(tx, ty, tw, th, 7); ctx.fill();
-      if (f > 0.01) { ctx.fillStyle = '#f0a81e'; rrect(tx + 2, ty + 2, Math.max(8, (tw - 4) * f), th - 4, 5); ctx.fill(); }
-      UNLOCKS.forEach(u => { const mx = tx + 2 + (tw - 4) * u.at / 10; ctx.fillStyle = has(p, u.key) ? '#fff3d6' : 'rgba(255,243,214,0.4)'; ctx.fillRect(mx - 1, ty - 2, 2, th + 4); });
-      ctx.textAlign = 'right'; ctx.font = `12px ${FONT}`; ctx.fillStyle = '#fff3d6';
-      ctx.fillText(`${p.beers.toFixed(1).replace('.', ',')} L`, tx + tw - 6, ty + th / 2 + 1);
-      if (SPRINT_ON) {   // Nitro als dünne Linie
-        ctx.fillStyle = 'rgba(255,255,255,0.1)'; rrect(tx, y + 54, tw, 5, 2.5); ctx.fill();
-        ctx.fillStyle = p.sprint ? '#a0e1ff' : '#5ab8ef'; if (p.nitro > 0.01) { rrect(tx, y + 54, tw * p.nitro, 5, 2.5); ctx.fill(); }
-      }
-    });
-    drawFlipScore();
+    const marg = cam.ox / hz, band = cam.oy / hz, worldL = marg, worldR = SW - marg;
+    const padL = ((view.sl || 0) + 12) * cssToHud, padR = ((view.sr || 0) + 12) * cssToHud, pauseH = 66 * cssToHud;
+    // Wo ist Platz? 1) neben dem Spielfeld (Handys), 2) darüber (Tablets), 3) sonst klein oben drüber
+    let slots;
+    if (marg - Math.max(padL, padR) >= 170) {
+      const w = marg - Math.max(padL, padR) - 10;
+      slots = [{x: padL, y: pauseH, w}, {x: SW - padR - w, y: pauseH, w}];
+    } else {
+      const top = band >= 80 ? Math.max(6, band / 2 - 36) : 6, x0 = Math.max(padL + 70 * cssToHud, worldL + 10);
+      const w = Math.min(330, SW / 2 - 140 - x0);
+      slots = [{x: x0, y: top, w}, {x: SW - Math.max(padR, marg + 10) - w, y: top, w}];
+    }
+    g.players.forEach((p, i) => hudPanel(p, i, slots[i], t));
+    // Klapptafel: unten im Knopf-Streifen in der Mitte (bei zwei Spielern auf einem Handy oben über dem Spielfeld)
+    const stripTop = (cam.oy + GROUND * cam.z) / hz, stripH = 720 - stripTop;
+    const keepW = W;
+    ctx.save();
+    if (touchMode !== 'split') {
+      const sc = clamp(stripH / 145, 0.55, 1);
+      ctx.translate(SW / 2, stripTop + (stripH - 135 * sc) / 2 - 4 * sc); ctx.scale(sc, sc);
+    } else { ctx.translate(SW / 2, Math.max(0, band - 8)); ctx.scale(0.7, 0.7); }
+    W = 0;
+    try { drawFlipScore(); } finally { W = keepW; ctx.restore(); }
+  }
+  // Eine Spielerleiste: Name, Sätze, Bierröhre mit Freischalt-Strichen, Nitro
+  function hudPanel(p, i, {x, y, w}, t) {
+    const P = PLAYERS[i], narrow = w < 250, PH = narrow ? 86 : 66;
+    ctx.fillStyle = 'rgba(43,26,14,0.72)'; rrect(x, y, w, PH, 14); ctx.fill();
+    ctx.fillStyle = P.band; rrect(x, y, 7, PH, 4); ctx.fill();
+    ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+    let fs = 24; ctx.font = `${fs}px ${FONT}`;
+    while (fs > 14 && ctx.measureText(P.name).width > w - (narrow ? 60 : 120)) { fs--; ctx.font = `${fs}px ${FONT}`; }
+    ctx.fillStyle = P.band; ctx.fillText(P.name, x + 16, y + 19);
+    const nw = ctx.measureText(P.name).width;
+    if (p.knReady || p.knArmed) outlinedText(p.knArmed ? '⚡!' : '⚡', x + 26 + nw, y + 19, 18, `rgba(255,226,122,${p.knArmed ? 1 : 0.65 + 0.35 * Math.sin(t * 8)})`, 'left');
+    ctx.font = `14px ${FONT}`; ctx.fillStyle = '#f2b33d';
+    if (narrow) { ctx.textAlign = 'left'; ctx.fillText(`Sätze ${g.sets ? g.sets[i] : 0}`, x + 16, y + 42); }
+    else { ctx.textAlign = 'right'; ctx.fillText(`Sätze ${g.sets ? g.sets[i] : 0}`, x + w - 12, y + 19); }
+    const tx = x + 16, tw = w - 28, ty = y + (narrow ? 56 : 34), th = 14, f = clamp(p.beers / 10, 0, 1);
+    ctx.fillStyle = 'rgba(255,250,235,0.14)'; rrect(tx, ty, tw, th, 7); ctx.fill();
+    if (f > 0.01) { ctx.fillStyle = '#f0a81e'; rrect(tx + 2, ty + 2, Math.max(8, (tw - 4) * f), th - 4, 5); ctx.fill(); }
+    UNLOCKS.forEach(u => { const mx = tx + 2 + (tw - 4) * u.at / 10; ctx.fillStyle = has(p, u.key) ? '#fff3d6' : 'rgba(255,243,214,0.4)'; ctx.fillRect(mx - 1, ty - 2, 2, th + 4); });
+    ctx.textAlign = 'right'; ctx.font = `12px ${FONT}`; ctx.fillStyle = '#fff3d6';
+    ctx.fillText(`${p.beers.toFixed(1).replace('.', ',')} L`, tx + tw - 6, ty + th / 2 + 1);
+    if (SPRINT_ON) {
+      const ny = ty + th + 6;
+      ctx.fillStyle = 'rgba(255,255,255,0.1)'; rrect(tx, ny, tw, 5, 2.5); ctx.fill();
+      ctx.fillStyle = p.sprint ? '#a0e1ff' : '#5ab8ef'; if (p.nitro > 0.01) { rrect(tx, ny, tw * p.nitro, 5, 2.5); ctx.fill(); }
+    }
   }
   let fpsT = 0, fpsN = 0, fps = 60, touchStateT = 0, netInfoT = 0;
   function frameEnd(now) {
