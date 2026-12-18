@@ -3750,7 +3750,7 @@ requestAnimationFrame(loop);
 // =====================================================================
 const NET = (() => {
   const $ = id => document.getElementById(id);
-  const VER = 1, PREFIX = 'drunkenant-v1-', BUILD = '18.12. 23:28';
+  const VER = 1, PREFIX = 'drunkenant-v1-', BUILD = '18.12. 23:35';
   const SEND_MS = 1000 / 45;              // so oft geht der Spielstand raus
   const store = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem('da_' + k)); localStorage.setItem('da_' + k, JSON.stringify(v)); } catch (err) { /* egal */ } return v; };
   const rid = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), x => (x % 36).toString(36)).join('');
@@ -4477,7 +4477,7 @@ const NET = (() => {
     $('lobList').innerHTML = ms.map(m => {
       const c = st.seats.indexOf(m.id), ro = host ? '' : ' ro';
       const seat = (k, label) => `<button class="seat${c === k ? ' on' + (k < 0 ? 'S' : k) : ''}${ro}" data-id="${esc(m.id)}" data-c="${k}">${label}</button>`;
-      return `<div class="mem${m.on ? '' : ' off'}${m.id === myId ? ' me' : ''}"><span class="nm">${esc(m.name)}<span class="tag">${m.host ? 'Gastgeber' : ''}${m.id === myId ? ' (du)' : ''}${m.on ? '' : ' – weg'}${m.link && m.link.kind ? ' ' + PATH_TXT[m.link.kind] : ''}${m.on && m.rtt ? ` · ${m.rtt} ms` : ''}${!m.host && m.on && m.build !== BUILD ? ' · andere Version!' : ''}</span></span>`
+      return `<div class="mem${m.on ? '' : ' off'}${m.id === myId ? ' me' : ''}"><span class="nm">${esc(m.name)}<span class="tag">${m.host ? 'Gastgeber' : ''}${m.id === myId ? ' (du)' : ''}${m.on ? '' : ' – weg'}${m.link && m.link.kind ? ' ' + PATH_TXT[m.link.kind] : ''}${m.on && m.rtt ? ` · ${m.rtt} ms` : ''}${host && !m.host && m.on && m.build !== BUILD ? ' · andere Version!' : ''}</span></span>`
         + seat(0, 'Links') + seat(1, 'Rechts') + seat(-1, 'Zuschauen') + '</div>';
     }).join('') + (ms.length < 2 ? '<p class="help">Noch niemand da. Lass deine Freunde beitreten!</p>' : '');
     const R = host ? rules() : (st.rules || rules());
@@ -4490,7 +4490,8 @@ const NET = (() => {
     const ready = st.seats.every(id => { const m = memberOf(id); return m && m.on; }) && st.seats[0] !== st.seats[1];
     $('lobStart').classList.toggle('hidden', !host);
     $('lobStart').disabled = !ready;
-    $('lobHint').textContent = host ? (ready ? (st.phase === 'lobby' ? '' : 'Spiel läuft gerade.') : 'Tippe bei zwei Leuten auf „Links“ und „Rechts“.') : 'Warte auf den Gastgeber …';
+    const slow = (host ? st.members.some(m => m.link && m.link.open && (m.link.kind === 'relay' || m.link.kind === 'net')) : st.host && (st.host.kind === 'relay' || st.host.kind === 'net'));
+    $('lobHint').textContent = slow ? 'Verbindung läuft nicht direkt im WLAN. Tipp: alle ins Router-WLAN – das Handy, das den Hotspot macht, kann sich meist nicht direkt verbinden.' : host ? (ready ? (st.phase === 'lobby' ? '' : 'Spiel läuft gerade.') : 'Tippe bei zwei Leuten auf „Links“ und „Rechts“.') : 'Warte auf den Gastgeber …';
   }
   document.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b || st.role !== 'host') return;
