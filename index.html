@@ -12,9 +12,9 @@
 <meta name="apple-mobile-web-app-title" content="Drunken Ant">
 <meta name="format-detection" content="telephone=no">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/icon-192.png">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="preload" href="fonts/da-cooper.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preload" href="da-cooper.woff2" as="font" type="font/woff2" crossorigin>
 
 <style>
   * { box-sizing: border-box; }
@@ -157,7 +157,7 @@
     position: absolute; left: 20px; right: 20px; bottom: 20px; z-index: 10; padding: 12px;
     background: #c4462a; border: 3px solid #fff3d6; border-radius: 12px; font: 14px monospace;
   }
-  @font-face { font-family: 'DA Cooper'; src: url(fonts/da-cooper.woff2) format('woff2'); font-display: swap; }
+  @font-face { font-family: 'DA Cooper'; src: url(da-cooper.woff2) format('woff2'); font-display: swap; }
   /* ================= Handy-Version ================= */
   html, body { height: 100%; background: #1c1009; }
   body { position: fixed; inset: 0; height: auto; display: block; overflow: hidden; touch-action: none; overscroll-behavior: none;
@@ -3848,7 +3848,7 @@ const NET = (() => {
 
   // ------------------------------------------------------------ QR-Code malen
   function drawQR(canvas, text) {
-    if (typeof qrcode === 'undefined') return loadScript('lib/qrcode.js').then(() => drawQR(canvas, text));
+    if (typeof qrcode === 'undefined') return loadScript('qrcode.js').then(() => drawQR(canvas, text));
     const qr = qrcode(0, 'L'); qr.addData(text); qr.make();
     const n = qr.getModuleCount(), q = 2, px = Math.max(4, Math.floor(600 / (n + q * 2)));
     canvas.width = canvas.height = px * (n + q * 2);
@@ -3875,7 +3875,7 @@ const NET = (() => {
     $('cWaitText').textContent = 'Dafür braucht das Handy kurz Internet (nur ein paar Kilobyte). Das Spiel läuft danach direkt zwischen den Handys.';
     $('retryOnline').classList.add('hidden');
     if (st.peer && st.code) return showCode();
-    loadScript('lib/peerjs.min.js').then(() => tryCode(0), () => onlineFailed());
+    loadScript('peerjs.min.js').then(() => tryCode(0), () => onlineFailed());
   }
   function tryCode(n) {
     if (st.role !== 'host') return;
@@ -4086,7 +4086,7 @@ const NET = (() => {
     st.role = 'client'; st.code = code;
     try { sessionStorage.setItem('da_lastCode', code); } catch (err) { /* egal */ }
     MOB.joinStatus('Verbinde mit Raum ' + code + ' …');
-    loadScript('lib/peerjs.min.js').then(() => {
+    loadScript('peerjs.min.js').then(() => {
       if (st.role !== 'client') return;
       let peer;
       try { peer = new Peer(peerOpts()); } catch (err) { return MOB.joinStatus('Verbindung nicht möglich.'); }
@@ -4738,7 +4738,7 @@ var MOB = (() => {
     try { await video.play(); } catch (err) { /* egal */ }
     let det = null;
     try { if ('BarcodeDetector' in window && (await BarcodeDetector.getSupportedFormats()).includes('qr_code')) det = new BarcodeDetector({formats: ['qr_code']}); } catch (err) { det = null; }
-    if (!det) { try { await loadLib('lib/jsQR.js'); } catch (err) { $('scanMsg').textContent = 'Scanner konnte nicht geladen werden.'; } }
+    if (!det) { try { await loadLib('jsQR.js'); } catch (err) { $('scanMsg').textContent = 'Scanner konnte nicht geladen werden.'; } }
     const cv = document.createElement('canvas'), cx = cv.getContext('2d', {willReadFrequently: true});
     let live = true;
     scanStop = () => { live = false; stream.getTracks().forEach(t => t.stop()); video.srcObject = null; $('scanDlg').classList.add('hidden'); scanStop = null; };
