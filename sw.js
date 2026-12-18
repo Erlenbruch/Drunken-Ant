@@ -1,5 +1,5 @@
 // Service Worker: hält alle Dateien auf dem Handy bereit, damit das Spiel auch ohne Internet startet.
-const CACHE = 'drunken-ant-c1633a07df';
+const CACHE = 'drunken-ant-a5a32fccdf';
 const FILES = ["./", "index.html", "manifest.webmanifest", "peerjs.min.js", "jsQR.js", "qrcode.js", "da-cooper.woff2", "icon-192.png", "icon-512.png", "apple-touch-icon.png", "maskable-512.png"];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));

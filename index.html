@@ -431,6 +431,8 @@
           <div class="choices"><label><input type="checkbox" id="optLefty">Seiten tauschen (Sprung links)</label></div>
           <div class="lbl">Vibration</div>
           <div class="choices"><label><input type="checkbox" id="optVib">kurz bei jedem Tipp</label></div>
+          <div class="lbl">Verbindung</div>
+          <div class="choices"><label><input type="checkbox" id="optLan">direkt im WLAN (fragt nach der Kamera)</label></div>
           <div class="lbl">Vollbild</div>
           <div class="choices"><label><input type="checkbox" id="optFs">automatisch</label></div>
         </div>
@@ -3859,8 +3861,55 @@ const NET = (() => {
     return Promise.resolve();
   }
 
+  // ------------------------------------------------------------ Direkt im WLAN verbinden
+  // Ohne Kamera-/Mikro-Erlaubnis zeigen Handy-Browser statt ihrer WLAN-Adresse nur einen Tarnnamen
+  // (xyz.local), den viele Router und Hotspots nicht weiterleiten. Dann läuft das Spiel über einen
+  // Umweg durchs Internet und reißt leicht ab. Mit Erlaubnis (und auf dem iPhone, solange die Kamera
+  // kurz läuft) gibt es die echte Adresse und die Verbindung bleibt im WLAN.
+  let lanStream = null, lanT = null;
+  function lanPrep() {
+    return new Promise(res => {
+      if (lanStream || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || store('lanNo')) return res();
+      const go = async () => {
+        try { lanStream = await navigator.mediaDevices.getUserMedia({video: {facingMode: 'user', width: {ideal: 160}, height: {ideal: 120}}, audio: false}); store('lanOk', true); }
+        catch (err) { lanStream = null; store('lanNo', true); }
+        res();
+      };
+      if (store('lanOk')) return go();
+      MOB.ask('Direkt im WLAN verbinden', 'Damit die Handys sich direkt im WLAN finden (stabiler, kein Umweg übers Internet), fragt das Spiel gleich nach der Kamera. Es wird nichts aufgenommen oder gesendet – die Kamera läuft nur kurz beim Verbinden.',
+        'Okay', go, 'Ohne', () => { store('lanNo', true); MOB.syncLanOpt(); res(); });
+    });
+  }
+  function lanStop(ms = 0) {
+    clearTimeout(lanT);
+    lanT = setTimeout(() => { if (lanStream) { lanStream.getTracks().forEach(t => t.stop()); lanStream = null; } }, ms);
+  }
+  // Wie läuft die Verbindung? lan = direkt im WLAN, net = übers Internet, relay = über einen Vermittler (langsam)
+  async function pathOf(L) {
+    try {
+      const rs = await L.pc.getStats(), byId = {};
+      let pair = null;
+      rs.forEach(r => { byId[r.id] = r; });
+      rs.forEach(r => { if (r.type === 'transport' && r.selectedCandidatePairId) pair = byId[r.selectedCandidatePairId]; });
+      if (!pair) rs.forEach(r => { if (!pair && r.type === 'candidate-pair' && r.state === 'succeeded' && (r.nominated || r.selected)) pair = r; });
+      if (!pair) return null;
+      const t = [byId[pair.localCandidateId], byId[pair.remoteCandidateId]].map(c => c && c.candidateType);
+      return t.includes('relay') ? 'relay' : t.includes('srflx') ? 'net' : 'lan';
+    } catch (err) { return null; }
+  }
+  const PATH_TXT = {lan: '· WLAN direkt ✓', net: '· übers Internet', relay: '· Umweg (kann ruckeln)'};
+  function checkPath(L, name) {
+    pathOf(L).then(k => {
+      if (!k || k === L.kind) return;
+      L.kind = k;
+      if (k === 'relay' && st.phase !== 'lobby') MOB.toast(`Verbindung${name ? ' zu ' + name : ''} läuft über einen Umweg – im selben WLAN wäre es stabiler`, 4000);
+      renderLobby();
+    });
+  }
+
   // ------------------------------------------------------------ Gastgeber
-  function hostOpen() {
+  async function hostOpen() {
+    await lanPrep();
     st.role = 'host'; st.phase = 'lobby'; st.seats = [myId, null];
     st.members = [{id: myId, name: MOB.myName(), host: true, on: true, link: null}];
     MOB.showLobby();
@@ -3956,6 +4005,9 @@ const NET = (() => {
       if (!again) MOB.toast(back ? `${mem.name} ist wieder da` : `${mem.name} ist da`);
       broadcastLobby();
       if (st.phase !== 'lobby' && g) { L.send(startMsg()); if (st.phase === 'end') L.send({t: 'end', html: $('endContent').innerHTML}); }
+      // war wegen ihm pausiert? Dann geht's nach kurzer Ansage von selbst weiter
+      // (war wegen ihm pausiert, geht es im Lebenszeichen-Takt von selbst weiter)
+      setTimeout(() => checkPath(L, mem.name), 2500);
       return;
     }
     const mem = L.mem; if (!mem) return;
@@ -3963,7 +4015,7 @@ const NET = (() => {
     switch (m.t) {
       case 'in': if (c >= 0 && mode === 'play' && MOB.KEYMAP[c][m.b]) MOB.vkey(MOB.KEYMAP[c][m.b], !!m.d); break;
       case 'pause': if (c >= 0 && mode === 'play') { pauseGame(); MOB.toast(`${mem.name} hat pausiert`); } break;
-      case 'resume': if (c >= 0 && mode === 'pause' && canResume()) resumeGame(); break;
+      case 'resume': if (c >= 0 && mode === 'pause' && canResume()) { st.autoPaused = false; resumeGame(); } break;
       case 'cheer': cheer(mem); break;
       case 'name': mem.name = cleanName(m.name); broadcastLobby(); break;
     }
@@ -3972,9 +4024,10 @@ const NET = (() => {
     const mem = L.mem; if (!mem || mem.link !== L) return;
     mem.link = null; mem.on = false;
     MOB.toast(`${mem.name} ist weg`);
+    if (localStorage.getItem('da_lanOk')) lanPrep().then(() => lanStop(60000));   // fürs Wiederverbinden kurz die echte WLAN-Adresse zeigen
     if (st.phase === 'lobby' && !st.seats.includes(mem.id)) st.members = st.members.filter(x => x !== mem);
     broadcastLobby();
-    if (st.seats.includes(mem.id) && mode === 'play') { pauseGame(); MOB.toast(`${mem.name} hat die Verbindung verloren – warten oder in der Lobby neu wählen`); }
+    if (st.seats.includes(mem.id) && mode === 'play') { pauseGame(); st.autoPaused = true; MOB.toast(`${mem.name} hat die Verbindung verloren – es verbindet sich automatisch neu …`, 4000); }
   }
   const canResume = () => st.seats.every(id => { const m = memberOf(id); return m && (m.host || m.on); });
   function autoSeat(id) { const k = st.seats.indexOf(null); if (k >= 0 && !st.seats.includes(id)) st.seats[k] = id; }
@@ -4025,6 +4078,7 @@ const NET = (() => {
   }
   function toLobby() {   // Gastgeber: zurück in die Lobby (neue Paarung)
     st.phase = 'lobby';
+    if (localStorage.getItem('da_lanOk')) lanPrep();
     for (const k in keys) keys[k] = false;
     mode = 'menu';
     ['endScreen', 'pauseMenu', 'pauseStats'].forEach(id => $(id).classList.add('hidden'));
@@ -4041,6 +4095,7 @@ const NET = (() => {
     for (const p of st.pending.values()) try { p.pc.close(); } catch (err) { /* egal */ }
     st.pending.clear();
     if (st.peer) { try { st.peer.destroy(); } catch (err) { /* egal */ } }
+    lanStop();
     st.peer = null; st.code = null; st.host = null; st.members = []; st.seats = [null, null]; st.phase = 'lobby';
     snaps.length = 0; evIn.length = 0;
     MOB.restoreDev();
@@ -4057,7 +4112,15 @@ const NET = (() => {
     const ls = links();
     if (now - lastPing > 1000) {   // Lebenszeichen + wer nicht mehr antwortet, fliegt raus
       lastPing = now;
-      for (const m of st.members) if (m.link && m.link.open && now - m.link.last > 7000) m.link.close();
+      for (const m of st.members) if (m.link && m.link.open && now - m.link.last > 15000) m.link.close();
+      if ((st.pathN = (st.pathN || 0) + 1) % 3 === 0) for (const m of st.members) if (m.link && m.link.open) checkPath(m.link, m.name);
+      const seated = st.seats.map(memberOf).filter(m => m && !m.host);
+      const stuck = seated.find(m => !m.link || now - m.link.last > 4000);
+      if (stuck && mode === 'play' && st.phase === 'game') { pauseGame(); st.autoPaused = true; MOB.toast(`Warte auf ${stuck.name} …`, 3000); }
+      else if (!stuck && st.autoPaused && mode === 'pause' && canResume() && seated.every(m => now - m.link.last < 1500)) {
+        st.autoPaused = false; resumeGame();
+        if (g) g.banners.unshift({text: 'Weiter geht\'s!', sub: 'alle wieder da', color: '#f2c14e', t: 1.8});
+      }
       if (st.phase === 'lobby') for (const L of ls) L.send('{"t":"p"}');
     }
     if (!ls.length || st.phase === 'lobby' || !g) { evq = []; if (g) for (const f of g.fx) f._n = 1; return; }
@@ -4079,11 +4142,13 @@ const NET = (() => {
   };
 
   // ------------------------------------------------------------ Gast
-  function joinOnline(code) {
+  async function joinOnline(code, retry = 0) {
     code = String(code || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
     if (code.length !== 4) { MOB.joinStatus('Der Code hat 4 Buchstaben.'); return; }
     leaveSilently();
-    st.role = 'client'; st.code = code;
+    st.role = 'client'; st.code = code; st.retry = retry;
+    if (!retry) await lanPrep(); else if (localStorage.getItem('da_lanOk')) await lanPrep();
+    if (st.role !== 'client' || st.code !== code) return;
     try { sessionStorage.setItem('da_lastCode', code); } catch (err) { /* egal */ }
     MOB.joinStatus('Verbinde mit Raum ' + code + ' …');
     loadScript('peerjs.min.js').then(() => {
@@ -4092,8 +4157,18 @@ const NET = (() => {
       try { peer = new Peer(peerOpts()); } catch (err) { return MOB.joinStatus('Verbindung nicht möglich.'); }
       st.peer = peer;
       let done = false;
-      const fail = msg => { if (done) return; done = true; clearTimeout(to); MOB.joinStatus(msg); try { peer.destroy(); } catch (err) { /* egal */ } if (st.peer === peer) st.peer = null; st.role = null; };
-      const to = setTimeout(() => fail('Keine Antwort. Stimmt der Code? Hat das Handy Internet?'), 15000);
+      const fail = msg => {
+        if (done) return; done = true; clearTimeout(to);
+        try { peer.destroy(); } catch (err) { /* egal */ } if (st.peer === peer) st.peer = null;
+        if (retry > 0 && retry < 15 && st.role === 'client') {   // automatische Neuverbindung: weiter probieren
+          MOB.toast(`Verbinde neu … (Versuch ${retry + 1})`, 2500);
+          setTimeout(() => { if (st.role === 'client' && st.code === code && !st.host) joinOnline(code, retry + 1); }, 2000);
+          return;
+        }
+        st.role = null; lanStop(); MOB.joinStatus(msg);
+        if (retry > 0) { MOB.leftGame(); MOB.ask('Verbindung weg', 'Der Gastgeber ist nicht mehr erreichbar. Nochmal versuchen?', 'Neu verbinden', () => { MOB.openJoin(); joinOnline(code); }); }
+      };
+      const to = setTimeout(() => fail('Keine Antwort. Stimmt der Code? Hat das Handy Internet?'), retry ? 9000 : 15000);
       peer.on('open', () => {
         const conn = peer.connect(PREFIX + code, {reliable: true});
         conn.on('open', () => {
@@ -4113,6 +4188,7 @@ const NET = (() => {
     leaveSilently();
     st.role = 'client';
     MOB.joinStatus('Erzeuge Antwort …');
+    await lanPrep();
     try {
       const pc = new RTCPeerConnection({iceServers: []});
       const L = makeLink(pc, 2);
@@ -4129,7 +4205,9 @@ const NET = (() => {
     } catch (err) { MOB.joinStatus('Fehler: ' + err.message); st.role = null; }
   }
   function clientAttach(L) {
-    st.host = L;
+    st.host = L; st.retry = 0;
+    lanStop(4000);
+    setTimeout(() => checkPath(L, ''), 3000);
     L.onmsg = clientMsg;
     L.onclose = () => clientLost(L);
     // Hallo sagen – und wiederholen, bis der Gastgeber antwortet (sein Kanal ist evtl. noch nicht ganz bereit)
@@ -4140,14 +4218,23 @@ const NET = (() => {
     st.pingT = setInterval(() => {
       if (st.host !== L) return clearInterval(st.pingT);
       if (!st.welcomed) hello(); else L.send('{"t":"p"}');
-      if (performance.now() - L.last > 7000) L.close();
+      const quiet = performance.now() - L.last;
+      if (quiet > 15000 || (quiet > 6000 && st.code)) L.close();   // mit Raum-Code lieber schnell neu verbinden
+      else if (L.pc.connectionState === 'disconnected') L.wobbly = (L.wobbly || 0) + 1; else L.wobbly = 0;
+      if (L.wobbly >= 5 && st.code) L.close();
     }, 1000);
   }
   function clientLost(L) {
     if (st.host !== L || st.role !== 'client') return;
     const code = st.code;
-    st.host = null; st.role = null; clearInterval(st.pingT);
+    st.host = null; clearInterval(st.pingT);
     if (st.peer) { try { st.peer.destroy(); } catch (err) { /* egal */ } st.peer = null; }
+    if (code) {   // mit Raum-Code: still im Hintergrund neu verbinden, das Bild bleibt stehen
+      MOB.toast('Verbindung weg – verbinde neu …', 3000);
+      setTimeout(() => { if (st.role === 'client' && !st.host) joinOnline(code, 1); }, 800);
+      return;
+    }
+    st.role = null;
     MOB.restoreDev();
     MOB.leftGame();
     MOB.ask('Verbindung weg', 'Die Verbindung zum Gastgeber ist abgerissen.' + (code ? ' Neu verbinden?' : ''), code ? 'Neu verbinden' : 'OK',
@@ -4274,6 +4361,7 @@ const NET = (() => {
   }
   function onStart() {   // Gastgeber hat ein Spiel (oder den nächsten Satz) gestartet
     if (st.role !== 'host') return;
+    lanStop(2000);
     st.phase = 'game';
     const msg = JSON.stringify(startMsg());
     for (const L of links()) L.send(msg);
@@ -4302,14 +4390,15 @@ const NET = (() => {
       connView('cGuest');
       const c = st.seats.indexOf(myId);
       $('guestRole').textContent = c === 0 ? 'Du spielst links!' : c === 1 ? 'Du spielst rechts!' : 'Du schaust zu';
-      $('guestInfo').textContent = c >= 0 ? 'Gleich geht\'s los – der Gastgeber pfeift an.' : 'Der Gastgeber wählt, wer die Ameisen steuert. Zuschauen und anfeuern geht immer.';
+      const pk = st.host && st.host.kind;
+      $('guestInfo').textContent = (pk ? (pk === 'lan' ? 'Verbindung: direkt im WLAN ✓ ' : pk === 'net' ? 'Verbindung: übers Internet. ' : 'Verbindung: über einen Umweg – im selben WLAN wäre es stabiler. ') : '') + (c >= 0 ? 'Gleich geht\'s los – der Gastgeber pfeift an.' : 'Der Gastgeber wählt, wer die Ameisen steuert. Zuschauen und anfeuern geht immer.');
     }
     const ms = st.members;
     $('lobCount').textContent = `(${ms.filter(m => m.on).length})`;
     $('lobList').innerHTML = ms.map(m => {
       const c = st.seats.indexOf(m.id), ro = host ? '' : ' ro';
       const seat = (k, label) => `<button class="seat${c === k ? ' on' + (k < 0 ? 'S' : k) : ''}${ro}" data-id="${esc(m.id)}" data-c="${k}">${label}</button>`;
-      return `<div class="mem${m.on ? '' : ' off'}${m.id === myId ? ' me' : ''}"><span class="nm">${esc(m.name)}<span class="tag">${m.host ? 'Gastgeber' : ''}${m.id === myId ? ' (du)' : ''}${m.on ? '' : ' – weg'}</span></span>`
+      return `<div class="mem${m.on ? '' : ' off'}${m.id === myId ? ' me' : ''}"><span class="nm">${esc(m.name)}<span class="tag">${m.host ? 'Gastgeber' : ''}${m.id === myId ? ' (du)' : ''}${m.on ? '' : ' – weg'}${m.link && m.link.kind ? ' ' + PATH_TXT[m.link.kind] : ''}</span></span>`
         + seat(0, 'Links') + seat(1, 'Rechts') + seat(-1, 'Zuschauen') + '</div>';
     }).join('') + (ms.length < 2 ? '<p class="help">Noch niemand da. Lass deine Freunde beitreten!</p>' : '');
     const R = host ? rules() : (st.rules || rules());
@@ -4336,6 +4425,7 @@ const NET = (() => {
     rename, render: renderLobby, drawQR, encodeSdp, decodeSdp, sfxLocal, canResume,
     dbgLinks: () => st.members.map(m => m.link ? [m.name, m.link.rel.readyState, m.link.rx, m.link.tx, m.link.rel.id, m.link.pc.connectionState] : [m.name, null]).concat(st.host ? [['host', st.host.rel.readyState, st.host.rx, st.host.tx, st.host.rel.id, st.host.pc.connectionState]] : []),
     dbg: () => ({snaps: snaps.length, offEst, jitter, lastK, ev: evIn.length, fx: cfx.length}),
+    lanStop, lanEnabled: () => !store('lanNo'), setLan: on => { store('lanNo', !on); if (on) store('lanOk', false); },
     get role() { return st.role; }, get phase() { return st.phase; },
     active: () => !!st.role,
     stats: () => st.stats, best: () => st.best,
@@ -4433,10 +4523,24 @@ var MOB = (() => {
     } else lockLandscape();
   }
   function lockLandscape() { try { screen.orientation.lock('landscape').catch(() => {}); } catch (err) { /* egal */ } }
-  let wakeLock = null;
+  let wakeLock = null, sleepVid = null;
   async function wake() {
-    try { if (!wakeLock && navigator.wakeLock && document.visibilityState === 'visible') { wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release', () => { wakeLock = null; }); } }
-    catch (err) { /* egal */ }
+    try {
+      if (!wakeLock && navigator.wakeLock && document.visibilityState === 'visible') {
+        wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release', () => { wakeLock = null; });
+        return;
+      }
+    } catch (err) { /* egal */ }
+    if (wakeLock) return;
+    // Ältere iPhones / Home-Bildschirm-App: ein stummes Mini-Video hält den Bildschirm wach
+    if (!sleepVid) {
+      sleepVid = document.createElement('video');
+      sleepVid.setAttribute('playsinline', ''); sleepVid.setAttribute('muted', ''); sleepVid.muted = true; sleepVid.loop = true;
+      sleepVid.style.cssText = 'position:fixed;width:1px;height:1px;opacity:0.01;pointer-events:none;left:0;top:0';
+      sleepVid.src = 'data:video/mp4;base64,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';
+      document.body.appendChild(sleepVid);
+    }
+    if (sleepVid.paused) sleepVid.play().catch(() => {});
   }
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') { wake(); if (Music.ac) Music.ac.resume(); }
@@ -4658,13 +4762,13 @@ var MOB = (() => {
     const el = $('toast'); el.textContent = msg; el.classList.remove('hidden');
     clearTimeout(toastT); toastT = setTimeout(() => el.classList.add('hidden'), ms);
   }
-  function ask(title, text, yes, onYes, no = null) {
+  function ask(title, text, yes, onYes, no = null, onNo = null) {
     $('askTitle').textContent = title; $('askText').textContent = text;
     $('askYes').textContent = yes; $('askNo').textContent = no || 'Abbrechen';
     $('askNo').classList.toggle('hidden', no === false || (!no && yes === 'OK'));
     $('askDlg').classList.remove('hidden');
     $('askYes').onclick = () => { $('askDlg').classList.add('hidden'); onYes && onYes(); };
-    $('askNo').onclick = () => $('askDlg').classList.add('hidden');
+    $('askNo').onclick = () => { $('askDlg').classList.add('hidden'); onNo && onNo(); };
   }
   document.addEventListener('click', e => { const c = e.target.closest('canvas.qr'); if (c) c.classList.toggle('big'); });
 
@@ -4729,6 +4833,7 @@ var MOB = (() => {
   // ------------------------------------------------------------ QR-Scanner (Kamera) und Einfügen
   let scanStop = null;
   async function scan(title, onText) {
+    NET.lanStop(0); await new Promise(r => setTimeout(r, 150));   // nur eine Kamera gleichzeitig
     $('scanTitle').textContent = title; $('scanMsg').textContent = 'Code in den Rahmen halten.';
     $('scanDlg').classList.remove('hidden');
     let stream;
@@ -4877,6 +4982,9 @@ var MOB = (() => {
 
   // ------------------------------------------------------------ Einstellungen: Reiter "Gerät"
   const bind = (id, key) => { const el = $(id); el.checked = S[key]; el.addEventListener('change', () => { S[key] = el.checked; store.set(key, S[key]); applyAudio(); fit(); }); };
+  const lanEl = $('optLan');
+  const syncLanOpt = () => { lanEl.checked = NET.lanEnabled(); };
+  syncLanOpt(); lanEl.addEventListener('change', () => NET.setLan(lanEl.checked));
   bind('optMusic', 'music'); bind('optMusicGuest', 'musicGuest'); bind('optSfx', 'sfx'); bind('optLefty', 'lefty'); bind('optVib', 'vib'); bind('optFs', 'fs');
   document.querySelectorAll('input[name=gfx]').forEach(el => {
     el.checked = el.value === S.gfx;
@@ -4910,7 +5018,7 @@ var MOB = (() => {
   }
 
   return {
-    fit, quality: () => q, cachedSunset, frameStart, frameEnd, remoteFrame: (now, t) => NET.remoteFrame(now, t),
+    syncLanOpt, fit, quality: () => q, cachedSunset, frameStart, frameEnd, remoteFrame: (now, t) => NET.remoteFrame(now, t),
     touchCtrl, setTouch, updateTouchState, vkey, KEYMAP, toast, ask, myName: () => myName,
     showLobby, hideLobby, openJoin, hideJoin, joinStatus, joinAnswerShown, applyAudio,
     onStart, onPause, onEnd, showEnd, remotePause, leftGame, beforeMenu, saveDev, restoreDev, init,
