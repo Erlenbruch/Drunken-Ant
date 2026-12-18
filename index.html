@@ -163,7 +163,8 @@
   body { position: fixed; inset: 0; height: auto; display: block; overflow: hidden; touch-action: none; overscroll-behavior: none;
     -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
   #wrap { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
-  canvas { border-radius: 0; box-shadow: none; width: 1280px; height: 720px; }
+  canvas#game { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; border-radius: 0; box-shadow: none; }
+  #wrap { z-index: 1; }
   #musicBtn { display: none; }
   input[type=text], textarea { -webkit-user-select: text; user-select: text; touch-action: manipulation; }
   button { touch-action: manipulation; }
@@ -275,7 +276,7 @@
     background: rgba(43,26,14,0.16); border: 3px solid rgba(255,243,214,0.38); box-shadow: 0 0 0 2px rgba(43,26,14,0.18);
     transition: background 0.06s, transform 0.06s; }
   .tb.down { background: rgba(232,119,46,0.55); border-color: rgba(255,243,214,0.9); transform: scale(0.94); }
-  .tb.jump { font-size: 20px; letter-spacing: 1px; }
+  .tb.jump { font-size: 16px; letter-spacing: 0; }
   .tb.off { opacity: 0.3; }
   .tb.ready { background: rgba(255,215,80,0.45); border-color: #ffe27a; animation: tbPulse 0.6s ease-in-out infinite alternate; }
   .tb.armed { background: rgba(255,140,40,0.55); border-color: #fff3d6; }
@@ -3059,7 +3060,7 @@ function drawScene(t) {
     }
   });
 
-  drawAnnouncements();   // Ansagen hinter dem Krug
+  if (!window.MOB) drawAnnouncements();   // Ansagen hinter dem Krug
 
   // Knauer: goldene Aura um die aufgeladene Ameise, Heiligenschein-Erscheinung
   g.players.forEach(p => {
@@ -3684,7 +3685,7 @@ let chosenRatio = '16:9', fieldMode = 'wide';   // wide = Spielfeld wird breiter
 function applyResolution(r, fm = fieldMode) {
   const wide = fm === 'wide' || r === '16:9';
   W = wide ? RATIOS[r] || 1280 : 1280;
-  canvas.width = W * (window.MOB ? MOB.quality() : 1); canvas.height = H * (window.MOB ? MOB.quality() : 1);
+  if (window.MOB) MOB.fit(); else canvas.width = W;
   wrapW = wide ? W : RATIOS[r] * (r === '4:3' ? 1280 / 960 : 1); wrapH = wide ? 720 : RATIO_H[r];
   wrap.style.width = wrapW + 'px'; wrap.style.height = wrapH + 'px';
   NET_X = W / 2; GERD_X = NET_X;
@@ -3749,7 +3750,7 @@ requestAnimationFrame(loop);
 // =====================================================================
 const NET = (() => {
   const $ = id => document.getElementById(id);
-  const VER = 1, PREFIX = 'drunkenant-v1-', BUILD = '18.12. 23:19';
+  const VER = 1, PREFIX = 'drunkenant-v1-', BUILD = '18.12. 23:28';
   const SEND_MS = 1000 / 45;              // so oft geht der Spielstand raus
   const store = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem('da_' + k)); localStorage.setItem('da_' + k, JSON.stringify(v)); } catch (err) { /* egal */ } return v; };
   const rid = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), x => (x % 36).toString(36)).join('');
@@ -4555,22 +4556,31 @@ var MOB = (() => {
     const x = sl + (aw - wrapW * sc) / 2, y = st + (ah - wrapH * sc) / 2;
     wrap.style.transform = `translate(${x}px,${y}px) scale(${sc})`;
     view = {x, y, sc, vw, vh, st, sr, sb, sl};
-    // Auflösung: Flüssig = 720p, Scharf = so fein wie das Display, Auto = scharf, solange das Handy mitkommt
-    const full = clamp(Math.round(sc * (devicePixelRatio || 1) * 4) / 4, 1, 2);
-    const nq = S.gfx === 'fast' || (S.gfx === 'auto' && autoLow) ? 1 : S.gfx === 'sharp' ? full : Math.min(full, 1.5);
-    if (nq !== q) { q = nq; for (const k in sun) delete sun[k]; applyResolution('16:9', 'wide'); return; }
+    sizeCanvas();
     layoutTouch();
+  }
+  // Die Leinwand füllt den ganzen Bildschirm. Auflösung: Flüssig ≈ 720 Pixel hoch, Scharf = so fein wie das
+  // Display (max. doppelt), Automatisch ≈ 1080 Pixel hoch, solange das Handy mitkommt.
+  function sizeCanvas() {
+    if (canvas.parentNode !== document.body) document.body.insertBefore(canvas, document.body.firstChild);
+    const vw = innerWidth, vh = innerHeight, dpr = devicePixelRatio || 1;
+    const fast = S.gfx === 'fast' || (S.gfx === 'auto' && autoLow);
+    const pr = fast ? Math.min(dpr, 720 / vh) : S.gfx === 'sharp' ? Math.min(dpr, 2) : Math.min(dpr, 1080 / vh);
+    const cw = Math.round(vw * pr), ch = Math.round(vh * pr);
+    if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; for (const k in sun) delete sun[k]; }
+    q = cw / Math.max(1, vw);   // Leinwand-Pixel pro CSS-Pixel
   }
   addEventListener('orientationchange', () => setTimeout(fit, 250));
   if (window.visualViewport) visualViewport.addEventListener('resize', fit);
   // Sonnenuntergang einmal malen, dann als fertiges Bild wiederverwenden
   function cachedSunset(hills) {
     if (sun.busy) return false;
-    const key = `${hills}|${W}|${q}`;
+    const cs = clamp(Math.round(canvas.width / 1280 * 4) / 4, 1, 2);   // so fein wie bei größtem Zoom
+    const key = `${hills}|${W}|${cs}`;
     let c = sun[key];
     if (!c) {
-      c = document.createElement('canvas'); c.width = W * q; c.height = H * q;
-      const o = c.getContext('2d', {alpha: false}); o.setTransform(q, 0, 0, q, 0, 0);
+      c = document.createElement('canvas'); c.width = W * cs; c.height = H * cs;
+      const o = c.getContext('2d', {alpha: false}); o.setTransform(cs, 0, 0, cs, 0, 0);
       const keep = ctx; ctx = o; sun.busy = true;
       try { drawSunset(hills); } finally { sun.busy = false; ctx = keep; }
       sun[key] = c;
@@ -4578,14 +4588,115 @@ var MOB = (() => {
     ctx.drawImage(c, 0, 0, W, H);
     return true;
   }
-  function frameStart() { ctx = mainCtx; mainCtx.setTransform(q, 0, 0, q, 0, 0); }
+  // Jedes Bild: Leinwand leeren, Menü & Co. mittig im 16:9-Format (das Spiel selbst setzt danach die Kamera)
+  function frameStart() {
+    ctx = mainCtx;
+    const cw = canvas.width, ch = canvas.height, z = Math.min(cw / 1280, ch / 720);
+    mainCtx.setTransform(1, 0, 0, 1, 0, 0);
+    mainCtx.fillStyle = '#1c1009'; mainCtx.fillRect(0, 0, cw, ch);
+    mainCtx.setTransform(z, 0, 0, z, (cw - 1280 * z) / 2, (ch - 720 * z) / 2);
+  }
+
+  // ------------------------------------------------------------ Kamera fürs Spiel
+  // Das Spielfeld füllt die Breite, der Boden liegt immer über dem Knopf-Streifen (Finger verdecken
+  // keine Ameisen). Fliegt der Krug hoch, zoomt die Kamera weich heraus.
+  const BASE_TOP = 235;   // so viel Himmel ist normal zu sehen (Weltkoordinate der Oberkante)
+  const cam = {z: 0, ox: 0, oy: 0, top: 0, t: 0};
+  const stripCss = () => clamp(innerHeight * 0.23, 72, 130) + (view.sb || 0);
+  function camUpdate() {
+    const now = performance.now(), dt = Math.min(0.1, (now - (cam.t || now)) / 1000); cam.t = now;
+    const cw = canvas.width, ch = canvas.height, groundC = ch - stripCss() * q;
+    let need = BASE_TOP;
+    const b = g.ball;
+    if (b && !b.tip) {
+      need = Math.min(need, b.y - BALL_R - 40);
+      if (!b.held && b.vy < 0) need = Math.min(need, b.y - b.vy * b.vy / (2 * BALL_GRAV) - BALL_R - 40);   // Scheitelpunkt vorausahnen
+    }
+    for (const sh of g.shots) need = Math.min(need, sh.y - 40);
+    need = Math.max(need, 20);
+    const zt = Math.min(cw / W, groundC / (GROUND - need));
+    if (!cam.z || mode === 'pause') cam.z = zt;
+    else cam.z += (zt - cam.z) * (1 - Math.exp(-dt * (zt < cam.z ? 7 : 1.6)));   // schnell raus, gemütlich wieder rein
+    const z = cam.z;
+    const top = Math.max(-160, GROUND - groundC / z);   // Tablets: etwas Himmel über der Welt statt riesigem Knopf-Streifen
+    cam.top = top; cam.ox = (cw - W * z) / 2; cam.oy = -top * z;
+  }
+  // Ersetzt render() des Spiels: Welt mit Kamera, darüber die schlanke Handy-Anzeige
+  render = function (t) {
+    camUpdate();
+    const z = cam.z, cw = canvas.width, ch = canvas.height;
+    // Ränder neben/über der Welt in den Farben der Welt (Himmel, Wiese, Erde), damit es wie eine Fortsetzung wirkt
+    const gy = cam.oy + GROUND * z, wb = cam.oy + H * z;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.fillStyle = g.night ? '#1f1220' : '#3b2412'; ctx.fillRect(0, 0, cw, gy);
+    ctx.fillStyle = '#7d9a3a'; ctx.fillRect(0, gy, cw, wb - gy);
+    ctx.setTransform(z, 0, 0, z, cam.ox, cam.oy);
+    ctx.save();
+    ctx.beginPath(); ctx.rect(0, -400, W, H + 400); ctx.clip();   // nichts ragt aus dem Spielfeld heraus
+    if (g.shake > 0) ctx.translate(rand(-8, 8) * g.shake, rand(-8, 8) * g.shake);
+    drawScene(t);
+    if (g.halo) drawKnauerVision(g.halo, g.time);
+    ctx.restore();
+    // unterhalb der Welt: Erde als Knopf-Streifen
+    const yb = cam.oy + H * z;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    if (yb < ch) { ctx.fillStyle = '#4f6b22'; ctx.fillRect(0, yb, cw, ch - yb); ctx.fillStyle = 'rgba(0,0,0,0.12)'; ctx.fillRect(0, yb, cw, 4); }
+    // Anzeige in Bildschirm-Einheiten (720 hoch)
+    const hz = ch / 720, SW = cw / hz;
+    ctx.setTransform(hz, 0, 0, hz, 0, 0);
+    const T = Music.tension || 0;
+    if (T > 0.05) {
+      const bt = beat(), pulse = Math.exp(-bt.ph * 5);
+      const gr = ctx.createRadialGradient(SW / 2, 360, 240, SW / 2, 360, SW * 0.62);
+      gr.addColorStop(0, 'rgba(120,0,10,0)'); gr.addColorStop(1, `rgba(110,0,15,${0.22 * T + 0.16 * T * pulse})`);
+      ctx.fillStyle = gr; ctx.fillRect(0, 0, SW, 720);
+    }
+    const keepW = W; W = SW;
+    try { drawHudMobile(SW, t); drawAnnouncements(); } finally { W = keepW; }
+    const b = g.ball;   // Krug über dem Bildrand: Pfeil oben
+    if (b && b.y + BALL_R < cam.top + 8) {
+      const x = (cam.ox + b.x * z) / hz;
+      ctx.fillStyle = '#fff3d6'; ctx.strokeStyle = '#2b1a0e'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(x, 132); ctx.lineTo(x - 14, 156); ctx.lineTo(x + 14, 156); ctx.closePath(); ctx.fill(); ctx.stroke();
+    }
+  };
+  // Schlanke Anzeige: Name, Bierröhre mit Freischalt-Strichen, Nitro, Sätze – und die Klapptafel in der Mitte
+  function drawHudMobile(SW, t) {
+    const hz = canvas.height / 720, cssToHud = q / hz;
+    const padL = ((view.sl || 0) + 64) * cssToHud, padR = ((view.sr || 0) + 14) * cssToHud;
+    const PW = Math.min(330, SW / 2 - 150 - Math.max(padL, padR)), PH = 66, y = 10;
+    g.players.forEach((p, i) => {
+      const x = i === 0 ? padL : SW - padR - PW, P = PLAYERS[i];
+      ctx.fillStyle = 'rgba(43,26,14,0.72)'; rrect(x, y, PW, PH, 14); ctx.fill();
+      ctx.fillStyle = P.band; rrect(x, y, 7, PH, 4); ctx.fill();
+      ctx.textBaseline = 'middle'; ctx.textAlign = 'left'; ctx.font = `24px ${FONT}`; ctx.fillStyle = P.band;
+      let nm = P.name; ctx.fillText(nm, x + 18, y + 19);
+      const nw = ctx.measureText(nm).width;
+      if (p.knReady || p.knArmed) outlinedText(p.knArmed ? '⚡ aktiv' : '⚡', x + 30 + nw, y + 19, 18, `rgba(255,226,122,${p.knArmed ? 1 : 0.65 + 0.35 * Math.sin(t * 8)})`, 'left');
+      // Sätze als kleine Kronkorken rechts oben
+      ctx.textAlign = 'right'; ctx.font = `14px ${FONT}`; ctx.fillStyle = '#f2b33d';
+      ctx.fillText(`Sätze ${g.sets ? g.sets[i] : 0}`, x + PW - 12, y + 19);
+      // Bierröhre
+      const tx = x + 18, tw = PW - 32, ty = y + 34, th = 14, f = clamp(p.beers / 10, 0, 1);
+      ctx.fillStyle = 'rgba(255,250,235,0.14)'; rrect(tx, ty, tw, th, 7); ctx.fill();
+      if (f > 0.01) { ctx.fillStyle = '#f0a81e'; rrect(tx + 2, ty + 2, Math.max(8, (tw - 4) * f), th - 4, 5); ctx.fill(); }
+      UNLOCKS.forEach(u => { const mx = tx + 2 + (tw - 4) * u.at / 10; ctx.fillStyle = has(p, u.key) ? '#fff3d6' : 'rgba(255,243,214,0.4)'; ctx.fillRect(mx - 1, ty - 2, 2, th + 4); });
+      ctx.textAlign = 'right'; ctx.font = `12px ${FONT}`; ctx.fillStyle = '#fff3d6';
+      ctx.fillText(`${p.beers.toFixed(1).replace('.', ',')} L`, tx + tw - 6, ty + th / 2 + 1);
+      if (SPRINT_ON) {   // Nitro als dünne Linie
+        ctx.fillStyle = 'rgba(255,255,255,0.1)'; rrect(tx, y + 54, tw, 5, 2.5); ctx.fill();
+        ctx.fillStyle = p.sprint ? '#a0e1ff' : '#5ab8ef'; if (p.nitro > 0.01) { rrect(tx, y + 54, tw * p.nitro, 5, 2.5); ctx.fill(); }
+      }
+    });
+    drawFlipScore();
+  }
   let fpsT = 0, fpsN = 0, fps = 60, touchStateT = 0, netInfoT = 0;
   function frameEnd(now) {
     fpsN++;
     if (now - fpsT > 1000) {
       fps = fpsN * 1000 / (now - fpsT); fpsN = 0; fpsT = now;
       // Auto: ruckelt es im Spiel ein paar Sekunden lang, wird auf "Flüssig" umgeschaltet
-      if (S.gfx === 'auto' && !autoLow && q > 1 && (mode === 'play' || mode === 'remote') && document.visibilityState === 'visible') {
+      if (S.gfx === 'auto' && !autoLow && (mode === 'play' || mode === 'remote') && document.visibilityState === 'visible') {
         slowSec = fps < 48 ? slowSec + 1 : 0;
         if (slowSec >= 3) { autoLow = true; fit(); toast('Grafik auf „Flüssig“ gestellt, damit es rund läuft'); }
       }
@@ -4707,44 +4818,37 @@ var MOB = (() => {
     pb.style.left = (view.sl + 10) + 'px'; pb.style.top = (view.st + 10) + 'px';
     const ni = $('netInfo'); ni.style.left = (view.sl + 10) + 'px'; ni.style.top = (view.st + 60) + 'px';
     sb.style.right = (view.sr + 12) + 'px'; sb.style.bottom = (view.sb + 12) + 'px';
+    sb.style.height = (stripCss() - view.sb - 24) + 'px';
     if (!touchMode) return;
-    const vw = view.vw || innerWidth, vh = view.vh || innerHeight, m = Math.min(vw, vh);
+    const vw = view.vw || innerWidth, vh = view.vh || innerHeight;
     const one = touchMode === 'one';
-    const bs = one ? clamp(m * 0.21, 60, 112) : clamp(m * 0.18, 54, 96), gap = bs * 0.18;
-    const padL = view.sl + bs * 0.12 + 8, padR = view.sr + bs * 0.12 + 8, padB = view.sb + bs * 0.12 + 8;
-    const top = vh * 0.24, by = vh - padB - bs / 2;
+    const strip = stripCss() - (view.sb || 0), cy = vh - (view.sb || 0) - strip / 2;   // Mitte des Knopf-Streifens
+    const bs = clamp(strip * 0.84, 56, 108), gap = bs * 0.16, js = clamp(bs * 1.12, 60, 120), ss = bs * (one ? 0.82 : 0.68);
+    const padL = view.sl + 12, padR = view.sr + 12;
+    const top = vh * 0.24;
     for (const slot of one ? [0] : [0, 1]) {
-      // Bereich dieses Spielers: ganzer Bildschirm (one) oder eine Hälfte (split)
       const x0 = one ? 0 : slot === 0 ? 0 : vw / 2, x1 = one ? vw : slot === 0 ? vw / 2 : vw;
-      // Laufen außen, Springen innen (bei "one": links laufen, rechts springen; Seiten tauschbar)
+      // Laufen außen, Aktionen innen (bei "one": links laufen, rechts Sprung; Seiten tauschbar)
       const moveLeft = one ? !S.lefty : slot === 0;
       const cL = moveLeft ? x0 + padL + bs / 2 : x1 - padR - bs * 1.5 - gap;
       const cR = cL + bs + gap;
       const bL = mkBtn('l', 'move', '◀'), bR = mkBtn('r', 'move', '▶');
-      place(bL, cL, by, bs); place(bR, cR, by, bs);
+      place(bL, cL, cy, bs); place(bR, cR, cy, bs);
       const split = (cL + cR) / 2;
-      // Sprung-Knopf, darüber bzw. daneben Lecker Bierchen (🍺) und Knauer (⚡)
-      const js = bs * 1.25, ss = bs * 0.78;
-      const jx = one ? (moveLeft ? x1 - padR - js / 2 : x0 + padL + js / 2) : (slot === 0 ? vw * 0.31 : vw * 0.69);
-      const jy = vh - padB - js / 2;
-      const bJ = mkBtn('j', 'jump', 'SPRUNG'); place(bJ, jx, jy, js);
+      // Sprung ganz außen auf der anderen Seite, 🍺 und ⚡ daneben in einer Reihe
+      // ein Spieler: Sprung ganz außen rechts, 🍺/⚡ Richtung Mitte. Zwei Spieler: Sprung direkt neben den Pfeilen,
+      // 🍺/⚡ zur Bildschirmmitte hin – so kommen sich die Daumen der beiden nicht in die Quere
+      const dir = one ? (moveLeft ? -1 : 1) : (moveLeft ? 1 : -1);
+      const jx = one ? (moveLeft ? x1 - padR - js / 2 : x0 + padL + js / 2) : (moveLeft ? cR + bs / 2 + gap * 1.5 + js / 2 : cL - bs / 2 - gap * 1.5 - js / 2);
+      const bJ = mkBtn('j', 'jump', 'SPRUNG'); place(bJ, jx, cy, js);
       const bT = mkBtn('t', 'thr', '🍺'), bK = mkBtn('k', 'kn', '⚡');
-      let tPos, kPos;
-      if (one) {
-        const tc = jx > vw / 2 ? -1 : 1;   // Richtung Bildschirmmitte
-        tPos = place(bT, jx + tc * (js / 2 + ss / 2 + gap), jy - js * 0.28, ss);
-        kPos = place(bK, jx + tc * js * 0.12, jy - js / 2 - ss / 2 - gap, ss);
-      } else {
-        const ky = jy - js / 2 - ss / 2 - gap * 0.6;
-        tPos = place(bT, jx - ss * 0.6, ky, ss);
-        kPos = place(bK, jx + ss * 0.6, ky, ss);
-      }
+      const tPos = place(bT, jx + dir * (js / 2 + gap + ss / 2), cy, ss);
+      const kPos = place(bK, jx + dir * (js / 2 + gap * 2 + ss * 1.5), cy, ss);
       btns[slot] = {l: bL, r: bR, j: bJ, t: bT, k: bK};
       // Trefferzonen: großzügig, damit man nicht genau zielen muss
-      const edgeIn = moveLeft ? cR + bs / 2 : cL - bs / 2, jEdge = moveLeft ? jx - js / 2 - ss : jx + js / 2 + ss;
-      const border = one ? (moveLeft ? vw * 0.45 : vw * 0.55) : (edgeIn + jEdge) / 2;
-      const moveZone = moveLeft ? [x0, border] : [border, x1];
-      zones.push({slot, kind: 'move', x0: moveZone[0], x1: moveZone[1], y0: top, split});
+      const moveEdge = moveLeft ? cR + bs / 2 : cL - bs / 2, actEdge = one ? kPos.x - dir * kPos.r : jx - (moveLeft ? 1 : -1) * js / 2;
+      const border = one ? (moveLeft ? Math.max(moveEdge + 10, vw * 0.4) : Math.min(moveEdge - 10, vw * 0.6)) : (moveEdge + actEdge) / 2;
+      zones.push({slot, kind: 'move', x0: moveLeft ? x0 : border, x1: moveLeft ? border : x1, y0: top, split});
       zones.push({slot, kind: 'act', x0: moveLeft ? border : x0, x1: moveLeft ? x1 : border, y0: top, t: tPos, k: kPos});
     }
   }
