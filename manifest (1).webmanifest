@@ -1,0 +1,18 @@
+{
+  "name": "Drunken Ant – Volley Bier",
+  "short_name": "Drunken Ant",
+  "description": "Blobby-Volley mit betrunkenen Ameisen – mehrere Handys spielen zusammen.",
+  "lang": "de",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "landscape",
+  "background_color": "#2b1a0e",
+  "theme_color": "#2b1a0e",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
