@@ -88,24 +88,29 @@
   table.stats td { padding: 0 12px; text-align: center; font-family: Verdana, Arial, sans-serif; font-weight: bold; color: #fff3d6; }
   table.stats td.hi { color: #ffe27a; }
   table.stats td.nm { font-family: inherit; font-weight: normal; color: #e8772e; font-size: 15px; }
-  .endRow { display: flex; gap: 20px; justify-content: center; align-items: flex-start; margin-top: 6px; }
+  #modePick { margin: 8px 0 0; font-size: 15px; display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; align-items: center; }
+  #modePick .mpLbl { color: #f2b33d; margin-right: 4px; }
+  #modePick label { background: rgba(0,0,0,0.25); border: 2px solid rgba(242,179,61,0.45); border-radius: 12px; padding: 3px 10px; cursor: pointer; }
+  #modePick label:has(input:checked) { background: rgba(232,119,46,0.6); border-color: #ffe27a; }
+  #modePick input { margin: 0 5px 0 0; vertical-align: -1px; }
+  .endRow { display: flex; gap: 20px; justify-content: center; align-items: flex-start; margin-top: 10px; opacity: 0; animation: fadeUp 0.7s ease-out forwards; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
   .statsCol #tblToggle { font-size: 13px; padding: 2px 12px; margin-top: 4px; }
-  .ehrenCol { max-width: 640px; }
-  .ehTitle { color: #f2b33d; font-size: 18px; margin-bottom: 2px; }
-  .bottles { display: flex; gap: 10px; justify-content: center; }
-  .ehrenbier { width: 200px; text-align: center; opacity: 0; animation: ebDrop 0.8s ease-out forwards; }
+  .ceremony { margin: 8px auto 4px; padding: 6px 10px 10px; border-radius: 16px; max-width: 980px;
+    background: radial-gradient(ellipse at 50% 0%, rgba(255,226,122,0.28), rgba(242,179,61,0.06) 70%); border: 2px solid rgba(242,179,61,0.55); }
+  .cerTitle { color: #ffe27a; font-size: 26px; letter-spacing: 1px; text-shadow: 0 2px 0 #6b3a12; }
+  .bottles { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+  .ehrenbier { width: 210px; text-align: center; opacity: 0; animation: ebDrop 0.8s ease-out forwards; }
+  .ebBottle { width: 96px; height: 176px; filter: drop-shadow(0 0 10px rgba(255,226,122,0.55)); }
   @keyframes ebDrop {
     0% { opacity: 0; transform: translateY(-80px) scale(0.5) rotate(-12deg); }
     60% { opacity: 1; transform: translateY(6px) scale(1.12) rotate(4deg); }
     80% { transform: translateY(-3px) scale(0.97) rotate(-2deg); }
     100% { opacity: 1; transform: none; } }
-  .ebLabel { width: 66px; height: 66px; display: flex; flex-direction: column; align-items: center; justify-content: center;
-    font-family: Verdana, Arial, sans-serif; color: #3b2412; text-align: center; line-height: 1.05; }
-  .ebLabel span { font-size: 6.5px; letter-spacing: 1px; color: #c4462a; }
-  .ebLabel b { font-size: 8px; margin: 2px 0; word-break: break-word; hyphens: auto; }
-  .ebLabel i { font-size: 7.5px; font-style: normal; color: #7a4a1f; }
-  .ebName { font-size: 19px; margin-top: -2px; }
-  .ebTxt { font-size: 13px; color: #fff3d6; line-height: 1.25; }
+  .ebTitle { font-size: 22px; color: #ffe27a; line-height: 1.1; margin-top: 2px; text-shadow: 0 2px 0 #3b1e08; }
+  .ebName { font-size: 19px; margin-top: 2px; }
+  .ebVal { font-size: 13px; color: #d9c7a5; font-family: Verdana, Arial, sans-serif; }
+  .ebTxt { font-size: 16px; color: #fff3d6; line-height: 1.2; margin-top: 3px; font-style: italic; }
   div.awards { margin: 8px auto 2px; max-width: 760px; text-align: left; background: rgba(242,179,61,0.12);
     border: 2px solid rgba(242,179,61,0.5); border-radius: 12px; padding: 6px 12px; }
   div.awards .awTitle { color: #f2b33d; font-size: 16px; text-align: center; margin-bottom: 2px; }
@@ -288,9 +293,19 @@
   #netInfo { position: fixed; z-index: 12; width: 44px; text-align: center; font: bold 10px Verdana, Arial, sans-serif; color: #fff3d6;
     background: rgba(43,26,14,0.6); border-radius: 8px; padding: 2px 0; pointer-events: none; }
   #netInfo.ok { color: #9be37a; } #netInfo.mid { color: #ffd86b; } #netInfo.bad { color: #ff8a6b; }
-  #specBar { position: fixed; z-index: 12; display: flex; align-items: center; gap: 10px; }
+  #specBar { position: fixed; z-index: 12; display: flex; align-items: center; justify-content: space-between; pointer-events: none; }
+  .sbGrp { display: flex; align-items: center; gap: 10px; pointer-events: auto; }
   #specTag { font-size: 13px; color: #fff3d6; background: rgba(43,26,14,0.7); padding: 4px 10px; border-radius: 10px; }
-  #cheerBtn { margin: 0; font-size: 17px; padding: 8px 16px; border-width: 3px; background: rgba(232,119,46,0.75); }
+  #cheerBtn, #sayBtn { margin: 0; font-size: 17px; padding: 8px 16px; border-width: 3px; background: rgba(232,119,46,0.75); }
+  #sayBtn { padding: 8px 12px; }
+  .cameoBtn { margin: 0; padding: 0; width: 48px; height: 48px; border-radius: 50%; border-width: 3px; overflow: hidden; background: #7a4a3a; }
+  .cameoBtn canvas { width: 100%; height: 100%; display: block; }
+  .cameoBtn.wait, #cheerBtn.wait, #sayBtn.wait { opacity: 0.45; }
+  #sayDlg { z-index: 30; }
+  #sayDlg .panel { width: 640px; }
+  #sayText { width: 90%; font-size: 24px; padding: 8px 12px; border-radius: 12px; border: 3px solid #f2b33d; background: #fff3d6; color: #3b2412; font-family: inherit; }
+  #sayChips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 12px 0 4px; }
+  #sayChips button { margin: 0; font-size: 16px; padding: 4px 12px; border-width: 2px; }
   #toast { position: fixed; z-index: 25; left: 50%; top: 14px; transform: translateX(-50%); max-width: 80vw; text-align: center;
     background: rgba(43,26,14,0.92); border: 3px solid #f2b33d; border-radius: 14px; padding: 6px 16px; font-size: 15px; pointer-events: none; }
   #rotateHint { display: none; position: fixed; inset: 0; z-index: 40; background: #2b1a0e; color: #fff3d6;
@@ -299,7 +314,7 @@
   @keyframes rot { 0%, 20% { transform: rotate(0); } 60%, 100% { transform: rotate(-90deg); } }
   @media (orientation: portrait) and (pointer: coarse) { #rotateHint { display: flex; } }
   #safeProbe { position: fixed; visibility: hidden; pointer-events: none; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
-  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } .ehrenbier { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } .ehrenbier, .endRow { opacity: 1; } }
 
 </style>
 </head>
@@ -387,17 +402,13 @@
             <label><input type="radio" name="touches" value="3" checked>3</label>
             <label><input type="radio" name="touches" value="0">unendlich</label>
           </div>
-          <div class="lbl">Oberer Rand</div>
+          <div class="lbl">Wände &amp; Decke</div>
           <div class="choices">
-            <label><input type="radio" name="ceiling" value="open">Durchlässig</label>
-            <label><input type="radio" name="ceiling" value="soft" checked>Leichter Bounce</label>
-            <label><input type="radio" name="ceiling" value="bouncy">Flummi</label>
+            <label><input type="radio" name="ceiling" value="open">Decke offen</label>
+            <label><input type="radio" name="ceiling" value="soft" checked>Weich</label>
+            <label><input type="radio" name="ceiling" value="bouncy">Flummi (Wände + Decke)</label>
           </div>
-          <div class="lbl">Netz</div>
-          <div class="choices">
-            <label><input type="radio" name="net" value="giraffe" checked>Giraffe</label>
-            <label><input type="radio" name="net" value="gerd">Groovy Gerd</label>
-          </div>
+          <input type="radio" name="net" value="giraffe" checked hidden>   <!-- Netz ist immer die Giraffe -->
         </div>
         <p class="help">Es gilt „2 vor“: Wer das Ziel erreicht, braucht mindestens 2 Punkte Vorsprung.</p>
       </div>
@@ -493,6 +504,12 @@
   <div id="endScreen" class="overlay hidden">
     <div class="panel">
       <div id="endContent"></div>
+      <div id="modePick" class="hidden"><span class="mpLbl">Nächster Satz:</span>
+        <label><input type="radio" name="nextMode" value="keep" checked>Weiter so</label>
+        <label><input type="radio" name="nextMode" value="hot">🔥 Heiß und schnell</label>
+        <label><input type="radio" name="nextMode" value="space">🪐 Out of Space</label>
+        <label><input type="radio" name="nextMode" value="random">🎲 Random Random</label>
+        <label id="mpNormal"><input type="radio" name="nextMode" value="normal">Normal</label></div>
       <button id="againBtn">Nochmal</button>
       <button id="menuBtn">Menü</button>
       <p class="help hidden" id="endWait">Der Gastgeber entscheidet: nächster Satz oder neue Paarung.</p>
@@ -615,6 +632,14 @@
   </div>
 
   <!-- ======== Handy: Rückfrage / Meldung ======== -->
+  <div id="sayDlg" class="overlay hidden">
+    <div class="panel">
+      <h2>Spruch reinrufen</h2>
+      <input id="sayText" type="text" maxlength="40" autocomplete="off" placeholder="z. B. Hau rein, Sören!">
+      <div id="sayChips"></div>
+      <div class="mini"><button id="sayGo">Rufen</button><button class="small" id="sayBack">Abbrechen</button></div>
+    </div>
+  </div>
   <div id="askDlg" class="overlay hidden">
     <div class="panel">
       <h2 id="askTitle"></h2>
@@ -628,7 +653,7 @@
 <div id="touch" class="hidden"></div>
 <button id="pauseBtn" class="hidden" aria-label="Pause">Ⅱ</button>
 <div id="netInfo" class="hidden"></div>
-<div id="specBar" class="hidden"><span id="specTag">Zuschauer</span><button id="cheerBtn">🍻 Prost!</button></div>
+<div id="specBar" class="hidden"><div class="sbGrp"><span id="specTag">Zuschauer</span><button id="sayBtn" aria-label="Spruch schreiben">💬</button><button id="cheerBtn">🍻 Prost!</button></div><div class="sbGrp"><button class="cameoBtn" id="toniBtn" aria-label="Tresen-Toni"><canvas width="96" height="96"></canvas></button><button class="cameoBtn" id="dorisBtn" aria-label="Dosen-Doris"><canvas width="96" height="96"></canvas></button></div></div>
 <div id="toast" class="hidden"></div>
 <div id="rotateHint"><div class="phoneIcon"></div><p>Bitte quer halten</p></div>
 <div id="safeProbe"></div>
@@ -672,7 +697,7 @@ let SERVE_X = [NET_X - 290, NET_X + 290]; const SERVE_Y = GROUND - 255;   // wo 
 let SPAWN_X = [200, W - 200];                                         // wo die Ameisen starten
 const P_R = 40;
 let P_GRAV = 2000, P_JUMP = 820, P_SPEED = 400;
-const SHOT_GRAV = 900, SHOT_PULL = 380, KO_TIME = 0.9;               // "Lecker Bierchen"
+let SHOT_GRAV = 900, SHOT_PULL = 380, SHOT_SPEED = 1; const KO_TIME = 0.9;               // "Lecker Bierchen"
 const COOP_LIVES = 3;      // Miteinander: so oft darf der Krug runterfallen
 const POUR = 1.7, POUR_RAMP = 0.5;   // Einschenken dauert 1,7 s
 // Giraffe: Die Zunge holt den leeren Krug aus dem Erdloch (runter 0,35 s, hochziehen 0,5), hält ihn an den
@@ -764,11 +789,14 @@ function drawTongue(m, tip, sd, t) {
 }
 let SIP = 0.05;          // jeder Ballkontakt = +0,05 Bier
 let PASS_BEER = 0.33;     // jedes erfolgreiche Rüberspielen = +0,33 Bier (eine Flasche eben)
-let POINT_LOSS = 0.13;    // wer einen Punkt kassiert, nüchtert vor Traurigkeit etwas aus
+
 let SHOT_PUSH = 0.6;      // Wucht, mit der Lecker Bierchen den Krug anschubst
 let SHOT_TAIL = 11;       // Länge des Lakritz-Schweifs vom Lecker Bierchen
 let KNAUER_HITS = 10;     // so viele gute Ballkontakte bis zum Knauer-Schlag
 let KNAUER_POWER = 1.6;
+let MODE_BASE = null, PLAY_MODE = 'normal';   // Zufallsmodus: eigene Dev-Werte merken, solange gewürfelt wird
+let THROW_FAN = 1;         // wie viele Lecker Bierchen auf einmal (als Fächer)
+let LICK_PER_MIN = 66;     // Schlabber-Versuche pro Minute im Schlabber-Modus
 let KNAUER_KEEP1 = 0.75;  // Restwucht, wenn der Gegner den Knauer annimmt
 let KNAUER_KEEP2 = 0.5;   // Restwucht, wenn der Knauer-Schläger nochmal antwortet
 let SPRINT_ON = true;      // Doppeltipp auf Links/Rechts = Sprint (Einstellung)
@@ -843,6 +871,17 @@ let GERD_X = NET_X;        // Gerd steht in der Mitte und ist selbst das Netz
 // =====================================================================
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const lerp = (a, b, t) => a + (b - a) * t;
+// Schutz: extreme Werte (z. B. aus der Dev-Konsole oder einem Zufallsmodus) können negative Radien oder
+// Verlaufsstopps außerhalb von 0..1 erzeugen – der Browser würde dann mit einem Fehler abbrechen.
+{
+  const P = CanvasRenderingContext2D.prototype, ok = r => (r > 0 ? r : 0);
+  const A = P.arc, E = P.ellipse, R = P.createRadialGradient, T = P.arcTo, C = CanvasGradient.prototype.addColorStop;
+  P.arc = function (x, y, r, a0, a1, ccw) { return A.call(this, x, y, ok(r), a0, a1, ccw); };
+  P.ellipse = function (x, y, rx, ry, rot, a0, a1, ccw) { return E.call(this, x, y, ok(rx), ok(ry), rot, a0, a1, ccw); };
+  P.arcTo = function (x1, y1, x2, y2, r) { return T.call(this, x1, y1, x2, y2, ok(r)); };
+  P.createRadialGradient = function (x0, y0, r0, x1, y1, r1) { return R.call(this, x0, y0, ok(r0), x1, y1, ok(r1)); };
+  CanvasGradient.prototype.addColorStop = function (o, c) { try { return C.call(this, o >= 0 ? Math.min(1, o) : 0, c); } catch (err) { /* ungültige Farbe */ } };
+}
 const pick = arr => arr[Math.floor(Math.random() * arr.length)];
 const rand = (a, b) => a + Math.random() * (b - a);
 
@@ -2009,7 +2048,8 @@ const STAT_ROWS = [
   ['throws', 'Lecker Bierchen geworfen'], ['throwHits', 'Bierchen-Volltreffer'], ['mugHits', 'Bierchen traf den Krug'],
   ['knauer', 'Knauer-Schläge'], ['stale', 'Olles Bier verursacht'], ['fed', 'Giraffe gefüttert'],
   ['beers', 'Bier getrunken', v => fmtNum(v, 2) + ' L'], ['keys', 'Tasten gedrückt']];
-const newStats = () => Object.fromEntries(STAT_ROWS.map(r => [r[0], 0]));
+const EXTRA_STATS = ['netHits', 'ceil', 'wall', 'carry', 'ko', 'aces', 'air', 'still', 'streak', 'behind'];   // nur für die Ehrenbiere
+const newStats = () => Object.fromEntries([...STAT_ROWS.map(r => r[0]), ...EXTRA_STATS].map(k => [k, 0]));
 let MATCH = {stats: [newStats(), newStats()], sets: 0, bestRally: 0};
 const stat = (i, key, v = 1) => { if (g && g.stats) g.stats[i][key] += v; };
 const idOf = side => PLAYER_ID.indexOf(PLAYERS[side]);   // Seite -> Spieler 1 / Spieler 2
@@ -2024,72 +2064,110 @@ function statsTable(stats, names, title) {
   }).join('');
   return `<table class="stats"><caption>${title}</caption><tr><td class="nm">${names[0]}</td><th></th><td class="nm">${names[1]}</td></tr>${rows}</table>`;
 }
-// Siegerehrung: die auffälligsten (gern auch spammigsten) Werte werden mit einem Ehrenbier gekürt
-function computeAwards(stats) {
-  const A = [], best = k => { const a = stats[0][k], b = stats[1][k]; return a === b ? null : a > b ? 0 : 1; };
-  const v = (i, k) => stats[i][k], m1 = x => fmtNum(x, 1);
+// Siegerehrung: die auffälligsten (gern auch spammigsten) Werte werden mit einem Ehrenbier gekürt.
+// Jede Ehrung: Titel, Wert und ein kurzer, knackiger Spruch.
+function computeAwards(stats, score = [0, 0]) {
+  const A = [], v = (i, k) => stats[i][k] || 0, m1 = x => fmtNum(x, 1), s0 = x => Math.round(x) + ' s';
+  const best = k => { const a = v(0, k), b = v(1, k); return a === b ? null : a > b ? 0 : 1; };
   const add = (score, who, title, val, txt) => A.push({score, who, title, val, txt});
+  const both = f => [0, 1].forEach(f);
   let i;
+  // --- Lecker Bierchen
   if ((i = best('throws')) !== null && v(i, 'throws') >= 3) {
     const th = v(i, 'throws'), pct = Math.round(v(i, 'throwHits') / th * 100);
-    add(th * 2, i, 'Lecker-Bierchen-Connaisseur', `${th} Würfe`, `Trefferquote ${pct} %. ${pct < 30 ? 'Quantität vor Qualität.' : 'Leider auch noch effektiv.'}`);
-    if (th >= 5 && v(i, 'throwHits') === 0) add(12, i, 'Goldener Fehlwurf', `${th} Würfe, 0 Treffer`, 'Statistisch eigentlich unmöglich. Respekt.');
+    add(th * 2, i, 'Bierchen-Connaisseur', `${th} Würfe, ${pct} % Treffer`, pct < 30 ? 'Masse statt Klasse.' : 'Leider auch noch gut.');
+    if (th >= 5 && v(i, 'throwHits') === 0) add(th * 2 + 4, i, 'Goldener Fehlwurf', `${th} Würfe, 0 Treffer`, 'Nicht mal aus Versehen.');
   }
-  for (const k of [0, 1]) if (v(k, 'throws') === 0 && v(1 - k, 'throws') >= 5) add(8, k, 'Friedensnobelbier', '0 Würfe', 'Kein einziges Bierchen geworfen. Gandhi wäre stolz.');
-  if ((i = best('keys')) !== null && v(i, 'keys') >= 30 && v(i, 'keys') > 1.1 * v(1 - i, 'keys'))
-    add(v(i, 'keys') / 15, i, 'Knopfzerstörer', `${v(i, 'keys')} Tastendrücke`, 'Die Tastatur hat jetzt Angst.');
+  both(k => { if (v(k, 'throws') === 0 && v(1 - k, 'throws') >= 5) add(8, k, 'Friedensnobelbier', '0 Würfe', 'Gandhi wäre stolz.'); });
   if ((i = best('throwHits')) !== null && v(i, 'throwHits') >= 3 && v(i, 'throwHits') / Math.max(1, v(i, 'throws')) >= 0.5)
-    add(9, i, 'Scharfschütze', `${v(i, 'throwHits')} Volltreffer`, 'Mitleid ist ein Fremdwort.');
-  if ((i = best('hicks')) !== null && v(i, 'hicks') >= 5) add(v(i, 'hicks'), i, 'Hicks-Hopser', `${v(i, 'hicks')} Hicks-Sprünge`, 'Schluckauf ist kein Leiden, sondern ein Lebensstil.');
-  if ((i = best('jumps')) !== null && v(i, 'jumps') >= 15) add(v(i, 'jumps') / 2, i, 'Flummi des Abends', `${v(i, 'jumps')} Sprünge`, 'Der Rasen braucht jetzt erstmal Urlaub.');
+    add(9, i, 'Scharfschütze', `${v(i, 'throwHits')} Volltreffer`, 'Mitleid? Nie gehört.');
+  if ((i = best('ko')) !== null && v(i, 'ko') >= 3) add(v(i, 'ko') * 2.5, i, 'Punchingball', `${v(i, 'ko')}× getroffen`, 'Zieht Bierchen magisch an.');
+  if ((i = best('mugHits')) !== null && v(i, 'mugHits') >= 3) add(v(i, 'mugHits') * 2, i, 'Krug-Sniper', `${v(i, 'mugHits')}× den Krug`, 'Ziel verfehlt, Krug getroffen.');
+  // --- Bewegung
+  if ((i = best('keys')) !== null && v(i, 'keys') >= 30 && v(i, 'keys') > 1.1 * v(1 - i, 'keys'))
+    add(v(i, 'keys') / 15, i, 'Knopfzerstörer', `${v(i, 'keys')} Tastendrücke`, 'Die Tasten haben Angst.');
+  if ((i = best('hicks')) !== null && v(i, 'hicks') >= 5) add(v(i, 'hicks'), i, 'Hicks-Hopser', `${v(i, 'hicks')} Hicks-Sprünge`, 'Schluckauf als Lebensstil.');
+  if ((i = best('jumps')) !== null && v(i, 'jumps') >= 15) add(v(i, 'jumps') / 2, i, 'Flummi des Abends', `${v(i, 'jumps')} Sprünge`, 'Der Rasen braucht Urlaub.');
+  both(k => { if (v(k, 'jumps') <= 2 && v(1 - k, 'jumps') >= 10) add(7, k, 'Sprungmuffel', `${v(k, 'jumps')} Sprünge`, 'Schwerkraft ist sein Freund.'); });
+  if ((i = best('air')) !== null && v(i, 'air') >= 12) add(v(i, 'air') / 2, i, 'Vielflieger', `${s0(v(i, 'air'))} in der Luft`, 'Bodenhaftung wird überbewertet.');
+  if ((i = best('still')) !== null && v(i, 'still') >= 25 && v(i, 'still') > 1.5 * v(1 - i, 'still'))
+    add(v(i, 'still') / 4, i, 'Lebende Statue', `${s0(v(i, 'still'))} rumgestanden`, 'Bewegung ist für Anfänger.');
   if ((i = best('meters')) !== null && v(i, 'meters') >= 20) {
-    add(v(i, 'meters') / 5, i, 'Marathon-Ameise', `${m1(v(i, 'meters'))} m`, `Macht ${m1(v(i, 'meters') / Math.max(1, v(i, 'touches')))} m pro Ballkontakt. Effizienz ist was anderes.`);
-    if (v(1 - i, 'meters') < 0.45 * v(i, 'meters')) add(7, 1 - i, 'Goldene Couch', `${m1(v(1 - i, 'meters'))} m`, 'Der Krug kommt ja auch irgendwie von allein.');
+    add(v(i, 'meters') / 5, i, 'Marathon-Ameise', `${m1(v(i, 'meters'))} m`, `${m1(v(i, 'meters') / Math.max(1, v(i, 'touches')))} m pro Kontakt. Effizient? Nö.`);
+    if (v(1 - i, 'meters') < 0.45 * v(i, 'meters')) add(7, 1 - i, 'Goldene Couch', `${m1(v(1 - i, 'meters'))} m`, 'Der Krug kommt schon von allein.');
   }
-  if ((i = best('sprint')) !== null && v(i, 'sprint') >= 10) add(v(i, 'sprint') / 3, i, 'Nitro-Junkie', `${m1(v(i, 'sprint'))} m Sprint`, 'Tempolimit gilt hier offenbar nicht.');
-  for (const k of [0, 1]) {
+  if ((i = best('sprint')) !== null && v(i, 'sprint') >= 10) add(v(i, 'sprint') / 3, i, 'Nitro-Junkie', `${m1(v(i, 'sprint'))} m Sprint`, 'Tempolimit? Nur ein Vorschlag.');
+  // --- Krug
+  both(k => {
     const t = v(k, 'touches'), p = v(k, 'passes');
-    if (t >= 8 && p / t < 0.35) add(t / 2, k, 'Krug-Streichler', `${t} Kontakte`, `Aber nur ${p}× rübergespielt. Hauptsache, mal angefasst.`);
+    if (t >= 8 && p / t < 0.35) add(t / 2, k, 'Krug-Streichler', `${t} Kontakte, ${p}× rüber`, 'Hauptsache mal angefasst.');
+  });
+  if ((i = best('netHits')) !== null && v(i, 'netHits') >= 3) add(v(i, 'netHits') * 2, i, 'Giraffen-Kuschler', `${v(i, 'netHits')}× an die Giraffe`, 'Sie hat jetzt blaue Flecken.');
+  if ((i = best('ceil')) !== null && v(i, 'ceil') >= 3) add(v(i, 'ceil') * 2, i, 'Deckenmaler', `${v(i, 'ceil')}× in die Blätter`, 'Kennt jedes Blatt beim Namen.');
+  if ((i = best('wall')) !== null && v(i, 'wall') >= 3) add(v(i, 'wall') * 2, i, 'Bandenspieler', `${v(i, 'wall')}× an die Wand`, 'Hätte Billard spielen sollen.');
+  if ((i = best('carry')) !== null && v(i, 'carry') >= 2.5) add(v(i, 'carry') * 3, i, 'Bierkutscher', `${m1(v(i, 'carry'))} s Bier gefahren`, 'Taxi Bierkopf, steigen Sie ein.');
+  if ((i = best('aces')) !== null && v(i, 'aces') >= 2) add(v(i, 'aces') * 4, i, 'Ass im Ärmel', `${v(i, 'aces')} direkte Punkte`, 'Aufschlag, Punkt, Prost.');
+  // --- Spielverlauf
+  both(k => { if (v(k, 'points') >= 5 && v(1 - k, 'points') <= 3) add(10, k, 'Kurzer Prozess', `${v(k, 'points')}:${v(1 - k, 'points')}`, 'Der Gegner hat\'s kaum gemerkt.'); });
+  if ((i = best('streak')) !== null && v(i, 'streak') >= 5) add(v(i, 'streak') * 2, i, 'Serientäter', `${v(i, 'streak')} Punkte am Stück`, 'Einfach nicht aufzuhalten.');
+  const w = score[0] === score[1] ? null : score[0] > score[1] ? 0 : 1;
+  if (w !== null) {
+    if (v(w, 'behind') >= 4) add(14, w, 'Totgesagte trinken länger', `nach ${v(w, 'behind')} Punkten Rückstand`, 'Comeback des Jahres.');
+    if (score[w] - score[1 - w] <= 2 && score[1 - w] >= 5) add(9, 1 - w, 'Knapp daneben', `${score[1 - w]}:${score[w]}`, 'Ist leider auch vorbei.');
   }
-  for (const k of [0, 1]) if (v(k, 'points') >= 5 && v(1 - k, 'points') <= 3) add(10, k, 'Kurzer Prozess', `${v(k, 'points')}:${v(1 - k, 'points')}`, 'Der Gegner hat kaum gemerkt, dass gespielt wurde.');
   if ((i = best('stale')) !== null && v(i, 'stale') >= 2) add(v(i, 'stale') * 3, i, 'Olles-Bier-Fabrikant', `${v(i, 'stale')}× vergammelt`, 'Das Gesundheitsamt ist informiert.');
-  if ((i = best('fed')) !== null && v(i, 'fed') >= 1) add(v(i, 'fed') * 4, i, 'Giraffenflüsterer', `${v(i, 'fed')}× gefüttert`, 'Sie lässt ausrichten: BÖÖÖRP.');
+  if ((i = best('fed')) !== null && v(i, 'fed') >= 1) add(v(i, 'fed') * 4, i, 'Giraffenflüsterer', `${v(i, 'fed')}× gefüttert`, 'Sie sagt: BÖÖÖRP.');
   if ((i = best('knauer')) !== null && v(i, 'knauer') >= 1) add(v(i, 'knauer') * 4, i, 'Jünger von Bernd', `${v(i, 'knauer')}× Knauer`, 'Heiß und schnell. Normal.');
-  if ((i = best('beers')) !== null && v(i, 'beers') > 0) add(3, i, 'Durstigste Ameise', `${fmtNum(v(i, 'beers'), 2)} L`, 'Prost, Mahlzeit.');
+  if ((i = best('beers')) !== null && v(i, 'beers') > 0) {
+    add(3, i, 'Durstigste Ameise', `${fmtNum(v(i, 'beers'), 2)} L`, 'Prost, Mahlzeit.');
+    if (v(1 - i, 'beers') < 0.6 * v(i, 'beers')) add(4, 1 - i, 'Fahrdienst', `nur ${fmtNum(v(1 - i, 'beers'), 2)} L`, 'Fährt die anderen heim.');
+  }
   if ((i = best('touches')) !== null && v(i, 'touches') > 0) add(2, i, 'Treue Seele', `${v(i, 'touches')} Kontakte`, 'Immer am Krug. Immer.');
   A.sort((p, q) => q.score - p.score);
   const seen = new Set();   // jeder Titel nur einmal
   return A.filter(a => !seen.has(a.title) && seen.add(a.title));
 }
-// Ein Ehrenbier: Flasche mit Kronkorken, Etikett mit dem Titel und einer Schleife als Medaille am Hals
+// Für die Zeremonie: bis zu 4 Ehrenbiere, jede Ameise kriegt mindestens eins (falls es eins für sie gibt)
+function pickAwards(stats, score) {
+  const A = computeAwards(stats, score), out = [];
+  for (const k of [0, 1]) { const a = A.find(x => x.who === k); if (a) out.push(a); }
+  for (const a of A) { if (out.length >= 4) break; if (!out.includes(a)) out.push(a); }
+  return out.sort((p, q) => q.score - p.score);
+}
+// Ein Ehrenbier: Flasche mit Kronkorken, Etikett und einer Schleife als Medaille am Hals – darunter groß der Titel
 function ehrenbierHtml(a, rank, names) {
-  const medal = ['#f2c14e', '#d4d4d4', '#d08a4a'][rank], col = PLAYERS[a.who].band;
-  return `<div class="ehrenbier" style="animation-delay:${0.5 + rank * 1.1}s">
-    <svg viewBox="0 0 120 220" width="140" height="256">
+  const medal = ['#f2c14e', '#d4d4d4', '#d08a4a', '#9fb6bf'][rank] || '#9fb6bf', col = PLAYERS[a.who].band;
+  return `<div class="ehrenbier" style="animation-delay:${0.6 + rank * 1.1}s">
+    <svg viewBox="0 0 120 220" class="ebBottle">
       <rect x="47" y="8" width="26" height="10" rx="3" fill="#d9a520" stroke="#7a5a10" stroke-width="2"/>
       <path d="M50 18 h20 v34 q0 12 14 24 q10 9 10 24 v96 q0 10 -10 10 h-48 q-10 0 -10 -10 v-96 q0 -15 10 -24 q14 -12 14 -24z"
         fill="#7a3e12" stroke="#3b1e08" stroke-width="3"/>
       <rect x="31" y="104" width="6" height="88" rx="3" fill="rgba(255,255,255,0.22)"/>
-      <rect x="24" y="112" width="72" height="72" rx="8" fill="#fff3d6" stroke="${col}" stroke-width="3"/>
-      <foreignObject x="27" y="115" width="66" height="66"><div class="ebLabel"><span>EHRENBIER</span><b>${a.title}</b><i>${a.val}</i></div></foreignObject>
+      <rect x="24" y="116" width="72" height="62" rx="8" fill="#fff3d6" stroke="${col}" stroke-width="3"/>
+      <text x="60" y="140" text-anchor="middle" font-size="11" font-family="Verdana" font-weight="bold" fill="#c4462a" letter-spacing="1">EHREN</text>
+      <text x="60" y="158" text-anchor="middle" font-size="15" font-family="Verdana" font-weight="bold" fill="#3b2412">BIER</text>
+      <text x="60" y="172" text-anchor="middle" font-size="9" font-family="Verdana" fill="#7a4a1f">Jg. ${new Date().getFullYear()}</text>
       <path d="M52 62 L42 100 L52 94 L56 104 Z" fill="#c4462a" stroke="#7a2a1a" stroke-width="1.5"/>
       <path d="M68 62 L78 100 L68 94 L64 104 Z" fill="#3a6fb0" stroke="#1e3e66" stroke-width="1.5"/>
       <circle cx="60" cy="62" r="15" fill="${medal}" stroke="#6b4a10" stroke-width="2.5"/>
       <circle cx="60" cy="62" r="10" fill="none" stroke="rgba(255,255,255,0.6)" stroke-width="1.5" stroke-dasharray="3 2"/>
       <text x="60" y="67" text-anchor="middle" font-size="14" font-family="Verdana" font-weight="bold" fill="#3b2412">${rank + 1}</text>
     </svg>
+    <div class="ebTitle">${a.title}</div>
     <div class="ebName" style="color:${col}">${names[a.who]}</div>
+    <div class="ebVal">${a.val}</div>
     <div class="ebTxt">${a.txt}</div>
   </div>`;
 }
-function awardsLine(stats, names) {
-  const A = computeAwards(stats).slice(0, 3);
+function awardsLine(stats, names, score) {
+  const A = pickAwards(stats, score);
   if (!A.length) return '';
-  return `<div class="ehrenCol"><div class="ehTitle">🏆 Ehrenbiere</div><div class="bottles">${A.map((a, k) => ehrenbierHtml(a, k, names)).join('')}</div></div>`;
+  return `<div class="ceremony"><div class="cerTitle">🏆 Ehrungszeremonie 🏆</div>
+    <div class="bottles">${A.map((a, k) => ehrenbierHtml(a, k, names)).join('')}</div></div>`;
 }
 
 function startGame(beers, target, maxTouches, ceiling, ctrl2, net, sets = null, swap = false) {
-  if (!sets) MATCH = {stats: [newStats(), newStats()], sets: 0, bestRally: 0};   // neues Match
+  if (!sets) { MATCH = {stats: [newStats(), newStats()], sets: 0, bestRally: 0}; if (!startGame.keepMode) modeEnd(); }   // neues Match
   const coop = false;
   seatPlayers(swap);   // nach jedem Satz wechseln die Seiten
   NET_TOP = GROUND - (net === 'giraffe' ? GIRAFFE_H : 200);
@@ -2105,6 +2183,8 @@ function startGame(beers, target, maxTouches, ceiling, ctrl2, net, sets = null, 
   g.players.forEach((p, i) => p.ctrl = swap ? 1 - i : i);   // Steuerung bleibt beim Spieler, nur die Seite wechselt
   resetBall();
   if (sets) g.banners.push({text: 'Seitenwechsel!', sub: `${PLAYERS[0].name} spielt jetzt links, ${PLAYERS[1].name} rechts`, color: '#f2c14e', t: 2.6});
+  g.playMode = PLAY_MODE;
+  if (PLAY_MODE !== 'normal') { const M = MODES[PLAY_MODE]; g.banners.push({text: M.name + '!', sub: M.sub, color: M.color, t: 2.8}); }
   mode = 'play';
   menuEl.classList.add('hidden'); endEl.classList.add('hidden');
   if (document.activeElement) document.activeElement.blur();
@@ -2116,7 +2196,7 @@ function startGame(beers, target, maxTouches, ceiling, ctrl2, net, sets = null, 
 // Neuer Aufschlag: Gerd schenkt den Maßkrug voll, dann schwebt er auf der Seite des Aufschlägers
 function resetBall() {
   g.ball = {x: SERVE_X[g.server], y: SERVE_Y, vx: 0, vy: 0, rot: 0, spin: 0, held: true, filling: g.net === 'giraffe' ? POUR_G : POUR, trail: 0, rainbow: false, rtrail: [], hot: false, ftrail: []};
-  g.touches = 0; g.lastTouch = -1; g.rally = 0;
+  g.touches = 0; g.lastTouch = -1; g.rally = 0; g.rallyT = [0, 0];
   for (const p of g.players) p.dribble = 0;
   if (g.net === 'giraffe' && (g.forceShot || Math.random() < SHOT_PCT / 100)) {   // die Giraffe gönnt sich erst einen Kurzen
     g.forceShot = false; g.shot = {t: 0, said: false}; g.ball.filling = POUR_G + SHOT_TIME; sfx('clink');
@@ -2170,6 +2250,7 @@ function update(dt) {
   }
   g.flips = g.flips.filter(f => f.t < FLIP.end);
   if (g.halo && (g.halo.t += dt) > 2.6) g.halo = null;
+  if (g.cameo && (g.cameo.t += dt) > 3.1) g.cameo = null;
   if (g.staleHint > 0) g.staleHint -= dt;
   if (g.net === 'giraffe' && (g.lickT > 0 || g.lick)) updateGiraffeLick(dt);
   if (g.headBonk > 0) g.headBonk -= dt;
@@ -2232,6 +2313,7 @@ function updatePlayer(p, i, dt) {
   }
   p.vx = dir * P_SPEED * (p.sprint ? SPRINT_MULT : 1);
   { const m = Math.abs(p.vx) * dt / 100; stat(i, 'meters', m); if (p.sprint) stat(i, 'sprint', m); }   // 100 px = 1 Ameisenmeter
+  if (!onGround) stat(i, 'air', dt); else if (!dir && g.ball && !g.ball.held && g.pause <= 0) stat(i, 'still', dt);
 
   // Springen (gedrückt halten geht auch) – ab 3 Bier mit Hicks-Doppelsprung
   const pressed = jump && !p.jumpHeld; p.jumpHeld = jump;
@@ -2288,7 +2370,11 @@ function activateKnauer(p, i) {
 function throwBeer(p, i) {
   const face = i === 0 ? 1 : -1;
   p.throwCd = 2.5;
-  g.shots.push({x: p.x + face * 20, y: p.y - 95, vx: face * 480, vy: -580, owner: i, rot: 0, t: 0, trail: []});
+  const n = clamp(Math.round(THROW_FAN), 1, 10);
+  for (let k = 0; k < n; k++) {   // mehrere Flaschen fächern sich auf
+    const o = n === 1 ? 0 : k / (n - 1) - 0.5;
+    g.shots.push({x: p.x + face * 20, y: p.y - 95, vx: face * (480 + o * 360) * SHOT_SPEED, vy: (-580 - Math.abs(o) * 260 + o * 120) * Math.sqrt(SHOT_SPEED * SHOT_GRAV / 900), owner: i, rot: 0, t: 0, trail: []});
+  }
   stat(i, 'throws');
   pop('Lecker Bierchen!', p.x, p.y - 140, '#f2c14e', 18);
   sfx('throw');
@@ -2300,13 +2386,13 @@ function updateShots(dt) {
     const target = g.players[1 - s.owner];
     s.vx += clamp((target.x - s.x) * 1.8, -SHOT_PULL, SHOT_PULL) * dt;   // leicht magnetisch
     s.vy += SHOT_GRAV * dt;
-    s.vx = clamp(s.vx, -700, 700);
+    s.vx = clamp(s.vx, -700 * Math.max(1, SHOT_SPEED), 700 * Math.max(1, SHOT_SPEED));
     s.x += s.vx * dt; s.y += s.vy * dt; s.t += dt;
     s.rot += 12 * dt * Math.sign(s.vx);
     s.trail.push({x: s.x, y: s.y}); while (s.trail.length > SHOT_TAIL) s.trail.shift();
     // Treffer: die andere Ameise ist kurz k.o. (und kriegt einen Schluck ab)
     if (target.koImmune <= 0 && Math.hypot(s.x - target.x, s.y - (target.y - 50)) < P_R + 12) {
-      target.ko = KO_TIME; target.koImmune = KO_TIME + 1.2; s.dead = true; stat(s.owner, 'throwHits');
+      target.ko = KO_TIME; target.koImmune = KO_TIME + 1.2; s.dead = true; stat(s.owner, 'throwHits'); stat(1 - s.owner, 'ko');
       target.beers = Math.min(10, target.beers + SIP); checkUnlocks(target, 1 - s.owner);
       pop('Uff... lecker!', target.x, target.y - 140, '#f7a6c0', 20); spill(s.x, s.y, 10); sfx('bonk');
       ernstGrumbles(pick(['Mit Bier werfen?! Unerhört!', 'Lebensmittel! Tsss!']));
@@ -2360,13 +2446,13 @@ function updateBall(dt, live) {
     if (ps.pos) { b.x = ps.pos.x; b.y = ps.pos.y; b.rot = ps.rot; return; }   // (dabei keine Kollisionen)   // Giraffe holt, füllt und wirft den Krug
     else { b.x = SERVE_X[g.server]; b.y = SERVE_Y + Math.sin(g.time * 3) * 6; b.rot = Math.sin(g.time * 2) * 0.12; }   // schwebt über dem Aufschlagspunkt
   } else {
-    b.vy += BALL_GRAV * (b.rainbow ? 1.3 : 1) * (b.hot ? 1.15 : 1) * dt;   // Regenbogen- und Knauer-Krug sind flotter unterwegs
+    b.vy += BALL_GRAV * (1 + (b.rainbow ? 0.3 : 0) + (b.hot ? 0.15 : 0)) * dt;   // Regenbogen- und Knauer-Krug sind flotter unterwegs (addiert sich)
     // Drall krümmt die Flugbahn (Rückwärtsdrall trägt, Vorwärtsdrall taucht ab)
     b.vx += -SPIN_CURVE * b.spin * b.vy * dt;
     b.vy += SPIN_CURVE * b.spin * b.vx * dt;
     b.vx *= 1 - AIR_DRAG * dt;
     const sp = Math.hypot(b.vx, b.vy);
-    const maxSp = MAX_SPEED * (b.rainbow ? 1.3 : 1) * (b.hot ? KNAUER_POWER : 1);
+    const maxSp = MAX_SPEED * Math.min(3, 1 + (b.rainbow ? 0.3 : 0) + (b.hot ? (b.kbNow ?? KNAUER_POWER - 1) : 0));
     if (sp > maxSp) { b.vx *= maxSp / sp; b.vy *= maxSp / sp; }
     b.x += b.vx * dt; b.y += b.vy * dt;
     if (b.rainbow) { b.rtrail.push({x: b.x, y: b.y}); if (b.rtrail.length > 22) b.rtrail.shift(); }
@@ -2389,14 +2475,16 @@ function updateBall(dt, live) {
   b.side = side;
 
   // Seitenwände
-  if (b.x < BALL_R) { b.x = BALL_R; b.vx = Math.abs(b.vx) * 0.9; }
-  if (b.x > W - BALL_R) { b.x = W - BALL_R; b.vx = -Math.abs(b.vx) * 0.9; }
+  const wb = g.ceiling === 'bouncy' ? 1 : g.ceiling === 'open' ? 0.9 : 0.8;   // Flummi-Wände federn voll zurück
+  const wallHit = () => { if (live && g.lastTouch >= 0 && Math.abs(b.vx) > 120) stat(g.lastTouch, 'wall'); };
+  if (b.x < BALL_R) { wallHit(); b.x = BALL_R; b.vx = Math.abs(b.vx) * wb; }
+  if (b.x > W - BALL_R) { wallHit(); b.x = W - BALL_R; b.vx = -Math.abs(b.vx) * wb; }
   // Oberer Rand: durchlässig, leichter Bounce oder Flummi
   if (g.ceiling !== 'open' && b.y < CEIL_Y + BALL_R) {
     b.y = CEIL_Y + BALL_R;
     if (b.vy < 0) {
       b.vy = -b.vy * (g.ceiling === 'bouncy' ? 0.85 : 0.3); b.vx *= 0.92;
-      if (!g.ceilHit) sfx('leaves');
+      if (!g.ceilHit) { sfx('leaves'); if (live && g.lastTouch >= 0) stat(g.lastTouch, 'ceil'); }
       g.ceilHit = {x: b.x, t: 0.6};
     }
   }
@@ -2404,7 +2492,7 @@ function updateBall(dt, live) {
   // Olles Bier gegen den Giraffenkopf gespielt? Dann säuft sie es aus, rülpst und zapft es neu
   if (live && b.stale && g.net === 'giraffe') {
     const P = giraffePose(g.time), hx = NET_X + P.hx, hy = GROUND + giraffeHeadY() + P.bob;
-    if (Math.hypot(b.x - hx, b.y - hy) < BALL_R + 45) { giraffeGulp(); return; }
+    if (Math.hypot(b.x - hx, b.y - hy) < BALL_R + 52 || Math.hypot(b.x - hx, b.y - (hy - 42)) < BALL_R + 34) { giraffeGulp(); return; }
   }
   // Netz (ein Zweig)
   const cx = clamp(b.x, NET_X - NET_W / 2, NET_X + NET_W / 2), cy = clamp(b.y, NET_TOP, GROUND);
@@ -2413,8 +2501,10 @@ function updateBall(dt, live) {
     const nx = ndx / nd, ny = ndy / nd;
     b.x = cx + nx * BALL_R; b.y = cy + ny * BALL_R;
     const vn = b.vx * nx + b.vy * ny;
+    if (live && b.stale && g.net === 'giraffe' && cy <= NET_TOP + 90) { giraffeGulp(); return; }   // olles Bier landet auf dem Kopf: runter damit
     if (vn < 0) {
       b.vx -= 1.7 * vn * nx; b.vy -= 1.7 * vn * ny; sfx('net');
+      if (live && g.lastTouch >= 0 && vn < -150) stat(g.lastTouch, 'netHits');
       if (g.net === 'giraffe' && cy <= NET_TOP + 70 && vn < -120 && !(g.headBonk > 0.6)) {   // Krug auf den Giraffenkopf
         g.headBonk = 1.4; sfx('bonk');
       }
@@ -2445,18 +2535,23 @@ function updateBall(dt, live) {
         if (b.hotStage === 1 && i !== b.hotBy) { heat = KNAUER_KEEP1; b.hotStage = 2; }
         else if (b.hotStage === 2 && i === b.hotBy) { heat = KNAUER_KEEP2; b.hotStage = 3; }
         else b.hot = false;
+        b.kbNow = b.hot ? (b.kb0 ?? KNAUER_POWER - 1) * heat : 0;
       }
-      const hs = HIT_SPEED * (b.rainbow ? 1.2 : 1) * (1 + (KNAUER_POWER - 1) * heat);
+      // Tempo-Boni addieren sich (Regenbogen-Maß + Restwucht vom Knauer), gedeckelt, damit es spielbar bleibt
+      const hs = HIT_SPEED * Math.min(3.2, 1 + (b.rainbow ? 0.2 : 0) + (heat > 0 ? b.kbNow : 0));
       b.vx = nx * hs * f + p.vx * 0.35;
       b.vy = Math.min(ny * hs * f + Math.min(0, p.vy) * 0.2, -MIN_UP * f);   // immer nach oben
       if (knauer) {   // Knauer-Schlag: mit ordentlich Zack rüber zum Gegner, heiß und schnell
-        const ks = HIT_SPEED * KNAUER_POWER;
-        b.vx = (i === 0 ? 1 : -1) * ks * 0.7; b.vy = -ks * 0.62;
-        p.knArmed = false; b.hot = true; b.ftrail = []; b.hotStage = 1; b.hotBy = i;
-        g.banners.unshift({text: 'HEISS UND SCHNELL!', sub: 'wie die Vogelspinne Herr Fugbaum. Normal.', color: '#ff7a2e', t: 2.2});
+        const carried = b.hot ? (b.kbNow ?? KNAUER_POWER - 1) : 0;   // Knauer auf Knauer: die Restwucht kommt obendrauf
+        const kb = KNAUER_POWER * 1.22 - 1 + carried;
+        const ks = HIT_SPEED * Math.min(3.2, 1 + kb + (b.rainbow ? 0.2 : 0));
+        b.vx = (i === 0 ? 1 : -1) * ks * 0.76; b.vy = -ks * 0.56;
+        p.knArmed = false; b.hot = true; b.ftrail = []; b.hotStage = 1; b.hotBy = i; b.kb0 = b.kbNow = kb;
+        g.banners.unshift(carried > 0 ? {text: 'KNAUER AUF KNAUER!', sub: 'Doppelt heiß und doppelt schnell. Normal.', color: '#ff4a1e', t: 2.4}
+          : {text: 'HEISS UND SCHNELL!', sub: 'wie die Vogelspinne Herr Fugbaum. Normal.', color: '#ff7a2e', t: 2.2});
         g.shake = 0.3; sfx('megaburp');
       } else if (heat > 0) pop(heat > 0.6 ? 'Immer noch heiß!' : 'Noch warm!', b.x, b.y - 50, '#ffb36b', 18);
-      else if (!fromCarry) b.hot = false;   // danach ist der Krug wieder normal
+      else if (!fromCarry) { b.hot = false; b.kbNow = 0; }   // danach ist der Krug wieder normal
       // Im Stehen geköpft = Rückwärtsdrall (schwebt), im Laufen = Vorwärtsdrall (taucht ab)
       b.spin = clamp(-Math.sign(b.vx) * 2.5 + p.vx * 0.008, -6, 6);
       b.held = false; p.hitCd = 0.12;
@@ -2465,7 +2560,7 @@ function updateBall(dt, live) {
       // Krug liegt auf: prallt kaum noch ab und wird sanft mittig auf dem Kopf gehalten
       b.vy -= 1.25 * vn * ny;
       b.vx = p.vx + (p.x - b.x) * 6;   // läuft mit der Ameise mit
-      b.spin *= 0.8; b.held = false; p.carryT = g.time;
+      b.spin *= 0.8; b.held = false; p.carryT = g.time; stat(i, 'carry', dt);
       if (g.lastTouch !== i) touchBall(i, false);
     }
   });
@@ -2495,7 +2590,7 @@ function giraffeMouth() { const P = giraffePose(g.time); return {x: NET_X + P.hx
 // Schlabber-Modus: sie schleckt mit der Zunge nach dem Krug und schlägt ihn dabei zurück – trifft aber nicht immer
 function updateGiraffeLick(dt) {
   const b = g.ball;
-  if (!b.held && b.filling <= 0) g.lickT -= dt;   // der Timer läuft erst ab dem Anstoß
+  if (!b.held && b.filling <= 0 && !b.tip && !b.gulp && !(g.pause > 0)) g.lickT -= dt;   // der Timer läuft nur, während gespielt wird
   if (!g.lick) {
     g.lickCd = (g.lickCd || 0) - dt;
     if (g.lickT <= 0 || b.held || b.tip || b.filling > 0 || g.pause > 0 || g.lickCd > 0) return;
@@ -2503,7 +2598,7 @@ function updateGiraffeLick(dt) {
     if (Math.hypot(b.x - W / 2, b.y - (H + 60)) < LICK_RANGE && d > 25) {   // Krug im Sperrgebiet
       const miss = Math.random() >= LICK_CHANCE, side = Math.sign(b.x - m.x) || 1;
       g.lick = {t: 0, hit: !miss, tx: b.x, ty: b.y, ox: miss ? side * rand(35, 55) : 0, oy: miss ? rand(-50, 50) : 0, done: false};
-      g.lickCd = 0.9;
+      g.lickCd = 60 / Math.max(5, LICK_PER_MIN);
     }
     return;
   }
@@ -2582,6 +2677,7 @@ function touchBall(i, byBurp) {
     return;
   }
   if (!byBurp) sfx('hit');
+  if (g.rallyT) g.rallyT[i]++;
   p.nitro = Math.min(1, (p.nitro ?? 1) + NITRO_REFILL); stat(i, 'touches'); stat(i, 'beers', Math.min(SIP, 10 - p.beers));   // gute Ballkontakte füllen das Nitro wieder etwas auf
   if (!p.knReady && !p.knArmed && ++p.knCount >= KNAUER_HITS) {   // Serie geschafft: Knauer-Schlag bereit
     p.knReady = true;
@@ -2665,12 +2761,14 @@ function loseLife(why) {
 function point(winner, why) {
   if (g.pause > 0) return;
   if (g.discoOn) g.deciderPts = (g.deciderPts || 0) + 1;
+  if (g.rallyT && g.rallyT[1 - winner] === 0 && g.server === winner && !g.ball.stale) stat(winner, 'aces');   // Gegner hat den Krug nie berührt
   g.score[winner]++; g.server = winner; stat(winner, 'points');
-  const loser = g.players[1 - winner];   // vor Traurigkeit ein bisschen ausnüchtern
-  if (POINT_LOSS > 0 && loser.beers > 0) {
-    loser.beers = Math.max(0, loser.beers - POINT_LOSS);
-    pop(`-${String(POINT_LOSS).replace('.', ',')} L ☹`, loser.x, loser.y - 165, '#b8d4ff', 16);
+  if (g.stats) {
+    g.streak = g.streak || [0, 0]; g.streak[winner]++; g.streak[1 - winner] = 0;
+    g.stats[winner].streak = Math.max(g.stats[winner].streak, g.streak[winner]);
+    g.stats[1 - winner].behind = Math.max(g.stats[1 - winner].behind, g.score[winner] - g.score[1 - winner]);
   }
+  const loser = g.players[1 - winner];   // vor Traurigkeit ein bisschen ausnüchtern
   loser.knCount = 0;   // die Serie guter Ballkontakte ist futsch
   g.flips = g.flips.filter(f => f.side !== winner);
   g.flips.push({side: winner, from: g.score[winner] - 1, to: g.score[winner], t: 0, s1: false});
@@ -2822,6 +2920,109 @@ function drawKnauerVision(h, t) {
   ctx.restore();
 }
 
+// =====================================================================
+//  Zuschauer-Auftritte: zwei Kneipen-Originale (frei erfunden) grüßen kurz aus der Ecke
+// =====================================================================
+const CAMEOS = {
+  toni:  {name: 'Tresen-Toni', say: ['Noch eins, Chef!', 'Früher war mehr Schaum!', 'Dat is Volley, Junge!', 'Ich hab schon bezahlt!', 'Prost, ihr Ameisen!']},
+  doris: {name: 'Dosen-Doris', say: ['Ey! Mehr Gefühl!', 'Datt wird nix!', 'Hau weg den Krug!', 'Ich kenn den Wirt!', 'Schatzi, spring doch!']},
+};
+function cameoShape(pts, fill, stroke, lw = 3) {
+  ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
+  for (let k = 1; k < pts.length; k++) { const q = pts[k]; q.length === 4 ? ctx.quadraticCurveTo(q[0], q[1], q[2], q[3]) : ctx.lineTo(q[0], q[1]); }
+  ctx.closePath(); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
+}
+// Tresen-Toni: runder Kopf mit Glatze und Haarkranz, Walross-Schnauzer, rote Knollennase, Feinripp-Unterhemd, kleines Pils
+function drawToniFace(x, y, s, t) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.rotate(Math.sin(t * 2.2) * 0.04);
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  const SKIN = '#f0b892', LINE = '#6b3a22', GREY = '#d9d4cc';
+  cameoShape([[-100, 160], [-96, 96, -46, 80], [0, 92, 46, 80], [96, 96, 100, 160]], '#f6f1e6', '#8c8577');   // Unterhemd
+  ctx.strokeStyle = 'rgba(140,133,119,0.55)'; ctx.lineWidth = 2;
+  for (let k = -80; k <= 80; k += 12) { ctx.beginPath(); ctx.moveTo(k, 100); ctx.lineTo(k * 1.05, 160); ctx.stroke(); }
+  ctx.fillStyle = 'rgba(214,170,90,0.45)'; ellipse(26, 128, 12, 8, 0.3);   // Bierfleck
+  cameoShape([[-30, 56], [-34, 92], [34, 92], [30, 56]], '#dca07c');   // Hals
+  cameoShape([[0, -84], [62, -84, 70, -10], [72, 54, 0, 72], [-72, 54, -70, -10], [-62, -84, 0, -84]], SKIN, LINE);   // Kopf
+  ctx.fillStyle = 'rgba(255,255,255,0.35)'; ellipse(-16, -66, 22, 9, -0.2);   // Glanz auf der Glatze
+  ctx.fillStyle = GREY; ctx.strokeStyle = '#8c8577'; ctx.lineWidth = 2;   // Haarkranz
+  for (const sd of [-1, 1]) { cameoShape([[sd * 62, -40], [sd * 82, -20, sd * 74, 14], [sd * 66, 0], [sd * 66, -20]], GREY, '#8c8577', 2); }
+  cameoShape([[-74, -6], [-90, 0, -78, 22], [-66, 16]], SKIN, LINE, 2.5); cameoShape([[74, -6], [90, 0, 78, 22], [66, 16]], SKIN, LINE, 2.5);   // Ohren
+  ctx.fillStyle = 'rgba(230,90,80,0.35)'; circle(-40, 18, 14); circle(40, 18, 14);   // rote Bäckchen
+  ctx.strokeStyle = LINE; ctx.lineWidth = 4;   // müde Augen, halb zu
+  for (const sd of [-1, 1]) {
+    ctx.fillStyle = '#fff'; ellipse(sd * 24, -14, 12, 8); ctx.fillStyle = '#3b2412'; circle(sd * 24, -12, 4.5);
+    ctx.fillStyle = SKIN; ctx.fillRect(sd * 24 - 14, -24, 28, 9);
+    ctx.beginPath(); ctx.moveTo(sd * 24 - 13, -15); ctx.lineTo(sd * 24 + 13, -15); ctx.stroke();
+    ctx.lineWidth = 6; ctx.strokeStyle = '#a49c90'; ctx.beginPath(); ctx.moveTo(sd * 10, -32); ctx.lineTo(sd * 38, -28 - Math.sin(t * 3) * 2); ctx.stroke();
+    ctx.lineWidth = 4; ctx.strokeStyle = LINE;
+  }
+  cameoShape([[-8, -8], [-20, 18, -14, 26], [0, 36, 14, 26], [20, 18, 8, -8]], '#e2735f', LINE, 3);   // Knollennase
+  ctx.fillStyle = 'rgba(255,255,255,0.5)'; circle(6, 18, 4);
+  cameoShape([[-6, 30], [-36, 26, -50, 50], [-30, 46], [-18, 58, -4, 44], [0, 48], [4, 44], [18, 58, 30, 46], [50, 50], [36, 26, 6, 30]], GREY, '#8c8577', 2.5);   // Walross-Schnauzer
+  ctx.fillStyle = '#7a3324'; ellipse(0, 58, 12, 5 + Math.abs(Math.sin(t * 6)) * 4);   // Mund
+  // kleines Pils in der Hand
+  ctx.save(); ctx.translate(74, 118); ctx.rotate(-0.2 + Math.sin(t * 2) * 0.08);
+  cameoShape([[-14, -38], [14, -38], [10, 20], [-10, 20]], 'rgba(242,193,78,0.95)', '#7a5a10', 2.5);
+  ctx.fillStyle = '#fffaf0'; ellipse(0, -40, 16, 7);
+  ctx.restore();
+  cameoShape([[52, 140], [56, 104, 70, 100], [84, 104, 86, 130]], SKIN, LINE, 2.5);   // Hand
+  ctx.restore();
+}
+// Dosen-Doris: toupierte Löwenmähne mit dunklem Ansatz, große Kreolen, blauer Lidschatten, rote Lippen, Leo-Shirt, Bierdose
+function drawDorisFace(x, y, s, t) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.rotate(-0.05 + Math.sin(t * 2.6) * 0.05);
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  const SKIN = '#e9b48e', LINE = '#6b3a22', HAIR = '#e8c46a', ROOT = '#6e4a26';
+  cameoShape([[-104, 160], [-98, 92, -44, 80], [0, 96, 44, 80], [98, 92, 104, 160]], '#d9a34c', '#6b4a10');   // Leo-Shirt
+  ctx.fillStyle = '#5a3a14';
+  for (const [a, b] of [[-70, 120], [-40, 140], [-12, 112], [20, 136], [50, 116], [76, 142], [-84, 150], [6, 150]]) { ellipse(a, b, 7, 5, 0.4); ctx.fillStyle = '#5a3a14'; }
+  cameoShape([[-24, 56], [-28, 90], [28, 90], [24, 56]], '#d39f7c');   // Hals
+  // toupierte Mähne (hinten)
+  cameoShape([[-60, 50], [-118, 10, -96, -60], [-84, -120, -10, -118], [70, -128, 98, -66], [122, 0, 64, 54], [40, -20], [-40, -20]], HAIR, '#9c7a2c', 3);
+  cameoShape([[0, -78], [56, -78, 60, -6], [60, 52, 0, 70], [-60, 52, -60, -6], [-56, -78, 0, -78]], SKIN, LINE);   // Gesicht
+  cameoShape([[-58, -20], [-66, -92, 0, -96], [64, -96, 60, -26], [40, -60, 10, -58], [-10, -44, -58, -20]], HAIR, '#9c7a2c', 2.5);   // Pony
+  ctx.strokeStyle = ROOT; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(-20, -92); ctx.quadraticCurveTo(0, -98, 24, -92); ctx.stroke();   // Ansatz
+  for (const sd of [-1, 1]) {   // Kreolen
+    ctx.strokeStyle = '#e2b13c'; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(sd * 62, 34 + Math.sin(t * 4 + sd) * 2, 15, 0, Math.PI * 2); ctx.stroke();
+  }
+  for (const sd of [-1, 1]) {   // Augen mit blauem Lidschatten
+    ctx.fillStyle = '#5c8fd6'; ellipse(sd * 24, -18, 17, 11);
+    ctx.fillStyle = '#fff'; ellipse(sd * 24, -12, 12, 8); ctx.fillStyle = '#2f5a3a'; circle(sd * 24 + 2, -11, 5); ctx.fillStyle = '#1b1b1b'; circle(sd * 24 + 2, -11, 2.4);
+    ctx.strokeStyle = '#1b1b1b'; ctx.lineWidth = 2.5;
+    for (let k = -1; k <= 1; k++) { ctx.beginPath(); ctx.moveTo(sd * 24 + k * 6, -19); ctx.lineTo(sd * 24 + k * 8, -26); ctx.stroke(); }
+    ctx.strokeStyle = '#6e4a26'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(sd * 10, -36); ctx.quadraticCurveTo(sd * 26, -46 - Math.sin(t * 5) * 3, sd * 40, -34); ctx.stroke();
+  }
+  ctx.strokeStyle = LINE; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-2, -4); ctx.quadraticCurveTo(-10, 18, 2, 22); ctx.stroke();   // Nase
+  ctx.fillStyle = 'rgba(230,100,110,0.35)'; circle(-40, 16, 12); circle(40, 16, 12);
+  const open = 8 + Math.abs(Math.sin(t * 7)) * 10;   // ruft laut
+  cameoShape([[-22, 40], [0, 34], [22, 40], [12, 40 + open, 0, 42 + open], [-12, 40 + open, -22, 40]], '#c8323a', '#7a1a20', 3);
+  ctx.fillStyle = '#5a1015'; ellipse(0, 44 + open * 0.4, 12, open * 0.4);
+  // Bierdose
+  ctx.save(); ctx.translate(-76, 112); ctx.rotate(0.25 + Math.sin(t * 3) * 0.1);
+  ctx.fillStyle = '#c4d0d8'; ctx.fillRect(-13, -36, 26, 6);
+  cameoShape([[-14, -32], [14, -32], [14, 26], [-14, 26]], '#3a6fb0', '#1e3e66', 2.5);
+  ctx.fillStyle = '#f2c14e'; ctx.fillRect(-14, -8, 28, 10);
+  ctx.restore();
+  cameoShape([[-50, 140], [-58, 104, -76, 100], [-92, 108, -90, 132]], SKIN, LINE, 2.5);   // Hand
+  ctx.restore();
+}
+function drawCameo(c, t) {
+  const T = c.t, a = T < 0.3 ? T / 0.3 : T > 2.6 ? Math.max(0, (3.1 - T) / 0.5) : 1;
+  const x = c.x, y = 150 - (1 - Math.min(1, T / 0.35)) * 120, r = 74;
+  ctx.save(); ctx.globalAlpha = a * 0.88;
+  ctx.fillStyle = 'rgba(43,26,14,0.75)'; circle(x, y, r + 8);   // Rahmen wie ein kleines Fernsehbild
+  ctx.save(); ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.clip();
+  ctx.fillStyle = c.fig === 'toni' ? '#8a5a3a' : '#7a4a6a'; ctx.fillRect(x - r, y - r, 2 * r, 2 * r);
+  ctx.fillStyle = 'rgba(255,230,150,0.25)'; circle(x, y - 20, r * 0.8);
+  (c.fig === 'toni' ? drawToniFace : drawDorisFace)(x, y + 6, 0.52, t);
+  ctx.restore();
+  ctx.strokeStyle = '#f2b33d'; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(x, y, r + 4, 0, Math.PI * 2); ctx.stroke();
+  const left = x > W / 2, bx = left ? x - r - 18 : x + r + 18;
+  outlinedText(`„${c.say}“`, bx, y - 12, 22, '#ffe27a', left ? 'right' : 'left');
+  outlinedText(`${CAMEOS[c.fig].name} · von ${c.from}`, bx, y + 16, 14, '#fff3d6', left ? 'right' : 'left');
+  ctx.restore();
+}
+
 // Bernds Gesicht als Comic-Karikatur im Stil des Spiels (Dreiviertelansicht nach rechts):
 // langes Gesicht, schräger Pony bis zur Braue, Matte hinten, buschige Brauen, verkniffene Lachaugen,
 // große lange Nase, dicker Schnauzer, breites Grinsen mit schiefen Zähnen und Lücke, graues Kapuzenshirt.
@@ -2907,15 +3108,20 @@ function endGame() {
     [0, 1].forEach(sd => { const id = idOf(sd); for (const k in g.stats[sd]) MATCH.stats[id][k] += g.stats[sd][k]; });
     MATCH.sets++; MATCH.bestRally = Math.max(MATCH.bestRally, g.bestRally);
     const mStats = [MATCH.stats[idOf(0)], MATCH.stats[idOf(1)]];   // gleiche Spaltenreihenfolge wie im Satz
-    html += `<div class="endRow"><div class="statsCol">
+    const cer = awardsLine(g.stats, names, g.score), nAw = (cer.match(/class="ehrenbier"/g) || []).length;
+    html += cer + `<div class="endRow" style="animation-delay:${cer ? 1.2 + nAw * 1.1 : 0}s"><div class="statsCol">
       <div id="tblSet">${statsTable(g.stats, names, `Dieser Satz · längster Ballwechsel: ${g.bestRally} Pässe`)}</div>`;
     if (MATCH.sets > 1) html += `<div id="tblMatch" class="hidden">${statsTable(mStats, names, `Ganzes Match (${MATCH.sets} Sätze) · längster Ballwechsel: ${MATCH.bestRally}`)}</div>
       <button class="small" id="tblToggle" onclick="document.getElementById('tblSet').classList.toggle('hidden');document.getElementById('tblMatch').classList.toggle('hidden');this.textContent=this.textContent==='Ganzes Match'?'Dieser Satz':'Ganzes Match'">Ganzes Match</button>`;
-    html += `</div>${awardsLine(g.stats, names)}</div>`;
+    html += `</div></div>`;
   }
   document.getElementById('endContent').innerHTML = html;
-  document.querySelectorAll('.ehrenbier').forEach((el, k) => setTimeout(() => sfx('clink'), (0.9 + k * 1.1) * 1000));   // klirr, klirr, klirr
+  document.querySelectorAll('.ehrenbier').forEach((el, k) => setTimeout(() => sfx('clink'), (1.0 + k * 1.1) * 1000));   // klirr, klirr, klirr
   document.getElementById('againBtn').textContent = g.kind === 'volley' && !g.coop ? 'Nächster Satz' : 'Nochmal';
+  const mp = document.getElementById('modePick');
+  mp.classList.toggle('hidden', !(g.kind === 'volley' && !g.coop) || !!g.noModes);
+  document.getElementById('mpNormal').classList.toggle('hidden', PLAY_MODE === 'normal');
+  mp.querySelector('input[value="keep"]').checked = true;
   endEl.classList.remove('hidden');
   if (window.MOB) MOB.onEnd();
 }
@@ -3264,6 +3470,7 @@ function drawBeerMeter(x, y, wTube, beers, t, p = null) {
 function drawHUD() {
   const t = g.time;
   if (g.halo) drawKnauerVision(g.halo, t);   // Erscheinung vor dem Spielgeschehen
+  if (g.cameo && CAMEOS[g.cameo.fig]) drawCameo(g.cameo, t);
   g.players.forEach((p, i) => {
     const x = i === 0 ? 22 : W - 352, y = 40, PW = 330;
     const PH = SPRINT_ON ? 98 : 82;
@@ -3441,6 +3648,7 @@ const slider = document.getElementById('moodSlider');   // Kneipen-Stimmung im M
 function showMenu() {
   if (window.MOB && MOB.beforeMenu()) return;
   Music.tension = 0;
+  modeEnd();
   if (typeof devOpen !== 'undefined' && devOpen) toggleDev();
   seatPlayers(false);
   applyResolution(chosenRatio);
@@ -3545,7 +3753,11 @@ document.getElementById('startBtn').onclick = () => {
 };
 document.getElementById('againBtn').onclick = () => {
   if (g.kind === 'kart') startKart(g.startBeers, g.laps, g.ctrl2);
-  else startGame(g.startBeers, g.target, g.maxTouches, g.ceiling, g.ctrl2, g.net, [g.sets[1], g.sets[0]], !g.swap);   // nächster Satz mit Seitenwechsel
+  else {
+    const pickEl = document.querySelector('input[name=nextMode]:checked');
+    if (!g.noModes && pickEl) applyMode(pickEl.value);
+    startGame(g.startBeers, g.target, g.maxTouches, g.ceiling, g.ctrl2, g.net, [g.sets[1], g.sets[0]], !g.swap);   // nächster Satz mit Seitenwechsel
+  }
 };
 document.getElementById('menuBtn').onclick = showMenu;
 // Pause: Spiel steht, Hintergrund wird dunkel, kleines quadratisches Menü
@@ -3606,6 +3818,9 @@ const DEV_PARAMS = [
     set: v => { for (const key in FLIP) FLIP[key] = FLIP_BASE[key] / v; }},
   {k: 'SAYING_EVERY', label: 'Spruch alle ~X Ballwechsel', min: 0, max: 12, step: 1,       get: () => SAYING_EVERY, set: v => SAYING_EVERY = v},
   {k: 'SHOT_PUSH',    label: 'Lecker Bierchen: Wucht auf Krug', min: 0, max: 2, step: 0.05, get: () => SHOT_PUSH,   set: v => SHOT_PUSH = v},
+  {k: 'SHOT_SPEED',   label: 'Lecker Bierchen: Wurftempo', min: 0.5, max: 2, step: 0.05,  get: () => SHOT_SPEED,   set: v => SHOT_SPEED = v},
+  {k: 'SHOT_PULL',    label: 'Lecker Bierchen: Magnet',    min: 0, max: 1200, step: 10,   get: () => SHOT_PULL,    set: v => SHOT_PULL = v},
+  {k: 'SHOT_GRAV',    label: 'Lecker Bierchen: Schwerkraft', min: 250, max: 1800, step: 10, get: () => SHOT_GRAV,  set: v => SHOT_GRAV = v},
   {k: 'SHOT_TAIL',    label: 'Lecker Bierchen: Schweiflänge', min: 0, max: 30, step: 1,    get: () => SHOT_TAIL,    set: v => SHOT_TAIL = v},
   {k: 'KNAUER_HITS',  label: 'Knauer: Kontakte bis bereit', min: 2, max: 30, step: 1,      get: () => KNAUER_HITS,  set: v => KNAUER_HITS = v},
   {k: 'KNAUER_POWER', label: 'Knauer: Wucht',              min: 1, max: 3, step: 0.05,     get: () => KNAUER_POWER, set: v => KNAUER_POWER = v},
@@ -3614,20 +3829,87 @@ const DEV_PARAMS = [
   {k: 'TRIPLE_AT',    label: '3er-Hicks ab Bier',          min: 0, max: 10, step: 0.5,     get: () => UNLOCKS[2].at, set: v => UNLOCKS[2].at = v},
   {k: 'DOUBLE_AT',    label: 'Hicks-Sprung ab Bier',       min: 0, max: 10, step: 0.5,     get: () => UNLOCKS[0].at, set: v => UNLOCKS[0].at = v},
   {k: 'THROW_AT',     label: 'Lecker Bierchen ab Bier',    min: 0, max: 10, step: 0.5,     get: () => UNLOCKS[1].at, set: v => UNLOCKS[1].at = v},
-  {k: 'POINT_LOSS',   label: 'Bier weg bei Gegenpunkt',    min: 0, max: 1, step: 0.01,     get: () => POINT_LOSS,   set: v => POINT_LOSS = v},
   {k: 'SPRINT_MULT',  label: 'Sprint: Tempo-Faktor',       min: 1, max: 2.5, step: 0.05,   get: () => SPRINT_MULT,  set: v => SPRINT_MULT = v},
   {k: 'NITRO_DRAIN',  label: 'Sprint: Nitro-Verbrauch/s',  min: 0, max: 2, step: 0.05,     get: () => NITRO_DRAIN,  set: v => NITRO_DRAIN = v},
   {k: 'NITRO_REFILL', label: 'Sprint: Nitro pro Kontakt',  min: 0, max: 1, step: 0.01,     get: () => NITRO_REFILL, set: v => NITRO_REFILL = v},
   {k: 'GIRAFFE_LICK', label: 'Giraffe: Schlabber-Modus (s)', min: 0, max: 30, step: 1,    get: () => GIRAFFE_LICK, set: v => GIRAFFE_LICK = v},
   {k: 'LICK_CHANCE',  label: 'Giraffe: Schlabber-Trefferchance', min: 0, max: 1, step: 0.05, get: () => LICK_CHANCE, set: v => LICK_CHANCE = v},
+  {k: 'LICK_PER_MIN', label: 'Giraffe: Schlabbern pro Minute', min: 10, max: 150, step: 1, get: () => LICK_PER_MIN, set: v => LICK_PER_MIN = v},
+  {k: 'THROW_FAN',    label: 'Lecker Bierchen: Flaschen pro Wurf', min: 1, max: 10, step: 1, get: () => THROW_FAN, set: v => THROW_FAN = Math.round(v)},
   {k: 'LICK_RANGE',   label: 'Giraffe: Sperrgebiet-Radius', min: 150, max: 800, step: 10,    get: () => LICK_RANGE,   set: v => LICK_RANGE = v},
   {k: 'NIGHT_PCT',    label: 'Nacht-Chance pro Satz (%)',  min: 0, max: 100, step: 1,      get: () => NIGHT_PCT,    set: v => NIGHT_PCT = v},
   {k: 'SIP',          label: 'Bier pro Ballkontakt',       min: 0, max: 1, step: 0.05,     get: () => SIP,          set: v => SIP = v},
   {k: 'PASS_BEER',    label: 'Bier pro Rüberspielen',      min: 0, max: 2, step: 0.05,     get: () => PASS_BEER,    set: v => PASS_BEER = v},
 ];
 const DEV_DEFAULTS = Object.fromEntries(DEV_PARAMS.map(p => [p.k, p.get()]));
+// =====================================================================
+//  ZUFALLSMODI – nach jedem Satz wählbar. Gewürfelt wird nur in Grenzen,
+//  in denen man noch spielen kann (Bögen hoch genug, Ameisen schnell genug).
+// =====================================================================
+const MODES = {
+  keep:   {name: 'Weiter so'},
+  normal: {name: 'Normal', sub: 'Alles wieder wie immer.', color: '#fff3d6'},
+  hot:    {name: 'Heiß und schnell', sub: 'Alles flotter. Normal.', color: '#ff7a2e'},
+  space:  {name: 'Out of Space', sub: 'Schwerelos und ein bisschen komisch.', color: '#8fd3ff'},
+  random: {name: 'Random Random', sub: 'Keiner weiß, was jetzt passiert.', color: '#c9e07a'},
+};
+function modeValues(kind) {
+  const D = DEV_DEFAULTS, R = rand, v = {};
+  const antH = D.P_JUMP * D.P_JUMP / (2 * D.P_GRAV);   // normale Sprunghöhe
+  const jumpFor = (grav, hr) => Math.sqrt(2 * grav * antH * hr);   // Sprungkraft für hr-fache Sprunghöhe
+  if (kind === 'hot') {
+    const gr = R(1.2, 1.45), pg = R(1.25, 1.5);
+    v.BALL_GRAV = D.BALL_GRAV * gr; v.HIT_SPEED = D.HIT_SPEED * Math.sqrt(gr) * R(1, 1.05); v.MIN_UP = D.MIN_UP * Math.sqrt(gr);
+    v.MAX_SPEED = D.MAX_SPEED * R(1.2, 1.35); v.SPIN_CURVE = D.SPIN_CURVE * R(1.2, 1.7);
+    v.P_GRAV = D.P_GRAV * pg; v.P_JUMP = jumpFor(v.P_GRAV, R(1, 1.12)); v.P_SPEED = D.P_SPEED * R(1.3, 1.5);
+    v.SHOT_SPEED = R(1.3, 1.7); v.SHOT_PULL = D.SHOT_PULL * R(1.3, 1.9); v.SHOT_GRAV = D.SHOT_GRAV * R(1.1, 1.4); v.SHOT_TAIL = 24;
+    v.POUR_SPEED = R(1.5, 2.1); v.FLIP_SPEED = 1.7; v.SPRINT_MULT = R(1.45, 1.65);
+    v.KNAUER_POWER = D.KNAUER_POWER * R(1.05, 1.2); v.KNAUER_HITS = Math.round(R(6, 9));
+  } else if (kind === 'space') {
+    const gr = R(0.4, 0.6), pg = R(0.45, 0.6);
+    v.BALL_GRAV = D.BALL_GRAV * gr; v.HIT_SPEED = D.HIT_SPEED * Math.sqrt(gr) * R(1, 1.12); v.MIN_UP = D.MIN_UP * Math.sqrt(gr);
+    v.AIR_DRAG = R(0, 0.04); v.SPIN_CURVE = D.SPIN_CURVE * R(1.8, 2.6); v.MAX_SPEED = D.MAX_SPEED * 0.9;
+    v.P_GRAV = D.P_GRAV * pg; v.P_JUMP = jumpFor(v.P_GRAV, R(1.25, 1.55)); v.P_SPEED = D.P_SPEED * R(0.9, 1.05);
+    v.GIRAFFE_H = R(175, 270); v.SHOT_GRAV = D.SHOT_GRAV * R(0.3, 0.45); v.SHOT_SPEED = R(0.7, 0.9); v.SHOT_PULL = D.SHOT_PULL * R(1.6, 2.6);
+    v.SHOT_TAIL = 30; v.THROW_FAN = pick([2, 3, 3, 4]); v.NIGHT_PCT = 100;
+    v.GIRAFFE_LICK = R(12, 20); v.LICK_PER_MIN = R(80, 120); v.POUR_SPEED = R(0.8, 1.2);
+  } else if (kind === 'random') {
+    v.BALL_GRAV = D.BALL_GRAV * R(0.55, 1.5);
+    v.HIT_SPEED = Math.sqrt(R(0.8, 1.3) * v.BALL_GRAV * D.HIT_SPEED * D.HIT_SPEED / D.BALL_GRAV);   // Bogenhöhe bleibt spielbar
+    v.MIN_UP = Math.min(v.HIT_SPEED * 0.85, D.MIN_UP * Math.sqrt(v.BALL_GRAV / D.BALL_GRAV) * R(0.9, 1.1));
+    v.MAX_SPEED = Math.max(v.HIT_SPEED * 1.3, D.MAX_SPEED * R(0.9, 1.5));
+    v.AIR_DRAG = R(0, 0.3); v.SPIN_CURVE = R(0, 0.07); v.DRIBBLE_LOSS = R(0.5, 0.85);
+    const slow = Math.sqrt(v.BALL_GRAV / D.BALL_GRAV);   // schnellere Bälle brauchen schnellere Ameisen
+    v.P_SPEED = D.P_SPEED * R(1, 1.35) * Math.max(1, slow);
+    v.P_GRAV = D.P_GRAV * R(0.6, 1.5); v.P_JUMP = jumpFor(v.P_GRAV, R(0.9, 1.45));
+    v.GIRAFFE_H = R(185, 285); v.POUR_SPEED = R(0.8, 2); v.SHOT_PCT = R(0, 8); v.FLIP_SPEED = R(0.7, 2);
+    v.SHOT_PUSH = R(0.2, 1.4); v.SHOT_TAIL = R(5, 30); v.SHOT_SPEED = R(0.7, 1.6); v.SHOT_PULL = D.SHOT_PULL * R(0.5, 2); v.SHOT_GRAV = D.SHOT_GRAV * R(0.5, 1.5);
+    v.THROW_FAN = pick([1, 1, 1, 2, 3, 5]);
+    v.KNAUER_HITS = Math.round(R(5, 14)); v.KNAUER_POWER = R(1.3, 2.2); v.KNAUER_KEEP1 = R(0.4, 0.9); v.KNAUER_KEEP2 = R(0.2, 0.7);
+    v.TRIPLE_AT = R(2, 7); v.DOUBLE_AT = R(0.5, 4); v.THROW_AT = R(0.5, 4);
+    v.SPRINT_MULT = R(1.2, 1.8); v.NITRO_DRAIN = R(0.2, 0.8); v.NITRO_REFILL = R(0.06, 0.25);
+    v.GIRAFFE_LICK = R(5, 20); v.LICK_CHANCE = R(0.3, 0.8); v.LICK_PER_MIN = R(30, 110); v.LICK_RANGE = R(300, 650);
+    v.NIGHT_PCT = 30; v.SIP = R(0.03, 0.1); v.PASS_BEER = R(0.2, 0.6);
+  }
+  return v;
+}
+function applyMode(kind) {
+  if (!MODES[kind] || kind === 'keep') return;
+  if (MODE_BASE) DEV_PARAMS.forEach(p => p.set(MODE_BASE[p.k]));   // erst zurück zu den eigenen Werten
+  else MODE_BASE = Object.fromEntries(DEV_PARAMS.map(p => [p.k, p.get()]));
+  PLAY_MODE = kind;
+  if (kind === 'normal') { MODE_BASE = null; return; }
+  const v = modeValues(kind);
+  DEV_PARAMS.forEach(p => { const x = v[p.k]; if (typeof x === 'number' && isFinite(x)) p.set(clamp(x, p.min, p.max)); });
+}
+function modeEnd() {   // Match vorbei: eigene Werte zurück
+  if (MODE_BASE) DEV_PARAMS.forEach(p => p.set(MODE_BASE[p.k]));
+  MODE_BASE = null; PLAY_MODE = 'normal';
+}
+
 const round = v => Math.round(v * 1000) / 1000;
 function devSave() {
+  if (MODE_BASE) return;   // Zufallsmodus läuft: die eigenen Werte bleiben gespeichert
   try { localStorage.setItem('drunkenAntDev', JSON.stringify(Object.fromEntries(DEV_PARAMS.map(p => [p.k, round(p.get())])))); } catch (err) { /* egal */ }
 }
 function devBuild() {
@@ -3637,7 +3919,7 @@ function devBuild() {
     row.innerHTML = `<span>${p.label}</span><input type="range" min="${p.min}" max="${p.max}" step="${p.step}"><input type="number" min="${p.min}" max="${p.max}" step="${p.step}">`;
     const [rg, num] = row.querySelectorAll('input');
     const show = () => { const v = round(p.get()); rg.value = v; num.value = v; row.classList.toggle('changed', v !== round(DEV_DEFAULTS[p.k])); };
-    const apply = v => { if (isNaN(v)) return; p.set(v); show(); devSave(); };
+    const apply = v => { if (!isFinite(v)) return; p.set(clamp(v, p.min, p.max)); show(); devSave(); };
     rg.addEventListener('input', () => apply(+rg.value));
     num.addEventListener('change', () => apply(+num.value));
     show(); rows.appendChild(row);
@@ -3645,7 +3927,7 @@ function devBuild() {
 }
 try {   // zuletzt eingestellte Werte wiederherstellen
   const saved = JSON.parse(localStorage.getItem('drunkenAntDev') || '{}');
-  DEV_PARAMS.forEach(p => { if (typeof saved[p.k] === 'number') p.set(saved[p.k]); });
+  DEV_PARAMS.forEach(p => { if (typeof saved[p.k] === 'number' && isFinite(saved[p.k])) p.set(clamp(saved[p.k], p.min, p.max)); });
 } catch (err) { /* egal */ }
 devBuild();
 document.getElementById('devReset').onclick = () => { DEV_PARAMS.forEach(p => p.set(DEV_DEFAULTS[p.k])); devSave(); devBuild(); };
@@ -3754,7 +4036,7 @@ requestAnimationFrame(loop);
 // =====================================================================
 const NET = (() => {
   const $ = id => document.getElementById(id);
-  const VER = 1, PREFIX = 'drunkenant-v1-', BUILD = '19.12. 00:29';
+  const VER = 1, PREFIX = 'drunkenant-v1-', BUILD = '19.12. 02:46';
   const SEND_MS = 1000 / 45;              // so oft geht der Spielstand raus (bei schwacher Verbindung 30/s)
   const BTN = ['l', 'r', 'j', 't', 'k'];
   const store = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem('da_' + k)); localStorage.setItem('da_' + k, JSON.stringify(v)); } catch (err) { /* egal */ } return v; };
@@ -4050,7 +4332,7 @@ const NET = (() => {
       }
       case 'pause': if (c >= 0 && mode === 'play') { pauseGame(); MOB.toast(`${mem.name} hat pausiert`); } break;
       case 'resume': if (c >= 0 && mode === 'pause' && canResume()) { st.autoPaused = false; resumeGame(); } break;
-      case 'cheer': cheer(mem); break;
+      case 'cheer': cheer(mem, m); break;
       case 'name': mem.name = cleanName(m.name); broadcastLobby(); break;
       case 'p': if (m.c) L.send({t: 'q', c: m.c}); if (m.r) { const prev = mem.rtt; mem.rtt = m.r; if (st.phase === 'lobby' && (!prev || Math.abs(prev - m.r) > 15)) renderLobby(); } break;
     }
@@ -4103,12 +4385,23 @@ const NET = (() => {
     return {t: 'start', names: [PLAYER_ID[0].name, PLAYER_ID[1].name], seats: st.seats, sprint: SPRINT_ON, net: g.net,
       params: devParams(), mode};
   }
-  function cheer(mem) {
+  // Zuschauer rufen rein: eigener Spruch, zufälliges Prost oder ein Kneipen-Original erscheint kurz in der Ecke
+  function cheer(mem, m = {}) {
     const now = performance.now();
-    if (now - (mem.cheerT || 0) < 1500 || !g || mode !== 'play') return;
+    if (!mem || !g || mode !== 'play') return;
+    if (m.fig) {
+      if (!CAMEOS[m.fig] || now - (mem.figT || 0) < 4000 || (g.cameo && g.cameo.t < 2.2)) return;
+      mem.figT = now;
+      const name = String(mem.name || '').slice(0, 16);
+      g.cameo = {fig: m.fig, from: name, say: pick(CAMEOS[m.fig].say), t: 0, x: g.ball && g.ball.x < NET_X ? W - 170 : 170};
+      sfx('clink');
+      return;
+    }
+    if (now - (mem.cheerT || 0) < 1500) return;
     mem.cheerT = now;
-    const txt = pick(['Prost!', 'Hau rein!', 'Weiter so!', 'Auf die Ameisen!', 'Hicks!', 'Olé olé!', 'Schön einschenken!']);
-    pop(`${mem.name}: ${txt}`, rand(260, W - 260), rand(170, 320), '#ffe27a', 21);
+    let txt = typeof m.txt === 'string' ? m.txt.replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e]/g, '').replace(/\s+/g, ' ').trim().slice(0, 40) : '';
+    if (!txt) txt = pick(['Prost!', 'Hau rein!', 'Weiter so!', 'Auf die Ameisen!', 'Hicks!', 'Olé olé!', 'Schön einschenken!']);
+    pop(`${mem.name}: ${txt}`, rand(300, W - 300), rand(170, 320), '#ffe27a', txt.length > 24 ? 18 : 21);
     sfx('clink');
   }
   function toLobby() {   // Gastgeber: zurück in die Lobby (neue Paarung)
@@ -4476,9 +4769,9 @@ const NET = (() => {
     else if (on && mode === 'play') pauseGame();
     else if (!on && mode === 'pause') { if (st.role !== 'host' || canResume()) resumeGame(); else MOB.toast('Es fehlt noch jemand. In der Lobby neu wählen?'); }
   }
-  function sendCheer() {
-    if (st.role === 'client' && st.host) st.host.send({t: 'cheer'});
-    else if (st.role === 'host') cheer(memberOf(myId));
+  function sendCheer(o = {}) {
+    if (st.role === 'client' && st.host) st.host.send({t: 'cheer', ...o});
+    else if (st.role === 'host') cheer(memberOf(myId), o);
   }
   function onStart() {   // Gastgeber hat ein Spiel (oder den nächsten Satz) gestartet
     if (st.role !== 'host') return;
@@ -4527,7 +4820,7 @@ const NET = (() => {
       `<button data-rule="${name}" data-v="${v}" class="${String(R[name]) === String(v) ? 'sel' : ''}${host ? '' : ' ro'}">${txt}</button>`).join('')}</div>`;
     $('lobRules').innerHTML = row('Gewonnen bei', 'target', [[5, '5'], [11, '11'], [21, '21']])
       + row('Kontakte', 'touches', [[2, '2'], [3, '3'], [0, '∞']])
-      + row('Netz', 'net', [['giraffe', 'Giraffe'], ['gerd', 'Groovy Gerd']])
+      + row('Wände &amp; Decke', 'ceiling', [['open', 'Decke offen'], ['soft', 'Weich'], ['bouncy', 'Flummi']])
       + row('Sprint', 'sprint', [[true, 'an'], [false, 'aus']]);
     const ready = st.seats.every(id => { const m = memberOf(id); return m && m.on; }) && st.seats[0] !== st.seats[1];
     $('lobStart').classList.toggle('hidden', !host);
@@ -4670,6 +4963,7 @@ var MOB = (() => {
     if (g.shake > 0) ctx.translate(rand(-8, 8) * g.shake, rand(-8, 8) * g.shake);
     drawScene(t);
     if (g.halo) drawKnauerVision(g.halo, g.time);
+    if (g.cameo && CAMEOS[g.cameo.fig]) drawCameo(g.cameo, g.time);
     ctx.restore();
     drawWalls(t);
     // unterhalb der Welt: Erde als Knopf-Streifen
@@ -4905,7 +5199,7 @@ var MOB = (() => {
     const pb = $('pauseBtn'), sb = $('specBar');
     pb.style.left = (view.sl + 10) + 'px'; pb.style.top = (view.st + 10) + 'px';
     const ni = $('netInfo'); ni.style.left = (view.sl + 10) + 'px'; ni.style.top = (view.st + 60) + 'px';
-    sb.style.right = (view.sr + 12) + 'px'; sb.style.bottom = (view.sb + 12) + 'px';
+    sb.style.right = (view.sr + 12) + 'px'; sb.style.left = (view.sl + 64) + 'px'; sb.style.bottom = (view.sb + 12) + 'px';
     sb.style.height = (stripCss() - view.sb - 24) + 'px';
     if (!touchMode) return;
     const vw = view.vw || innerWidth, vh = view.vh || innerHeight;
@@ -5031,7 +5325,39 @@ var MOB = (() => {
     if (NET.role === 'client' && NET.myCtrl() < 0) ask('Raum verlassen?', 'Du schaust gerade zu. Du kannst später wieder beitreten.', 'Verlassen', () => { NET.leave(); leftGame(); });
     else NET.requestPause(true);
   });
-  $('cheerBtn').addEventListener('click', () => NET.sendCheer());
+  // Zuschauer: Prost, eigener Spruch, zwei Kneipen-Originale (kurze Sperre gegen Dauerfeuer)
+  const cool = (el, ms) => { el.classList.add('wait'); setTimeout(() => el.classList.remove('wait'), ms); };
+  $('cheerBtn').addEventListener('click', () => { if ($('cheerBtn').classList.contains('wait')) return; NET.sendCheer(); cool($('cheerBtn'), 1500); });
+  for (const [id, fig] of [['toniBtn', 'toni'], ['dorisBtn', 'doris']]) {
+    const el = $(id);
+    try {   // Gesicht einmal ins Knopf-Bildchen malen
+      const keep = ctx; ctx = el.querySelector('canvas').getContext('2d');
+      ctx.fillStyle = fig === 'toni' ? '#8a5a3a' : '#7a4a6a'; ctx.fillRect(0, 0, 96, 96);
+      (fig === 'toni' ? drawToniFace : drawDorisFace)(48, 54, 0.36, 0.3); ctx = keep;
+    } catch (err) { ctx = mainCtx; }
+    el.addEventListener('click', () => { if (el.classList.contains('wait')) return; NET.sendCheer({fig}); cool(el, 4000); });
+  }
+  const SAYS = 'da_says';
+  function sayChips() {
+    let list = []; try { list = JSON.parse(localStorage.getItem(SAYS) || '[]'); } catch (err) { list = []; }
+    if (!list.length) list = ['Hau rein!', 'Tor! Äh… Punkt!', 'Mehr Gefühl!', 'Prost, ihr Pfeifen!'];
+    const box = $('sayChips'); box.innerHTML = '';
+    list.slice(0, 6).forEach(t => { const b = document.createElement('button'); b.className = 'small'; b.textContent = t; b.onclick = () => sendSay(t); box.appendChild(b); });
+  }
+  function sendSay(t) {
+    t = String(t || '').trim().slice(0, 40);
+    $('sayDlg').classList.add('hidden'); $('sayText').blur();
+    if (!t) return;
+    NET.sendCheer({txt: t}); cool($('sayBtn'), 1500);
+    try {
+      const list = JSON.parse(localStorage.getItem(SAYS) || '[]').filter(x => x !== t);
+      list.unshift(t); localStorage.setItem(SAYS, JSON.stringify(list.slice(0, 6)));
+    } catch (err) { /* egal */ }
+  }
+  $('sayBtn').addEventListener('click', () => { sayChips(); $('sayText').value = ''; $('sayDlg').classList.remove('hidden'); setTimeout(() => $('sayText').focus(), 50); });
+  $('sayGo').onclick = () => sendSay($('sayText').value);
+  $('sayBack').onclick = () => { $('sayDlg').classList.add('hidden'); $('sayText').blur(); };
+  $('sayText').addEventListener('keydown', e => { if (e.key === 'Enter') sendSay($('sayText').value); if (e.key === 'Escape') $('sayBack').click(); });
 
   // ------------------------------------------------------------ Ton
   function applyAudio() {
@@ -5080,12 +5406,17 @@ var MOB = (() => {
   };
 
   // ------------------------------------------------------------ Computer-Ameise
-  // Spielt moderat: sieht den Krug kommen, läuft hin (mit etwas Reaktionszeit und Ungenauigkeit) und köpft.
+  // Die Computer-Ameise spielt wie ein Mensch: reagiert mit etwas Verzögerung, legt sich pro Ball auf einen Plan fest
+  // (kein Hin-und-her-Zittern), springt auch mal zum Krug hoch und trifft nicht immer perfekt.
   // Lecker Bierchen wirft sie blind zu zufälligen Zeiten – nie gezielt –, ab und zu als schnelle Salve.
   const AI = {
-    on: false, keys: {}, next: 0, err: 0, aimT: 0, jumpT: 0, throwAt: 0, burst: 0, knAt: 0,
-    reset() { this.keys = {}; this.next = 0; this.err = 0; this.throwAt = performance.now() + rand(6000, 11000); this.burst = 0; this.knAt = 0; },
-    press(b, on) { if (!!this.keys[b] === on) return; this.keys[b] = on; vkey(KEYMAP[1][b], on); },
+    on: false, keys: {}, ctrl: 1, flips: 0,
+    reset() {
+      const now = performance.now();
+      this.keys = {}; this.goal = null; this.key = ''; this.react = 0; this.moving = 0; this.jumpAt = 0; this.jumpT = 0;
+      this.hopAt = now + rand(3000, 7000); this.throwAt = now + rand(6000, 11000); this.burst = 0; this.knAt = 0; this.serve = null; this.lastNow = now;
+    },
+    press(b, on) { if (!!this.keys[b] === on) return; this.keys[b] = on; if (on && (b === 'l' || b === 'r')) this.flips++; vkey(KEYMAP[this.ctrl][b], on); },
     // Flug des Krugs Schritt für Schritt – mit Schwerkraft, Drall, Luftwiderstand, Wänden und Decke (wie im Spiel)
     step(o, dt) {
       o.vy += o.grav * dt;
@@ -5093,51 +5424,77 @@ var MOB = (() => {
       o.vx *= 1 - AIR_DRAG * dt;
       const sp = Math.hypot(o.vx, o.vy); if (sp > o.max) { o.vx *= o.max / sp; o.vy *= o.max / sp; }
       o.x += o.vx * dt; o.y += o.vy * dt; o.spin *= 1 - 0.4 * dt;
-      if (o.x < BALL_R) { o.x = BALL_R; o.vx = Math.abs(o.vx) * 0.9; }
-      if (o.x > W - BALL_R) { o.x = W - BALL_R; o.vx = -Math.abs(o.vx) * 0.9; }
+      const wb = g.ceiling === 'bouncy' ? 1 : g.ceiling === 'open' ? 0.9 : 0.8;
+      if (o.x < BALL_R) { o.x = BALL_R; o.vx = Math.abs(o.vx) * wb; }
+      if (o.x > W - BALL_R) { o.x = W - BALL_R; o.vx = -Math.abs(o.vx) * wb; }
       if (g.ceiling !== 'open' && o.y < CEIL_Y + BALL_R && o.vy < 0) { o.y = CEIL_Y + BALL_R; o.vy = -o.vy * (g.ceiling === 'bouncy' ? 0.85 : 0.3); o.vx *= 0.92; }
     },
     ballState(b, vx = b.vx, vy = b.vy, spin = b.spin) {
-      return {x: b.x, y: b.y, vx, vy, spin, grav: BALL_GRAV * (b.rainbow ? 1.3 : 1) * (b.hot ? 1.15 : 1), max: MAX_SPEED * (b.rainbow ? 1.3 : 1)};
+      return {x: b.x, y: b.y, vx, vy, spin, grav: BALL_GRAV * (1 + (b.rainbow ? 0.3 : 0) + (b.hot ? 0.15 : 0)), max: MAX_SPEED * Math.min(3, 1 + (b.rainbow ? 0.3 : 0) + (b.hot ? (b.kbNow || 0) : 0))};
     },
-    // Landet ein Kopfball mit dieser Richtung beim Gegner? (Netz = Giraffe von NET_TOP bis zum Boden)
-    clears(b, x, y, vx, vy, side) {
+    giraffeHead() { const P = giraffePose(g.time); return {x: NET_X + P.hx, y: GROUND + giraffeHeadY() + P.bob}; },
+    // Wohin fliegt ein Kopfball? land = Aufprallstelle (null = ins Netz), head = engster Abstand zum Giraffenkopf
+    fly(b, x, y, vx, vy) {
       const o = this.ballState(b, vx, vy, clamp(-Math.sign(vx) * 2.5, -6, 6)); o.x = x; o.y = y;
-      for (let k = 0; k < 400; k++) {
+      const H = g.net === 'giraffe' ? this.giraffeHead() : null;
+      let head = 1e9;
+      for (let k = 0; k < 420; k++) {
         this.step(o, 1 / 120);
-        if (Math.abs(o.x - NET_X) < NET_W / 2 + BALL_R - 4 && o.y > NET_TOP - BALL_R + 6) return null;   // ins Netz
-        if (o.y >= GROUND - BALL_R) return ((o.x < NET_X ? 0 : 1) !== side) ? o.x : null;
+        if (H) head = Math.min(head, Math.hypot(o.x - H.x, o.y - H.y));
+        if (Math.abs(o.x - NET_X) < NET_W / 2 + BALL_R - 4 && o.y > NET_TOP - BALL_R + 6) return {land: null, head};
+        if (o.y >= GROUND - BALL_R) return {land: o.x, head};
       }
-      return null;
+      return {land: null, head};
     },
-    // Plan für einen Kopfball im Stehen: Krug kommt runter – an welcher Stelle unter ihm muss ich stehen?
-    plan(b, side, minX, maxX) {
-      const inc = this.ballState(b), hy = GROUND - 48, R = BALL_R + P_R, hs = HIT_SPEED * (b.rainbow ? 1.2 : 1), toNet = side === 0 ? 1 : -1;
-      const path = [];
-      for (let k = 0; k < 360; k++) {
-        this.step(inc, 1 / 120);
-        path.push({x: inc.x, y: inc.y, vy: inc.vy, t: (k + 1) / 120});
-        if (inc.y > GROUND) break;
-      }
+    // Wo kommt der Krug runter? Für jede Kontaktstelle am Kopf (im Stehen oder im Sprung) wird geprüft, wohin er dann fliegt.
+    plan(b, p, side, minX, maxX, feed) {
+      const path = [], inc = this.ballState(b);
+      for (let k = 0; k < 360; k++) { this.step(inc, 1 / 120); path.push({x: inc.x, y: inc.y, vy: inc.vy, t: (k + 1) / 120}); if (inc.y > GROUND) break; }
+      const hy0 = GROUND - 48, R = BALL_R + P_R, hsBase = HIT_SPEED * (1 + (b.rainbow ? 0.2 : 0)), toNet = side === 0 ? 1 : -1;
+      const maxRise = P_JUMP * P_JUMP / (2 * P_GRAV);
       const opts = [];
-      for (let off = -54; off <= 54; off += 6) {   // off = Krug relativ zur Kopfmitte (negativ = Richtung links)
-        const cy = hy - Math.sqrt(Math.max(0, R * R - off * off));
-        const c = path.find(q => q.vy > 0 && q.y >= cy);
-        if (!c) continue;
-        const px = c.x - off;
-        if (px < minX || px > maxX || (c.x < NET_X ? 0 : 1) !== side) continue;
-        const nx = off / R, ny = (cy - hy) / R;
-        const land = this.clears(b, c.x, cy, nx * hs, Math.min(ny * hs, -MIN_UP), side);
-        if (land !== null) opts.push({px, t: c.t, off, land});
+      for (const rf of [0, 0.45, 0.75]) {   // rf = wie hoch im Sprung (0 = im Stehen)
+        const rise = rf * maxRise, hy = hy0 - rise;
+        const tau = rf ? (P_JUMP - Math.sqrt(Math.max(0, P_JUMP * P_JUMP - 2 * P_GRAV * rise))) / P_GRAV : 0;   // Zeit vom Absprung bis dahin
+        const pvy = rf ? -(P_JUMP - P_GRAV * tau) : 0;
+        // Mehrfach an derselben Stelle geköpft verliert Schwung – ein Sprung gibt wieder vollen Schwung
+        const same = !rf && g.lastTouch === side && g.time - (p.lastHitT || -9) < 3;
+        const f = same ? Math.pow(DRIBBLE_LOSS, (p.dribble || 0) + 1) : 1, hs = hsBase * f;
+        for (let off = -54; off <= 54; off += 6) {
+          const cy = hy - Math.sqrt(Math.max(0, R * R - off * off));
+          const c = path.find(q => q.vy > 0 && q.y >= cy);
+          if (!c || c.t < tau + 0.08) continue;
+          const px = c.x - off;
+          if (px < minX || px > maxX || (c.x < NET_X ? 0 : 1) !== side) continue;
+          const need = Math.abs(px - p.x) / (P_SPEED * 1.05) + (rf ? tau : 0) + 0.06;   // schaffe ich das noch?
+          if (need > c.t) continue;
+          const nx = off / R, ny = (cy - hy) / R;
+          const r = this.fly(b, c.x, cy, nx * hs, Math.min(ny * hs + pvy * 0.2, -MIN_UP * f));
+          const over = r.land !== null && (r.land < NET_X ? 0 : 1) !== side;
+          opts.push({px, t: c.t, off, rf, tau, over, land: r.land, head: r.head, path});
+        }
       }
-      if (!opts.length) {   // geht nicht direkt rüber: hochspielen und nochmal (Kontakt mittig)
-        const c = path.find(q => q.vy > 0 && q.y >= hy - R + 4);
-        return c ? {px: clamp(c.x + toNet * 4, minX, maxX), t: c.t, set: true} : null;
+      if (!opts.length) {   // nicht mehr sauber erreichbar: wenigstens hinrennen, wo er landet
+        const end = path[path.length - 1];
+        return end && (end.x < NET_X ? 0 : 1) === side ? {px: clamp(end.x, minX, maxX), t: end.t, path, none: true} : null;
       }
-      const opp = g.players[1 - side].x;   // lieber dahin, wo der Gegner gerade nicht steht
-      opts.forEach(o => { o.score = Math.abs(o.land - opp) - Math.abs(o.off) * 0.8 + rand(0, 60); });
-      opts.sort((a, b) => b.score - a.score);
-      return opts[0];
+      let pool;
+      if (feed) pool = opts.filter(o => o.head < BALL_R + 40);   // olles Bier: ab in die Giraffe
+      else pool = opts.filter(o => o.over);
+      if (!pool.length) {   // geht nicht direkt: hochspielen (Kontakt mittig, leicht Richtung Netz) – oder es trotzdem irgendwie versuchen
+        const lastTry = !feed && g.maxTouches > 0 && g.lastTouch === side && g.touches >= g.maxTouches;
+        const near = opts.filter(o => Math.abs(o.off - toNet * 6) <= 6 && !o.rf);
+        if (lastTry || !near.length) {
+          const any = opts.filter(o => o.land !== null).sort((a, z) => (z.land - NET_X) * toNet - (a.land - NET_X) * toNet);
+          return any[0] || (near[0] ? {...near[0], set: true} : null);
+        }
+        return {...near[0], set: true};
+      }
+      // Mensch, kein Roboter: ein bisschen dahin, wo der Gegner nicht steht – aber vor allem irgendwie rüber.
+      const opp = g.players[1 - side].x;
+      pool.forEach(o => { o.score = (feed ? -o.head : Math.min(1, Math.abs(o.land - opp) / 400) * 0.6) + rand(0, 1) + (o.rf ? this.jumpy : 0) - Math.abs(o.off) / 200; });
+      pool.sort((a, z) => z.score - a.score);
+      return pool[0];
     },
     // Aufschlag: Krug schwebt – mit Sprung von unten so anköpfen, dass er rübergeht
     servePlan(b, side, minX, maxX) {
@@ -5146,50 +5503,79 @@ var MOB = (() => {
         const headY = b.y + Math.sqrt(R * R - off * off), rise = hy - headY;
         if (rise <= 0 || rise > P_JUMP * P_JUMP / (2 * P_GRAV) - 4) continue;
         const pvy = -Math.sqrt(P_JUMP * P_JUMP - 2 * P_GRAV * rise);
-        const nx = -off / R, ny = (b.y - headY) / R;   // Normale vom Kopf zum Krug
-        const vx = -nx * hs * -1, vy = Math.min(ny * hs + pvy * 0.2, -MIN_UP);
         const px = b.x + off;
         if (px < minX || px > maxX) continue;
-        const land = this.clears(b, b.x, b.y, (b.x - px) / R * hs, vy, side);
-        void vx;
-        if (land !== null) opts.push({px, land, score: rand(0, 1) - Math.abs(off) / 100});
+        const vy = Math.min((b.y - headY) / R * hs + pvy * 0.2, -MIN_UP);
+        const r = this.fly(b, b.x, b.y, (b.x - px) / R * hs, vy);
+        if (r.land !== null && (r.land < NET_X ? 0 : 1) !== side) opts.push({px, score: rand(0, 1) - Math.abs(off) / 100});
       }
-      opts.sort((a, b) => b.score - a.score);
+      opts.sort((a, z) => z.score - a.score);
       return opts[0] || {px: b.x - (side === 0 ? 1 : -1) * 30};
     },
+    // Menschliche Ungenauigkeit: meist ein paar Pixel daneben, manchmal deutlich
+    miss() { const r = Math.random(); return r < 0.6 ? rand(-7, 7) : r < 0.88 ? rand(-18, 18) : rand(-34, 34); },
     tick(now) {
       if (!this.on || !g || mode !== 'play') { if (this.on && mode !== 'play') for (const b in this.keys) this.press(b, false); return; }
-      const side = g.swap ? 0 : 1, p = g.players[side], b = g.ball;
+      const side = g.swap ? 1 - this.ctrl : this.ctrl, p = g.players[side], b = g.ball;
       const minX = side === 0 ? P_R : NET_X + NET_W / 2 + P_R, maxX = side === 0 ? NET_X - NET_W / 2 - P_R : W - P_R;
-      const home = side === 0 ? W * 0.25 : W * 0.75;
-      // Entscheidungen mit menschlicher Reaktionszeit; je näher der Krug, desto öfter wird nachjustiert
-      if (now > this.next) {
-        let target = home, jump = false, soon = false;
-        const forbidden = b.stale && g.staleBy !== side && !g.staleCrossed;   // olles Bier nicht anfassen!
-        if (b.held && !b.tip) {
-          const mine = (b.x < NET_X ? 0 : 1) === side;
-          if (mine && b.filling <= 0) {
-            if (!this.serve) this.serve = this.servePlan(b, side, minX, maxX);
-            target = this.serve.px; soon = true;
-            jump = Math.abs(p.x - target) < 8 && p.y >= GROUND - 1 && Math.random() < 0.6;
-          } else if (mine) { this.serve = null; target = b.x; }
-        } else if (!b.tip && !forbidden) {
-          this.serve = null;
-          const P = this.plan(b, side, minX, maxX);
+      const home = side === 0 ? W * 0.27 : W * 0.73, mineSide = (b.x < NET_X ? 0 : 1) === side;
+      const allowed = !b.stale || g.staleBy === side || g.staleCrossed;   // olles Bier vom Gegner nicht anfassen!
+      const feed = b.stale && allowed && g.net === 'giraffe';
+      if (this.jumpy === undefined) this.jumpy = rand(0.25, 0.55);   // wie gern diese Ameise springt
+      let target = home, tol = 26;
+      if (b.held || b.tip || b.gulp || b.filling > 0) {   // Krug ist nicht im Spiel
+        this.goal = null; this.key = '';
+        if (b.held && !b.tip && mineSide && b.filling <= 0 && !b.gulp) {
+          if (!this.serve) { this.serve = this.servePlan(b, side, minX, maxX); this.serve.px += rand(-5, 5); this.serve.wait = now + rand(250, 900); }
+          target = this.serve.px; tol = 5;
+          if (Math.abs(p.x - target) < 7 && p.y >= GROUND - 1 && now > this.serve.wait && !this.jumpAt) this.jumpAt = now + rand(0, 120);
+        } else { this.serve = null; if (b.held && mineSide) target = b.x; }
+      } else if (!allowed) {   // vom ollen Bier fernhalten
+        this.goal = null; target = b.x < (minX + maxX) / 2 ? maxX - 20 : minX + 20; tol = 30;
+      } else {
+        this.serve = null;
+        const key = `${g.lastTouch}|${g.touches}|${g.rally}|${b.stale ? 1 : 0}`;
+        const G = this.goal;
+        let replan = key !== this.key;
+        if (!replan && G) {   // Ball anders geflogen als gedacht (Netz, Bierchen, Zunge)? Dann neu überlegen
+          const k = Math.min(G.path.length - 1, Math.round((now - G.t0) / 1000 * 120) - 1);
+          const q = G.path[Math.max(0, k)];
+          if (q && Math.hypot(q.x - b.x, q.y - b.y) > 40) { replan = true; this.react = now + rand(80, 180); }
+        }
+        if (replan) {
+          if (key !== this.key) {
+            const fromOpp = g.lastTouch !== side;
+            this.react = now + (fromOpp ? rand(140, 320) + (Math.random() < 0.1 ? rand(150, 350) : 0) : rand(40, 110));   // Reaktionszeit (ab und zu verpennt)
+          }
+          this.key = key; this.goal = null;
+        }
+        if (!this.goal && now >= this.react) {
+          const P = this.plan(b, p, side, minX, maxX, feed);
           if (P) {
-            if (!this.ballId || Math.abs(P.t - (this.lastT || 9) + (now - (this.lastNow || now)) / 1000) > 0.2) {   // neuer Ball: neuer kleiner Fehler
-              this.err = Math.random() < 0.12 ? rand(-30, 30) : rand(-5, 5); this.ballId = 1;
-            }
-            this.lastT = P.t; this.lastNow = now;
-            target = P.px + this.err; soon = P.t < 0.7;
-          } else this.ballId = 0;
-        } else if (forbidden) target = b.x < (minX + maxX) / 2 ? maxX - 20 : minX + 20;
-        target = clamp(target, minX, maxX);
-        const d = target - p.x, dead = soon ? 4 : 10;
-        this.press('l', d < -dead); this.press('r', d > dead);
-        if (jump && !this.keys.j) { this.press('j', true); this.jumpT = now + rand(150, 260); }
-        this.next = now + (soon ? rand(30, 60) : rand(90, 150));
+            this.goal = {...P, t0: now, err: this.miss()};
+            if (P.rf) this.goal.jumpAt = now + (P.t - P.tau) * 1000 + rand(-45, 45);
+            if (feed && Math.random() < 0.4) pop(pick(['Hier, Giraffe!', 'Mund auf!', 'Für dich, Süße!', 'Lecker, oder?']), p.x, p.y - 150, '#c9e07a', 17);
+          } else this.goal = {px: home, t0: now, path: [], none: true, home: true, err: 0};
+        }
+        if (this.goal) {
+          target = this.goal.px + this.goal.err; tol = this.goal.home ? 26 : this.goal.none ? 10 : 5;
+          if (this.goal.jumpAt && now >= this.goal.jumpAt && p.y >= GROUND - 1) { this.jumpAt = now; this.goal.jumpAt = 0; }
+        } else if (!mineSide) target = home;
+        else target = p.x;   // noch am Reagieren: stehen bleiben
       }
+      // Laufen mit Hysterese: erst los, wenn das Ziel spürbar weg ist – dann bis knapp davor laufen (kein Zittern)
+      target = clamp(target, minX, maxX);
+      const d = target - p.x, frame = P_SPEED * Math.min(0.05, (now - this.lastNow) / 1000) * 1.3;
+      this.lastNow = now;
+      if (this.moving && (Math.abs(d) < Math.max(3, frame) || Math.sign(d) !== this.moving)) this.moving = 0;
+      if (!this.moving && Math.abs(d) > tol) this.moving = Math.sign(d);
+      this.press('l', this.moving < 0); this.press('r', this.moving > 0);
+      // Springen: geplante Sprünge, Aufschlag – und ab und zu ein kleiner Freudenhüpfer, wenn der Ball drüben ist
+      if (!mineSide && !b.held && !this.moving && now > this.hopAt && p.y >= GROUND - 1) {
+        if (Math.random() < 0.4) this.jumpAt = now;
+        this.hopAt = now + rand(2500, 6500);
+      }
+      if (this.jumpAt && now >= this.jumpAt && !this.keys.j) { this.press('j', true); this.jumpT = now + rand(140, 240); this.jumpAt = 0; }
       if (this.keys.j && now > this.jumpT) this.press('j', false);
       // Lecker Bierchen: blind, zufällig – mal einzeln, mal als Salve (sobald die Abklingzeit es zulässt)
       if (has(p, 'throw')) {
@@ -5341,7 +5727,7 @@ var MOB = (() => {
     overlayMode(on);
   }
   function onEnd() {
-    releaseAll();
+    releaseAll(); $('sayDlg').classList.add('hidden');
     $('touch').classList.add('hidden'); $('pauseBtn').classList.add('hidden'); $('specBar').classList.add('hidden');
     const host = NET.role === 'host';
     $('menuBtn').textContent = host ? 'Zur Lobby' : 'Menü';
@@ -5349,12 +5735,12 @@ var MOB = (() => {
     if (host) NET.onEnd();
   }
   function showEnd(html) {   // Gast: Endbildschirm vom Gastgeber
-    releaseAll();
+    releaseAll(); $('sayDlg').classList.add('hidden');
     $('touch').classList.add('hidden'); $('pauseBtn').classList.add('hidden'); $('specBar').classList.add('hidden');
     $('pauseMenu').classList.add('hidden');
     $('endContent').innerHTML = html;
     document.querySelectorAll('.ehrenbier').forEach((el, k) => setTimeout(() => NET.sfxLocal('clink'), (0.9 + k * 1.1) * 1000));
-    $('againBtn').classList.add('hidden');
+    $('againBtn').classList.add('hidden'); $('modePick').classList.add('hidden');
     $('menuBtn').textContent = 'Raum verlassen';
     $('endWait').classList.remove('hidden');
     endEl.classList.remove('hidden');
@@ -5456,7 +5842,7 @@ var MOB = (() => {
     touchCtrl, setTouch, updateTouchState, vkey, KEYMAP, toast, ask, myName: () => myName,
     showLobby, hideLobby, openJoin, hideJoin, joinStatus, joinAnswerShown, applyAudio,
     onStart, onPause, onEnd, showEnd, remotePause, leftGame, beforeMenu, saveDev, restoreDev, init,
-    get fps() { return fps; }, get touchMode() { return touchMode; }, S, coarse,
+    get fps() { return fps; }, get touchMode() { return touchMode; }, S, coarse, AI,
   };
 })();
 MOB.init();
