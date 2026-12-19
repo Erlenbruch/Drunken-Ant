@@ -577,7 +577,7 @@
     <div class="panel jpanel">
       <h2>Beitreten</h2>
       <div class="jrow">
-        <input type="text" id="joinCode" maxlength="4" placeholder="CODE" autocomplete="off" autocapitalize="characters" spellcheck="false">
+        <input type="text" id="joinCode" maxlength="4" placeholder="z. B. BIER" autocomplete="off" autocapitalize="characters" spellcheck="false">
         <button id="joinGo">Verbinden</button>
       </div>
       <p class="help">Den Raum-Code zeigt der Gastgeber an. Oder seinen QR-Code einfach mit der Handy-Kamera scannen.</p>
@@ -4036,7 +4036,7 @@ requestAnimationFrame(loop);
 // =====================================================================
 const NET = (() => {
   const $ = id => document.getElementById(id);
-  const VER = 1, PREFIX = 'drunkenant-v1-', BUILD = '19.12. 02:46';
+  const VER = 1, PREFIX = 'drunkenant-v1-', BUILD = '19.12. 02:50';
   const SEND_MS = 1000 / 45;              // so oft geht der Spielstand raus (bei schwacher Verbindung 30/s)
   const BTN = ['l', 'r', 'j', 't', 'k'];
   const store = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem('da_' + k)); localStorage.setItem('da_' + k, JSON.stringify(v)); } catch (err) { /* egal */ } return v; };
@@ -4097,8 +4097,9 @@ const NET = (() => {
     });
   }
   const peerOpts = () => Object.assign({debug: 0}, window.DA_PEER_OPTS || {});
-  const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
-  const makeCode = () => Array.from(crypto.getRandomValues(new Uint8Array(4)), x => CODE_CHARS[x % CODE_CHARS.length]).join('');
+  // Raum-Code = ein (harmloses) deutsches Nomen mit 4 Buchstaben – lässt sich leicht zurufen
+  const CODE_WORDS = 'BIER BOOT BROT BURG DACH ENTE ESEL EULE FASS FELD GANS HAHN HASE HAUS HEMD HERZ HOSE HUHN HUND IGEL KAMM KANU KILO KINO KIWI KLEE KNIE KOCH KOHL KORB KRUG LAMA LAMM LAUB LUPE MAUS MEER MOND MOOS MOST NASE NEST NUSS OBST OFEN OPER PARK PILZ POST PUMA RABE RAUM REIS RIND ROCK ROSE SAFT SALZ SAND SEIL SOFA STAR STEG TANZ TEIG TIER TOFU TOPF TURM UFER VASE WALD WAND WEIN WELT WIND WOLF WURM ZAUN ZELT ZOPF AFFE ALGE BALL BANK BART BAUM BEET BEIN BERG BETT BLEI BOJE BUCH BUDE DAME DILL DING DORF DUFT ECHO ERDE FARN FELL FEST FILZ FLOH FLUR FORM FUNK GARN GAST GELD GERD GIPS GLAS GOLD GRAS GURT HALM HALS HARZ HEFT HELM HERD HEXE HORN HUPE JAHR KAHN KALB KARO KEKS KERN KIEL KIES KINN KOPF KRAN KURS LACK LAND LAUF LEIM LIED LOGE LUFT MAIS MEHL MOHN MUSE NABE PAAR PECH PELZ PFAU PLAN POLO PONY PULT RAHM REIF RING RIFF ROST RUHM SAAL SAGE SENF SIEB SILO SINN STAB STAU TANK TAXI TEER TOGA TRAM TROG TUBA TUCH TUTU UNKE VERS WABE WATT WITZ WURF ZINK ZINN PILS MASS MALZ HEFE SEKT KORN BOCK HOPS SPUK MOFA BABY KNUT KEIL DOCK GOLF JOJO LEGO OASE ORCA PAPA QUIZ TEAM TIPP TOTO ULME VOLK WOGE DUNE LORE OBOE ROBE SKAT ZAHN'.split(' ');
+  const makeCode = () => CODE_WORDS[crypto.getRandomValues(new Uint32Array(1))[0] % CODE_WORDS.length];
   const baseUrl = () => location.href.split('#')[0].split('?')[0];
 
   // ------------------------------------------------------------ Kompakter Verbindungs-Code für QR (offline)
