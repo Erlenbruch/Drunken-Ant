@@ -529,6 +529,7 @@
             <div class="bigCode" id="roomCode">····</div>
             <canvas id="roomQR" class="qr" width="300" height="300"></canvas>
             <p class="help">Mitspieler scannen den QR-Code mit der Handy-Kamera<br>oder tippen in Drunken Ant auf „Beitreten“ und geben den Code ein.</p>
+            <p class="help hidden" id="lanAddr"></p>
             <div class="mini"><button class="small hidden" id="shareBtn">📤 Einladung schicken</button><button class="small" id="goOffline">Ohne Internet verbinden</button></div>
           </div>
           <!-- Gastgeber, Verbindungsaufbau / Fehler -->
@@ -4036,7 +4037,8 @@ requestAnimationFrame(loop);
 // =====================================================================
 const NET = (() => {
   const $ = id => document.getElementById(id);
-  const VER = 1, PREFIX = 'drunkenant-v1-', BUILD = '19.12. 02:50';
+  const VER = 1, PREFIX = 'drunkenant-v1-', BUILD = '19.12. 03:00';
+  const BUILD_TS = 1797645633;   // Zeitstempel der Version (für Updates über die Laptop-Kneipe)
   const SEND_MS = 1000 / 45;              // so oft geht der Spielstand raus (bei schwacher Verbindung 30/s)
   const BTN = ['l', 'r', 'j', 't', 'k'];
   const store = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem('da_' + k)); localStorage.setItem('da_' + k, JSON.stringify(v)); } catch (err) { /* egal */ } return v; };
@@ -4100,7 +4102,23 @@ const NET = (() => {
   // Raum-Code = ein (harmloses) deutsches Nomen mit 4 Buchstaben – lässt sich leicht zurufen
   const CODE_WORDS = 'BIER BOOT BROT BURG DACH ENTE ESEL EULE FASS FELD GANS HAHN HASE HAUS HEMD HERZ HOSE HUHN HUND IGEL KAMM KANU KILO KINO KIWI KLEE KNIE KOCH KOHL KORB KRUG LAMA LAMM LAUB LUPE MAUS MEER MOND MOOS MOST NASE NEST NUSS OBST OFEN OPER PARK PILZ POST PUMA RABE RAUM REIS RIND ROCK ROSE SAFT SALZ SAND SEIL SOFA STAR STEG TANZ TEIG TIER TOFU TOPF TURM UFER VASE WALD WAND WEIN WELT WIND WOLF WURM ZAUN ZELT ZOPF AFFE ALGE BALL BANK BART BAUM BEET BEIN BERG BETT BLEI BOJE BUCH BUDE DAME DILL DING DORF DUFT ECHO ERDE FARN FELL FEST FILZ FLOH FLUR FORM FUNK GARN GAST GELD GERD GIPS GLAS GOLD GRAS GURT HALM HALS HARZ HEFT HELM HERD HEXE HORN HUPE JAHR KAHN KALB KARO KEKS KERN KIEL KIES KINN KOPF KRAN KURS LACK LAND LAUF LEIM LIED LOGE LUFT MAIS MEHL MOHN MUSE NABE PAAR PECH PELZ PFAU PLAN POLO PONY PULT RAHM REIF RING RIFF ROST RUHM SAAL SAGE SENF SIEB SILO SINN STAB STAU TANK TAXI TEER TOGA TRAM TROG TUBA TUCH TUTU UNKE VERS WABE WATT WITZ WURF ZINK ZINN PILS MASS MALZ HEFE SEKT KORN BOCK HOPS SPUK MOFA BABY KNUT KEIL DOCK GOLF JOJO LEGO OASE ORCA PAPA QUIZ TEAM TIPP TOTO ULME VOLK WOGE DUNE LORE OBOE ROBE SKAT ZAHN'.split(' ');
   const makeCode = () => CODE_WORDS[crypto.getRandomValues(new Uint32Array(1))[0] % CODE_WORDS.length];
-  const baseUrl = () => location.href.split('#')[0].split('?')[0];
+  // Laptop-Kneipe: Läuft das Spiel vom Laptop-Programm aus, vermittelt der Laptop die Verbindungen (ganz ohne Internet).
+  let lan = null;
+  const isLocal = () => /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+  const lanReady = (async () => {
+    if (!/^https?:$/.test(location.protocol) || /github\.io$/.test(location.hostname)) return null;
+    try {
+      const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 1500);
+      const r = await fetch('da-lan.json', {cache: 'no-store', signal: ctl.signal}); clearTimeout(to);
+      const j = r.ok ? await r.json() : null;
+      if (!j || j.app !== 'drunken-ant-kneipe') return null;
+      lan = j;
+      window.DA_PEER_OPTS = {host: location.hostname, port: +location.port || (location.protocol === 'https:' ? 443 : 80), path: '/', secure: location.protocol === 'https:', config: {iceServers: []}};
+    } catch (err) { lan = null; }
+    return lan;
+  })();
+  const lanUrl = () => lan && lan.ips && lan.ips.length ? `http://${lan.ips[0]}:${lan.port}/` : null;
+  const baseUrl = () => (lan && isLocal() && lanUrl()) || location.href.split('#')[0].split('?')[0];
 
   // ------------------------------------------------------------ Kompakter Verbindungs-Code für QR (offline)
   // Aus der langen WebRTC-Beschreibung (SDP) bleibt nur übrig, was wirklich gebraucht wird.
@@ -4212,7 +4230,8 @@ const NET = (() => {
 
   // ------------------------------------------------------------ Gastgeber
   async function hostOpen() {
-    await lanPrep();
+    await lanReady;
+    if (!lan) await lanPrep();   // über den Laptop braucht es den Kamera-Trick nicht
     st.role = 'host'; st.phase = 'lobby'; st.seats = [myId, null];
     st.members = [{id: myId, name: MOB.myName(), host: true, on: true, link: null}];
     MOB.showLobby();
@@ -4248,8 +4267,8 @@ const NET = (() => {
   function onlineFailed() {
     if (st.role !== 'host' || st.view !== 'online') return;
     connView('cWait');
-    $('cWaitTitle').textContent = 'Kein Internet?';
-    $('cWaitText').textContent = 'Der Raum-Code braucht kurz Internet. Ohne Internet geht es per QR-Code, Gerät für Gerät.';
+    $('cWaitTitle').textContent = lan ? 'Laptop-Kneipe antwortet nicht' : 'Kein Internet?';
+    $('cWaitText').textContent = lan ? 'Läuft das Programm „Drunken Ant – Laptop-Kneipe“ noch? Dann nochmal versuchen.' : 'Der Raum-Code braucht kurz Internet. Ohne Internet geht es per QR-Code, Gerät für Gerät.';
     $('retryOnline').classList.remove('hidden');
   }
   function showCode() {
@@ -4257,6 +4276,10 @@ const NET = (() => {
     connView('cOnline');
     $('roomCode').textContent = st.code;
     drawQR($('roomQR'), `${baseUrl()}#r=${st.code}`);
+    const addr = lan && lanUrl();
+    $('lanAddr').classList.toggle('hidden', !addr);
+    if (addr) $('lanAddr').innerHTML = `Ohne QR: im Handy-Browser <b>${esc(addr.replace(/\/$/, ''))}</b> öffnen,<br>auf „Beitreten“ tippen und <b>${esc(st.code)}</b> eingeben.`;
+    ['goOffline', 'goOffline2'].forEach(id => $(id).classList.toggle('hidden', !!lan));
   }
   // Ohne Internet: Angebot als QR zeigen, Antwort scannen
   async function offlineAdd() {
@@ -4483,7 +4506,8 @@ const NET = (() => {
     if (code.length !== 4) { MOB.joinStatus('Der Code hat 4 Buchstaben.'); return; }
     leaveSilently();
     st.role = 'client'; st.code = code; st.retry = retry;
-    if (!retry) await lanPrep(); else if (localStorage.getItem('da_lanOk')) await lanPrep();
+    await lanReady;
+    if (lan) { /* über den Laptop: kein Kamera-Trick nötig */ } else if (!retry) await lanPrep(); else if (localStorage.getItem('da_lanOk')) await lanPrep();
     if (st.role !== 'client' || st.code !== code) return;
     try { sessionStorage.setItem('da_lastCode', code); } catch (err) { /* egal */ }
     MOB.joinStatus('Verbinde mit Raum ' + code + ' …');
@@ -4837,7 +4861,7 @@ const NET = (() => {
   });
 
   return {
-    st, myId, hostOpen, hostOnline, offlineAdd, offlineAnswer, offlineView, offlineIdle, joinOnline, joinOffline,
+    st, myId, lanReady, get lan() { return lan; }, hostOpen, hostOnline, offlineAdd, offlineAnswer, offlineView, offlineIdle, joinOnline, joinOffline,
     hostStartGame, hostFrame, remoteFrame, sendInput, requestPause, sendCheer, onStart, onEnd, toLobby, closeAll, leave,
     rename, render: renderLobby, drawQR, encodeSdp, decodeSdp, sfxLocal, canResume,
     netInfo: () => {
@@ -5824,7 +5848,10 @@ var MOB = (() => {
   function init() {
     updateTip();
     fit();
-    checkHash();
+    NET.lanReady.then(l => {   // erst wissen, ob wir über die Laptop-Kneipe laufen – dann ggf. direkt beitreten
+      $('verTag').textContent = 'Version ' + NET.BUILD + (l ? ' · Laptop-Kneipe' : '');
+      checkHash();
+    });
     $('verTag').textContent = 'Version ' + NET.BUILD;
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       const hadCtrl = !!navigator.serviceWorker.controller;
