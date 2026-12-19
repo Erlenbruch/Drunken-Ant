@@ -315,6 +315,74 @@
   @media (orientation: portrait) and (pointer: coarse) { #rotateHint { display: flex; } }
   #safeProbe { position: fixed; visibility: hidden; pointer-events: none; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } .ehrenbier, .endRow { opacity: 1; } }
+  /* ---------- Spieler am Gerät ---------- */
+  #lobLocal { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 4px 0 2px; font-size: 16px; color: #d9c7a5; }
+  #lobLocal.hidden { display: none; }
+  #lobLocal button { margin: 0; font-size: 16px; padding: 4px 12px; border-width: 2px; }
+  #lobLocal button:disabled { opacity: 0.4; }
+  .padHint { font-size: 14px; color: #ffe27a; }
+  .seat.xloc { padding: 7px 11px; background: #5a2a1a; }
+  .lobGo { display: flex; gap: 12px; align-items: center; justify-content: center; }
+  .lobGo #cupBtn { font-size: 20px; padding: 8px 16px; margin: 0; background: #6b4a10; border-color: #f2c14e; }
+  .lobGo #cupBtn:disabled { opacity: 0.45; }
+  #locDlg .panel, .cset { width: 620px; }
+  #locName { width: 80%; font-size: 26px; padding: 8px 12px; border-radius: 12px; border: 3px solid #f2b33d; background: #fff3d6; color: #3b2412; font-family: inherit; text-align: center; }
+  /* ---------- Biermeisterschaft ---------- */
+  #cupWho { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; max-height: 330px; overflow-y: auto; margin: 8px 0; }
+  .cupWho { background: rgba(0,0,0,0.25); border: 2px solid rgba(242,179,61,0.45); border-radius: 12px; padding: 6px 12px; font-size: 20px; cursor: pointer; }
+  .cupWho:has(input:checked) { background: rgba(232,119,46,0.55); border-color: #ffe27a; }
+  .cupWho input { margin-right: 8px; }
+  .cupWho .tag { font-size: 13px; color: #d9c7a5; }
+  #cupCer { position: absolute; inset: 0; z-index: 8; pointer-events: none; }
+  #cupCer.hidden { display: none; }
+  .cerHead { position: absolute; top: 14px; left: 0; right: 0; text-align: center; font-size: 40px; color: #ffe27a; text-shadow: 0 3px 0 #3b1e08, 0 0 18px rgba(255,200,80,0.5); }
+  .cerHead span { font-size: 24px; color: #fff3d6; }
+  #cerReveal { position: absolute; left: 77%; top: 120px; transform: translateX(-50%) scale(0.4); opacity: 0; transition: transform 0.35s cubic-bezier(.2,1.6,.5,1), opacity 0.25s; text-align: center; }
+  #cerReveal.show { transform: translateX(-50%) scale(1); opacity: 1; }
+  .cerNo { font-size: 18px; color: #f2c14e; margin-bottom: 4px; }
+  #cerList { position: absolute; left: 14px; top: 90px; display: flex; flex-direction: column; gap: 6px; transform-origin: top left; transform: scale(0.72); }
+  #cerSkip { position: absolute; right: 16px; bottom: 14px; pointer-events: auto; margin: 0; }
+  .bm { position: relative; background: rgba(43,26,14,0.88); border: 2px solid rgba(242,179,61,0.55); border-radius: 10px; min-width: 190px; padding: 2px 0; }
+  .bm.big { min-width: 360px; border-width: 4px; padding: 6px 0; box-shadow: 0 0 30px rgba(255,210,90,0.45); }
+  .bm.big .bp { font-size: 30px; padding: 4px 18px; }
+  .bm.cur { border-color: #ffe27a; box-shadow: 0 0 14px rgba(255,226,122,0.6); }
+  .bm.isbye { opacity: 0.6; }
+  .bp { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 2px 10px; font-size: 17px; color: #fff3d6; white-space: nowrap; }
+  .bp + .bp { border-top: 1px solid rgba(242,179,61,0.25); }
+  .pn { overflow: hidden; text-overflow: ellipsis; }
+  .pn.w { color: #ffe27a; }
+  .pn.bye { color: #a8957a; font-style: italic; }
+  .ps { font-family: Verdana, Arial, sans-serif; font-size: 14px; color: #ffe27a; }
+  .kl { position: absolute; right: 6px; bottom: -14px; font-size: 11px; color: #d9c7a5; }
+  .dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; border: 3px solid; margin-right: 6px; vertical-align: -1px; }
+  /* Turnierbaum: Spalten je Runde, je zwei Spiele mit einer "umgedrehten Stimmgabel" verbunden */
+  .cpanel { width: 1210px; height: 690px; padding: 12px 22px; display: flex; flex-direction: column; text-align: left; }
+  #cupBody { flex: 1; min-height: 0; overflow: auto; touch-action: pan-x pan-y; }
+  .bracket { display: flex; gap: 34px; padding: 4px 30px 8px 4px; min-height: 280px; }
+  .cpanel, #cupSetup .panel { background: rgba(38,22,11,0.97); }
+  .rcol { display: flex; flex-direction: column; min-width: 200px; }
+  .rl { font-size: 15px; color: #f2b33d; text-align: center; margin-bottom: 4px; }
+  .rbody { flex: 1; display: flex; flex-direction: column; justify-content: space-around; gap: 10px; }
+  .pair { position: relative; display: flex; flex-direction: column; justify-content: space-around; gap: 14px; flex: 1; }
+  .pair:not(.solo)::after { content: ''; position: absolute; right: -18px; top: 25%; bottom: 25%; width: 16px; border: 3px solid #f2b33d; border-left: none; border-radius: 0 6px 6px 0; }
+  .pair:not(.solo)::before { content: ''; position: absolute; right: -34px; top: 50%; width: 16px; border-top: 3px solid #f2b33d; }
+  .rcol:last-child .pair { justify-content: center; }
+  .extra { display: flex; flex-wrap: wrap; gap: 20px; margin: 10px 4px; }
+  .exm .rl { text-align: left; }
+  #cupActions { display: flex; flex-direction: column; align-items: center; gap: 4px; margin-top: 6px; }
+  #cupActions > button { margin: 0; font-size: 24px; }
+  #cupActions .mini { display: flex; gap: 10px; justify-content: center; }
+  .cupMe { font-size: 24px; color: #ffe27a; margin: 2px; }
+  .cupPr { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: center; font-size: 16px; color: #d9c7a5; }
+  .cupPr button { margin: 0; font-size: 16px; padding: 4px 12px; }
+  .cupLine { font-size: 20px; color: #ffe27a; margin: 4px 0; }
+  .champ { text-align: center; font-size: 34px; color: #ffe27a; margin: 4px 0 6px; text-shadow: 0 2px 0 #3b1e08; }
+  .podium { display: flex; justify-content: center; align-items: flex-end; gap: 10px; margin-bottom: 6px; }
+  .pod { width: 200px; border-radius: 10px 10px 0 0; display: flex; flex-direction: column; justify-content: space-between; align-items: center; padding: 6px 4px; }
+  .pod.p1 { background: linear-gradient(#f2c14e, #b8860b); } .pod.p2 { background: linear-gradient(#d4d4d4, #8a8a8a); } .pod.p3 { background: linear-gradient(#d08a4a, #8a5324); }
+  .pname { font-size: 20px; color: #2b1a0e; text-align: center; }
+  .pnum { font-size: 34px; color: rgba(43,26,14,0.7); }
+  .prest { text-align: center; font-size: 16px; color: #d9c7a5; margin-bottom: 6px; }
 
 </style>
 </head>
@@ -565,8 +633,9 @@
         <div class="lmembers">
           <div class="ltitle">Mitspieler <span class="cnt" id="lobCount"></span></div>
           <div id="lobList"></div>
+          <div id="lobLocal" class="hidden"><span class="ll">Hier am Gerät mitspielen:</span><button class="small" id="addWasd">+ ⌨️ WASD</button><button class="small" id="addArrows">+ ⌨️ Pfeiltasten</button><span class="padHint" id="padHint"></span></div>
           <div id="lobRules"></div>
-          <button id="lobStart" disabled>Prost! Anpfiff</button>
+          <div class="lobGo"><button id="lobStart" disabled>Prost! Anpfiff</button><button class="small hidden" id="cupBtn">🏆 Biermeisterschaft</button></div>
           <p class="help" id="lobHint"></p>
         </div>
       </div>
@@ -646,6 +715,40 @@
       <h2 id="askTitle"></h2>
       <p id="askText"></p>
       <div class="mini"><button id="askYes">Ja</button><button class="small" id="askNo">Abbrechen</button></div>
+    </div>
+  </div>
+
+  <!-- ======== Spieler am Gerät: Name ======== -->
+  <div id="locDlg" class="overlay hidden">
+    <div class="panel">
+      <h2>Neuer Spieler</h2>
+      <p class="help" id="locDev"></p>
+      <input id="locName" type="text" maxlength="12" autocomplete="off">
+      <div class="mini"><button id="locGo">Mitspielen</button><button class="small" id="locBack">Abbrechen</button></div>
+    </div>
+  </div>
+
+  <!-- ======== Biermeisterschaft ======== -->
+  <div id="cupSetup" class="overlay hidden">
+    <div class="panel cset">
+      <h2>🏆 Die Biermeisterschaft</h2>
+      <p class="help">Wer spielt mit? Jede Paarung: Best of 3, jeder Satz bis 11. Die Giraffe lost aus.</p>
+      <div id="cupWho"></div>
+      <p class="help" id="cupN"></p>
+      <div class="mini"><button id="cupGo">Auslosung starten</button><button class="small" id="cupBack">Abbrechen</button></div>
+    </div>
+  </div>
+  <div id="cupCer" class="hidden">
+    <div class="cerHead">🏆 Die Biermeisterschaft <span>– die Auslosung</span></div>
+    <div id="cerReveal"></div>
+    <div id="cerList"></div>
+    <button class="small" id="cerSkip">Überspringen</button>
+  </div>
+  <div id="cupPanel" class="overlay hidden">
+    <div class="panel cpanel">
+      <div class="lhead"><h2>🏆 Die Biermeisterschaft</h2><button class="small xbtn" id="cupClose">✕</button></div>
+      <div id="cupBody"></div>
+      <div id="cupActions"></div>
     </div>
   </div>
 
@@ -4037,8 +4140,8 @@ requestAnimationFrame(loop);
 // =====================================================================
 const NET = (() => {
   const $ = id => document.getElementById(id);
-  const VER = 1, PREFIX = 'drunkenant-v1-', BUILD = '19.12. 03:00';
-  const BUILD_TS = 1797645633;   // Zeitstempel der Version (für Updates über die Laptop-Kneipe)
+  const VER = 1, PREFIX = 'drunkenant-v1-', BUILD = '19.12. 03:20';
+  const BUILD_TS = 1797646823;   // Zeitstempel der Version (für Updates über die Laptop-Kneipe)
   const SEND_MS = 1000 / 45;              // so oft geht der Spielstand raus (bei schwacher Verbindung 30/s)
   const BTN = ['l', 'r', 'j', 't', 'k'];
   const store = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem('da_' + k)); localStorage.setItem('da_' + k, JSON.stringify(v)); } catch (err) { /* egal */ } return v; };
@@ -4232,7 +4335,7 @@ const NET = (() => {
   async function hostOpen() {
     await lanReady;
     if (!lan) await lanPrep();   // über den Laptop braucht es den Kamera-Trick nicht
-    st.role = 'host'; st.phase = 'lobby'; st.seats = [myId, null];
+    st.role = 'host'; st.phase = 'lobby'; st.seats = MOB.coarse ? [myId, null] : [null, null];   // Laptop/PC ist meistens nur Bildschirm
     st.members = [{id: myId, name: MOB.myName(), host: true, on: true, link: null}];
     MOB.showLobby();
     hostOnline();
@@ -4336,6 +4439,7 @@ const NET = (() => {
       L.send({t: 'welcome', id: mem.id, host: MOB.myName()});
       if (!again) MOB.toast(back ? `${mem.name} ist wieder da` : `${mem.name} ist da`);
       broadcastLobby();
+      if (window.CUP && CUP.state) L.send({t: 'cup', cup: CUP.state, hn: performance.now()});
       if (st.phase !== 'lobby' && g) { L.send(startMsg()); if (st.phase === 'end') L.send({t: 'end', html: $('endContent').innerHTML}); }
       // war wegen ihm pausiert? Dann geht's nach kurzer Ansage von selbst weiter
       // (war wegen ihm pausiert, geht es im Lebenszeichen-Takt von selbst weiter)
@@ -4388,7 +4492,7 @@ const NET = (() => {
   }
   function lobbyMsg() {
     return {t: 'lobby', phase: st.phase, seats: st.seats, rules: rules(), host: MOB.myName(),
-      members: st.members.map(m => ({id: m.id, name: m.name, host: m.host, on: m.host || m.on}))};
+      members: st.members.map(m => ({id: m.id, name: m.name, host: m.host, on: m.host || m.on, local: m.local || undefined}))};
   }
   function broadcastLobby() {
     if (st.role !== 'host') return;
@@ -4397,16 +4501,16 @@ const NET = (() => {
     for (const L of links()) L.send(msg);
     renderLobby();
   }
-  function hostStartGame() {
+  function hostStartGame(o = {}) {
     const [a, b] = st.seats.map(memberOf);
     if (!a || !b || a === b) return;
     PLAYER_ID[0].name = a.name; PLAYER_ID[1].name = b.name;
     MOB.hideLobby();
-    startGame(0, +choice('target'), +choice('touches'), choice('ceiling'), 'keys', choice('net'));
+    startGame(0, o.target || +choice('target'), +choice('touches'), choice('ceiling'), 'keys', 'giraffe');
   }
   function devParams() { return typeof DEV_PARAMS !== 'undefined' ? Object.fromEntries(DEV_PARAMS.map(p => [p.k, p.get()])) : {}; }
   function startMsg() {
-    return {t: 'start', names: [PLAYER_ID[0].name, PLAYER_ID[1].name], seats: st.seats, sprint: SPRINT_ON, net: g.net,
+    return {t: 'start', names: [PLAYER_ID[0].name, PLAYER_ID[1].name], cols: PLAYER_ID.map(p => [p.body, p.band]), seats: st.seats, sprint: SPRINT_ON, net: g.net,
       params: devParams(), mode};
   }
   // Zuschauer rufen rein: eigener Spruch, zufälliges Prost oder ein Kneipen-Original erscheint kurz in der Ecke
@@ -4466,7 +4570,7 @@ const NET = (() => {
       lastPing = now;
       for (const m of st.members) if (m.link && m.link.open && now - m.link.last > 15000) m.link.close();
       if ((st.pathN = (st.pathN || 0) + 1) % 3 === 0) for (const m of st.members) if (m.link && m.link.open) checkPath(m.link, m.name);
-      const seated = st.seats.map(memberOf).filter(m => m && !m.host);
+      const seated = st.seats.map(memberOf).filter(m => m && !m.host && !m.local);
       const stuck = seated.find(m => !m.link || now - m.link.last > 4000);
       if (stuck && mode === 'play' && st.phase === 'game') { pauseGame(); st.autoPaused = true; MOB.toast(`Warte auf ${stuck.name} …`, 3000); }
       else if (!stuck && st.autoPaused && mode === 'pause' && canResume() && seated.every(m => now - m.link.last < 1500)) {
@@ -4614,7 +4718,7 @@ const NET = (() => {
       case 'welcome': if (st.welcomed) break; st.welcomed = true; st.hostName = m.host; MOB.joinStatus(''); MOB.showLobby(); break;
       case 'lobby':
         st.members = m.members; st.seats = m.seats; st.rules = m.rules; st.hostName = m.host;
-        if (m.phase === 'lobby' && st.phase !== 'lobby') { st.phase = 'lobby'; MOB.leftGame(true); MOB.showLobby(); }
+        if (m.phase === 'lobby' && st.phase !== 'lobby' && !(window.CUP && CUP.practicing)) { st.phase = 'lobby'; MOB.leftGame(true); MOB.showLobby(); }
         st.phase = m.phase;
         renderLobby();
         break;
@@ -4622,13 +4726,17 @@ const NET = (() => {
       case 'ev': for (const e of m.l) evIn.push([m.ht, e]); break;
       case 'stats': st.stats = m.s; st.best = m.b; break;
       case 'q': if (!rttS.length) { const r = performance.now() - m.c; st.rtt = st.rtt ? st.rtt * 0.7 + r * 0.3 : r; } break;
-      case 'end': st.phase = 'end'; MOB.showEnd(m.html); break;
+      case 'end': st.phase = 'end'; if (!(window.CUP && CUP.practicing)) MOB.showEnd(m.html); break;
+      case 'cup': if (window.CUP) CUP.onMsg(m); break;
       case 'err': MOB.toast(m.msg); MOB.joinStatus(m.msg); break;
       case 'bye': { const L = st.host; st.host = null; st.role = null; if (L) L.close(); MOB.restoreDev(); MOB.leftGame(); MOB.ask('Raum geschlossen', 'Der Gastgeber hat den Raum geschlossen.', 'OK', () => {}); break; }
     }
   }
   function clientStart(m) {
+    if (window.CUP && !CUP.beforeRemote(m.seats.indexOf(myId) >= 0)) { st.seats = m.seats; st.phase = 'game'; return; }   // übt gerade weiter
+    modeEnd();
     MOB.saveDev();
+    if (m.cols) m.cols.forEach((c, k) => { PLAYER_ID[k].body = c[0]; PLAYER_ID[k].band = c[1]; });
     if (typeof DEV_PARAMS !== 'undefined') DEV_PARAMS.forEach(p => { if (typeof m.params[p.k] === 'number') p.set(m.params[p.k]); });
     PLAYER_ID[0].name = m.names[0]; PLAYER_ID[1].name = m.names[1];
     SPRINT_ON = m.sprint; st.seats = m.seats; st.phase = 'game';
@@ -4837,9 +4945,11 @@ const NET = (() => {
     $('lobList').innerHTML = ms.map(m => {
       const c = st.seats.indexOf(m.id), ro = host ? '' : ' ro';
       const seat = (k, label) => `<button class="seat${c === k ? ' on' + (k < 0 ? 'S' : k) : ''}${ro}" data-id="${esc(m.id)}" data-c="${k}">${label}</button>`;
-      return `<div class="mem${m.on ? '' : ' off'}${m.id === myId ? ' me' : ''}"><span class="nm">${esc(m.name)}<span class="tag">${m.host ? 'Gastgeber' : ''}${m.id === myId ? ' (du)' : ''}${m.on ? '' : ' – weg'}${m.link && m.link.kind ? ' ' + PATH_TXT[m.link.kind] : ''}${m.on && m.rtt ? ` · ${m.rtt} ms` : ''}${host && !m.host && m.on && m.build !== BUILD ? ' · andere Version!' : ''}</span></span>`
-        + seat(0, 'Links') + seat(1, 'Rechts') + seat(-1, 'Zuschauen') + '</div>';
+      return `<div class="mem${m.on ? '' : ' off'}${m.id === myId ? ' me' : ''}"><span class="nm">${esc(m.name)}<span class="tag">${m.host ? 'Gastgeber' : ''}${m.local ? esc(window.LOCAL ? LOCAL.devLabel(m.local) : '') + (host ? '' : ' am Gastgeber-Gerät') : ''}${m.id === myId ? ' (du)' : ''}${m.on ? '' : ' – weg'}${m.link && m.link.kind ? ' ' + PATH_TXT[m.link.kind] : ''}${m.on && m.rtt ? ` · ${m.rtt} ms` : ''}${host && !m.host && m.on && m.build !== BUILD ? ' · andere Version!' : ''}</span></span>`
+        + seat(0, 'Links') + seat(1, 'Rechts') + seat(-1, 'Zuschauen') + (m.local && host ? `<button class="seat xloc" data-del="${esc(m.id)}" aria-label="Entfernen">✕</button>` : '') + '</div>';
     }).join('') + (ms.length < 2 ? '<p class="help">Noch niemand da. Lass deine Freunde beitreten!</p>' : '');
+    if (window.LOCAL) LOCAL.lobbyBar(host);
+    if (window.CUP) CUP.lobbyButton(host);
     const R = host ? rules() : (st.rules || rules());
     const row = (label, name, opts) => `<div class="rr"><span class="rl">${label}</span>${opts.map(([v, txt]) =>
       `<button data-rule="${name}" data-v="${v}" class="${String(R[name]) === String(v) ? 'sel' : ''}${host ? '' : ' ro'}">${txt}</button>`).join('')}</div>`;
@@ -4856,12 +4966,13 @@ const NET = (() => {
   }
   document.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b || st.role !== 'host') return;
-    if (b.classList.contains('seat') && b.closest('#lobList')) setSeat(b.dataset.id, +b.dataset.c);
+    if (b.dataset.del && b.closest('#lobList')) { if (window.LOCAL) LOCAL.remove(b.dataset.del); }
+    else if (b.classList.contains('seat') && b.closest('#lobList')) setSeat(b.dataset.id, +b.dataset.c);
     else if (b.dataset.rule) setRule(b.dataset.rule, b.dataset.rule === 'sprint' ? b.dataset.v === 'true' : b.dataset.v);
   });
 
   return {
-    st, myId, lanReady, get lan() { return lan; }, hostOpen, hostOnline, offlineAdd, offlineAnswer, offlineView, offlineIdle, joinOnline, joinOffline,
+    st, myId, lanReady, cleanName, autoSeat, broadcastLobby, sendAll: o => { const t = JSON.stringify(o); for (const L of links()) L.send(t); }, get lan() { return lan; }, hostOpen, hostOnline, offlineAdd, offlineAnswer, offlineView, offlineIdle, joinOnline, joinOffline,
     hostStartGame, hostFrame, remoteFrame, sendInput, requestPause, sendCheer, onStart, onEnd, toLobby, closeAll, leave,
     rename, render: renderLobby, drawQR, encodeSdp, decodeSdp, sfxLocal, canResume,
     netInfo: () => {
@@ -4953,6 +5064,7 @@ var MOB = (() => {
   // Jedes Bild: Leinwand leeren, Menü & Co. mittig im 16:9-Format (das Spiel selbst setzt danach die Kamera)
   function frameStart() {
     AI.tick(performance.now());
+    if (window.LOCAL) LOCAL.poll();
     ctx = mainCtx;
     const cw = canvas.width, ch = canvas.height, z = Math.min(cw / 1280, ch / 720);
     mainCtx.setTransform(1, 0, 0, 1, 0, 0);
@@ -5280,7 +5392,7 @@ var MOB = (() => {
     if (down && n !== 1) return;          // schon gedrückt (zweiter Finger)
     if (!down && n !== 0) return;         // noch ein Finger drauf
     if (down && S.vib && navigator.vibrate) try { navigator.vibrate(8); } catch (err) { /* egal */ }
-    if (NET.role === 'client') return NET.sendInput(h.b, down);
+    if (NET.role === 'client' && !(window.CUP && CUP.practicing)) return NET.sendInput(h.b, down);
     const c = ctrlForSlot(h.slot);
     if (c >= 0) vkey(KEYMAP[c][h.b], down);
   }
@@ -5347,6 +5459,7 @@ var MOB = (() => {
   });
 
   $('pauseBtn').addEventListener('click', () => {
+    if (window.CUP && CUP.practicing) return pauseGame();
     if (NET.role === 'client' && NET.myCtrl() < 0) ask('Raum verlassen?', 'Du schaust gerade zu. Du kannst später wieder beitreten.', 'Verlassen', () => { NET.leave(); leftGame(); });
     else NET.requestPause(true);
   });
@@ -5423,6 +5536,12 @@ var MOB = (() => {
   const coreStart = $('startBtn').onclick;
   $('startBtn').onclick = () => { if (NET.active()) NET.leave(); AI.on = false; if (PLAYER_ID[1].name === 'Ameisomat') namesAsked = false; coreStart(); };
   // Einzelspieler: du gegen die Computer-Ameise (sie steuert Ameise 2 mit denselben Knöpfen wie ein Mensch)
+  if (!coarse) $('startBtn').textContent = 'Zu zweit hier (Tastatur/Controller)';
+  function startPractice() {   // Turnier: üben gegen den Ameisomat, solange man nicht dran ist (bleibt im Raum)
+    AI.on = true; AI.reset();
+    PLAYER_ID[0].name = myName; PLAYER_ID[1].name = 'Ameisomat';
+    namesAsked = true; launchSelected();
+  }
   $('soloBtn').onclick = () => {
     saveName(); if (NET.active()) NET.leave();
     AI.on = true; AI.reset();
@@ -5723,6 +5842,7 @@ var MOB = (() => {
   // ------------------------------------------------------------ Spiel-Ereignisse aus dem Hauptcode
   function onStart() {
     $('pauseHelp').textContent = coarse ? '' : 'Esc = weiter';
+    if (window.CUP) CUP.onGameStart();
     if (NET.role === 'host') { AI.on = false; return NET.onStart(); }
     if (AI.on) { AI.reset(); setTouch(coarse ? 'one' : null, 0); return; }   // gegen die Computer-Ameise
     setTouch(coarse ? 'split' : null);   // ein Handy, zwei Spieler
@@ -5755,8 +5875,9 @@ var MOB = (() => {
     releaseAll(); $('sayDlg').classList.add('hidden');
     $('touch').classList.add('hidden'); $('pauseBtn').classList.add('hidden'); $('specBar').classList.add('hidden');
     const host = NET.role === 'host';
-    $('menuBtn').textContent = host ? 'Zur Lobby' : 'Menü';
+    $('menuBtn').textContent = host ? 'Zur Lobby' : (window.CUP && CUP.practicing) ? 'Zum Turnierbaum' : 'Menü';
     $('againBtn').classList.remove('hidden'); $('menuBtn').classList.remove('hidden'); $('endWait').classList.add('hidden');
+    if (host && window.CUP) CUP.onSetEnd();
     if (host) NET.onEnd();
   }
   function showEnd(html) {   // Gast: Endbildschirm vom Gastgeber
@@ -5771,8 +5892,9 @@ var MOB = (() => {
     endEl.classList.remove('hidden');
   }
   // Buttons im Pause- und Endbildschirm je nach Rolle
-  $('resumeBtn').onclick = () => { goFullscreen(); NET.requestPause(false); };
+  $('resumeBtn').onclick = () => { goFullscreen(); if (window.CUP && CUP.practicing) return resumeGame(); NET.requestPause(false); };
   $('pauseMenuBtn').onclick = () => {
+    if (window.CUP && CUP.practicing) return CUP.stopPractice();
     if (NET.role === 'host') ask('Zur Lobby?', 'Der laufende Satz wird abgebrochen.', 'Zur Lobby', () => NET.toLobby());
     else if (NET.role === 'client') ask('Raum verlassen?', 'Du kannst später wieder beitreten.', 'Verlassen', () => { NET.leave(); leftGame(); });
     else { pauseEl.classList.add('hidden'); showMenu(); }
@@ -5785,12 +5907,13 @@ var MOB = (() => {
     pauseEl.classList.add('hidden'); $('pauseStats').classList.remove('hidden');
   };
   $('menuBtn').onclick = () => {
+    if (window.CUP && CUP.practicing) return CUP.stopPractice();
     if (NET.role === 'host') return NET.toLobby();
     if (NET.role === 'client') { NET.leave(); return leftGame(); }
     showMenu();
   };
   const coreAgain = $('againBtn').onclick;
-  $('againBtn').onclick = () => { goFullscreen(); coreAgain(); };
+  $('againBtn').onclick = () => { goFullscreen(); if (window.CUP && CUP.onAgain()) return; coreAgain(); };
   function leftGame(toLobby) {   // zurück aus dem Spiel (Gast) – ins Menü oder in die Lobby
     releaseAll(); setTouch(null);
     ['endScreen', 'pauseMenu', 'pauseStats'].forEach(id => $(id).classList.add('hidden'));
@@ -5870,10 +5993,673 @@ var MOB = (() => {
     touchCtrl, setTouch, updateTouchState, vkey, KEYMAP, toast, ask, myName: () => myName,
     showLobby, hideLobby, openJoin, hideJoin, joinStatus, joinAnswerShown, applyAudio,
     onStart, onPause, onEnd, showEnd, remotePause, leftGame, beforeMenu, saveDev, restoreDev, init,
-    get fps() { return fps; }, get touchMode() { return touchMode; }, S, coarse, AI,
+    get fps() { return fps; }, get touchMode() { return touchMode; }, S, coarse, AI, startPractice,
   };
 })();
 MOB.init();
+
+</script>
+<script>
+// =====================================================================
+//  Spieler direkt an diesem Gerät: Tastatur (WASD / Pfeiltasten) und Controller (Xbox & Co.)
+//  – Im Raum (Gastgeber): als eigene Mitspieler, die wie Handys auf Links/Rechts gesetzt werden
+//  – Ohne Raum (zu zweit an einem Gerät, gegen den Ameisomat): Controller 1 = Spieler 1, Controller 2 = Spieler 2
+// =====================================================================
+var LOCAL = (() => {
+  const BTN = ['l', 'r', 'j', 't', 'k'];
+  const KB = {
+    wasd: {KeyA: 'l', KeyD: 'r', KeyW: 'j', KeyS: 't', KeyQ: 'k', KeyE: 'k', ShiftLeft: 'k'},
+    arrows: {ArrowLeft: 'l', ArrowRight: 'r', ArrowUp: 'j', ArrowDown: 't', Enter: 'k', NumpadEnter: 'k', ShiftRight: 'k', ControlRight: 'k', Numpad0: 'k'},
+  };
+  const DEV_NAME = {wasd: '⌨️ WASD', arrows: '⌨️ Pfeiltasten'};
+  const devLabel = d => DEV_NAME[d] || `🎮 Controller ${+d.slice(3) + 1}`;
+  const kbDown = {wasd: {}, arrows: {}};     // Tastatur-Zustand je Gerät
+  const sent = new Map();                    // Steuerung -> zuletzt gedrückte Knöpfe (damit nur Änderungen rausgehen)
+  const pads = {};                           // Controller -> {b: Knöpfe, prev, stick, sprint}
+  let joinWait = null;                       // Lobby wartet auf "A drücken"
+
+  // Welche Geräte gehören gerade einem Mitspieler im Raum?
+  const roomLocals = () => (NET.role === 'host' ? NET.st.members.filter(m => m.local) : []);
+  const ownsKb = dev => roomLocals().some(m => m.local === dev);
+
+  // Tastatur: im Raum gehören WASD bzw. Pfeile dem jeweiligen Mitspieler – unabhängig davon, ob er links oder rechts steht
+  function key(e, down) {
+    const t = e.target;
+    if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return;
+    for (const dev of ['wasd', 'arrows']) {
+      const b = KB[dev][e.code];
+      if (!b || !ownsKb(dev)) continue;
+      e.stopPropagation();
+      if (mode === 'play' || mode === 'pause') e.preventDefault();
+      if (down && e.repeat) return;
+      kbDown[dev][e.code] = down;
+      return;
+    }
+  }
+  document.addEventListener('keydown', e => key(e, true), true);
+  document.addEventListener('keyup', e => key(e, false), true);
+  addEventListener('blur', () => { for (const d in kbDown) kbDown[d] = {}; });
+
+  // Controller abfragen (Standard-Belegung: Xbox, PlayStation, die meisten anderen)
+  function readPads() {
+    let list = [];
+    try { list = navigator.getGamepads ? Array.from(navigator.getGamepads()) : []; } catch (err) { list = []; }
+    const seen = new Set();
+    list.forEach((gp, k) => {
+      if (!gp || !gp.connected || k > 3) return;
+      seen.add(k);
+      const P = pads[k] || (pads[k] = {b: {}, prev: {}, st: 0, sprint: 0});
+      const btn = i => !!(gp.buttons[i] && (gp.buttons[i].pressed || gp.buttons[i].value > 0.5));
+      const ax = gp.axes[0] || 0, ay = gp.axes[1] || 0;
+      // Stick mit etwas Spiel, damit er nicht flackert
+      if (P.st === 0 && Math.abs(ax) > 0.5) P.st = Math.sign(ax); else if (P.st !== 0 && (Math.abs(ax) < 0.35 || Math.sign(ax) !== P.st)) P.st = Math.abs(ax) > 0.5 ? Math.sign(ax) : 0;
+      P.prev = P.b;
+      P.b = {
+        l: btn(14) || P.st < 0, r: btn(15) || P.st > 0,
+        j: btn(0) || btn(12) || ay < -0.75,
+        t: btn(2) || btn(1),
+        k: btn(3) || btn(4) || btn(5),
+        sp: btn(6) || btn(7), start: btn(9), a: btn(0),
+      };
+    });
+    for (const k in pads) if (!seen.has(+k)) delete pads[k];
+  }
+  const padState = dev => { const P = pads[+dev.slice(3)]; return P ? P.b : null; };
+  const pressedNow = (dev, b) => { const P = pads[+dev.slice(3)]; return !!(P && P.b[b] && !P.prev[b]); };
+
+  // Gewünschter Knopf-Zustand eines Geräts
+  function stateOf(dev) {
+    if (KB[dev]) {
+      const s = {}; for (const [code, b] of Object.entries(KB[dev])) if (kbDown[dev][code]) s[b] = true;
+      return s;
+    }
+    return padState(dev) || {};
+  }
+  // Sprint per Schultertaste: tippt die Laufrichtung blitzschnell zweimal an (genau wie Doppeltippen)
+  function sprintTap(dev, s, c) {
+    const P = pads[+dev.slice(3)];
+    if (!P) return s;
+    const dir = s.l ? 'l' : s.r ? 'r' : null;
+    if (P.b.sp && !P.prev.sp && dir) P.sprint = 4;
+    if (P.sprint > 0 && dir) { s = {...s}; s[dir] = P.sprint % 2 === 0 ? false : true; P.sprint--; }
+    return s;
+  }
+  function apply(c, s) {
+    const prev = sent.get(c) || {};
+    for (const b of BTN) {
+      const on = !!s[b];
+      if (on !== !!prev[b]) MOB.vkey(MOB.KEYMAP[c][b], on);
+    }
+    sent.set(c, s);
+  }
+  function release(c) { if (sent.has(c)) { apply(c, {}); sent.delete(c); } }
+
+  // Jeden Frame: Geräte lesen und an die passende Ameise geben
+  function poll() {
+    readPads();
+    const used = new Set();
+    let startHit = false;   // Start-Knopf: Pause an/aus (nur einmal pro Druck)
+    if (NET.role === 'host') {
+      for (const m of roomLocals()) {
+        const c = NET.st.seats.indexOf(m.id);
+        if (c < 0 || mode !== 'play') continue;
+        let s = stateOf(m.local);
+        if (m.local.startsWith('pad')) s = sprintTap(m.local, s, c);
+        apply(c, s); used.add(c);
+      }
+      startHit = roomLocals().some(m => m.local.startsWith('pad') && NET.st.seats.includes(m.id) && pressedNow(m.local, 'start'));
+      if (startHit && mode === 'play') pauseGame();
+      else if (startHit && mode === 'pause' && NET.canResume()) resumeGame();
+      if (joinWait) for (const k in pads) {   // Lobby: "A drücken" fügt diesen Controller hinzu
+        const dev = 'pad' + k;
+        if (pressedNow(dev, 'a') && !roomLocals().some(m => m.local === dev)) joinWait(dev);
+      }
+    } else if (!NET.active() || (window.CUP && CUP.practicing)) {
+      // Ohne Raum: Controller 1 steuert Ameise 1, Controller 2 Ameise 2 (außer die spielt der Ameisomat)
+      const keys = Object.keys(pads).map(Number).sort((a, b) => a - b);
+      keys.forEach((k, n) => {
+        const c = n;
+        if (c > 1 || (c === 1 && MOB.AI.on) || mode !== 'play') return;
+        const dev = 'pad' + k;
+        apply(c, sprintTap(dev, padState(dev), c)); used.add(c);
+      });
+      startHit = Object.keys(pads).some(k => pressedNow('pad' + k, 'start'));
+      if (startHit && mode === 'play') pauseGame();
+      else if (startHit && mode === 'pause') resumeGame();
+    }
+    for (const c of [0, 1]) if (!used.has(c)) release(c);
+  }
+
+  // ------------------------------------------------------------ Lobby: Spieler an diesem Gerät hinzufügen
+  function add(dev, name) {
+    if (NET.role !== 'host' || NET.st.members.some(m => m.local === dev)) return;
+    const id = 'L-' + dev;
+    NET.st.members.push({id, name: NET.cleanName(name || devLabel(dev).replace(/^\S+\s/, '')), host: false, on: true, local: dev, link: null});
+    NET.autoSeat(id);
+    NET.broadcastLobby();
+    MOB.toast(`${devLabel(dev)} spielt mit`);
+  }
+  function remove(id) {
+    const st = NET.st, k = st.members.findIndex(m => m.id === id && m.local);
+    if (k < 0) return;
+    const c = st.seats.indexOf(id); if (c >= 0) { release(c); st.seats[c] = null; }
+    st.members.splice(k, 1);
+    NET.broadcastLobby();
+  }
+  function askName(dev) {
+    const def = {wasd: 'WASD-Ameise', arrows: 'Pfeil-Ameise'}[dev] || `Controller ${+dev.slice(3) + 1}`;
+    const dlg = document.getElementById('locDlg'), inp = document.getElementById('locName');
+    document.getElementById('locDev').textContent = devLabel(dev);
+    inp.value = def; dlg.classList.remove('hidden');
+    setTimeout(() => { inp.focus(); inp.select(); }, 50);
+    document.getElementById('locGo').onclick = () => { dlg.classList.add('hidden'); inp.blur(); add(dev, inp.value.trim() || def); };
+    document.getElementById('locBack').onclick = () => { dlg.classList.add('hidden'); inp.blur(); };
+    inp.onkeydown = e => { if (e.key === 'Enter') document.getElementById('locGo').click(); if (e.key === 'Escape') document.getElementById('locBack').click(); };
+  }
+  function lobbyBar(host) {
+    const bar = document.getElementById('lobLocal');
+    if (!bar) return;
+    const show = host && (!MOB.coarse || Object.keys(pads).length > 0);
+    bar.classList.toggle('hidden', !show);
+    joinWait = show ? dev => askName(dev) : null;
+    if (!show) return;
+    const taken = d => NET.st.members.some(m => m.local === d);
+    document.getElementById('addWasd').disabled = taken('wasd');
+    document.getElementById('addArrows').disabled = taken('arrows');
+    const n = Object.keys(pads).length;
+    document.getElementById('padHint').textContent = n ? `🎮 ${n} Controller erkannt – A drücken zum Mitspielen` : '🎮 Controller anschließen und A drücken';
+  }
+  document.getElementById('addWasd').onclick = () => askName('wasd');
+  document.getElementById('addArrows').onclick = () => askName('arrows');
+  addEventListener('gamepadconnected', () => { if (NET.role === 'host') NET.render(); });
+  addEventListener('gamepaddisconnected', () => { if (NET.role === 'host') NET.render(); });
+
+  return {poll, remove, lobbyBar, devLabel, release};
+})();
+
+</script>
+<script>
+// =====================================================================
+//  DIE BIERMEISTERSCHAFT – Turnier mit allen im Raum
+//  K.-o.-System mit Freilosen, jede Paarung „Best of 3“ bis 11, Spiel um Platz 3 (und ab genug Leuten um Platz 5).
+//  Die Giraffe im Smoking lost die Paarungen aus einem großen Bierfass neben dem Tresen aus.
+//  Wer gerade nicht dran ist, kann auf dem eigenen Handy gegen den Ameisomat üben.
+// =====================================================================
+var CUP = (() => {
+  const $ = id => document.getElementById(id);
+  const esc = v => String(v).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+  // Erdige, gut unterscheidbare Ameisenfarben [Körper, Stirnband] – bunt, aber kein Pink und kein Neon
+  const ANT_COLS = [['#3b2412', '#c4462a'], ['#7a4a22', '#3a6fb0'], ['#c9a26b', '#5a7a2a'], ['#a8562a', '#efe0b8'], ['#5a5f2a', '#d9a520'],
+    ['#2f3a2a', '#c98a4a'], ['#7a2e1e', '#9fb6bf'], ['#4a3b5c', '#d9b87a'], ['#2c3e50', '#d08a4a'], ['#9c7a3c', '#7a2e1e'],
+    ['#5c4033', '#8fae3a'], ['#6b6b5a', '#c4462a'], ['#8a3b2a', '#f2c14e'], ['#3d5a4a', '#e0a060'], ['#b08a5a', '#4a3b5c'], ['#4b3621', '#9fd3c7']];
+  const DRAW_T = 3.6, INTRO_T = 2.6;          // Sekunden pro Los, Vorspann
+  let cup = null, cerT0 = 0, cerOn = false, matchOver = false, practicing = false, shown = '';
+  const isHost = () => NET.role === 'host';
+  const P = id => cup && cup.players.find(p => p.id === id);
+  const nameOf = id => id === 'BYE' ? 'Freilos' : (P(id) ? P(id).name : '…');
+
+  // ------------------------------------------------------------ Turnierbaum bauen
+  function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+  function build(players) {
+    const M = [];
+    const mk = o => { const m = {id: M.length, a: null, b: null, from: [null, null], sets: [0, 0], win: null, lose: null, ...o}; M.push(m); return m; };
+    // Einfaches K.-o. aus "Startern" (feste Spieler-IDs oder Verweise {m, take}); Freilose füllen bis zur nächsten Zweierpotenz
+    function ko(entrants, kind, ordBase) {
+      let S = 1; while (S < entrants.length) S *= 2;
+      const byes = S - entrants.length, pairs = [];
+      const list = entrants.slice();
+      for (let k = 0; k < S / 2; k++) pairs.push(k < byes ? [list.shift(), 'BYE'] : [list.shift(), list.shift()]);
+      shuffle(pairs);
+      const rounds = [[]];
+      pairs.forEach((pr, i) => {
+        const m = mk({kind, r: 0, ord: ordBase + i, bye: pr[1] === 'BYE'});
+        pr.forEach((e, s) => { if (typeof e === 'object' && e) m.from[s] = e; else m[s ? 'b' : 'a'] = e; });
+        rounds[0].push(m);
+      });
+      for (let r = 1; rounds[r - 1].length > 1; r++) {
+        rounds[r] = [];
+        for (let i = 0; i < rounds[r - 1].length; i += 2) {
+          const m = mk({kind, r, ord: ordBase + r * 100 + i});
+          m.from = [{m: rounds[r - 1][i].id, take: 'win'}, {m: rounds[r - 1][i + 1].id, take: 'win'}];
+          rounds[r].push(m);
+        }
+      }
+      return rounds;
+    }
+    const main = ko(shuffle(players.map(p => p.id)), 'main', 0);
+    const R = main.length, fin = main[R - 1][0];
+    const label = r => ({1: 'Finale', 2: 'Halbfinale', 4: 'Viertelfinale', 8: 'Achtelfinale'})[main[r].length] || `Runde ${r + 1}`;
+    main.forEach((rd, r) => rd.forEach(m => { m.label = label(r); }));
+    fin.ord = 9999;
+    // Spiel um Platz 3: die Verlierer der Halbfinals (nur echte Spiele, keine Freilose)
+    if (R >= 2) {
+      const semis = main[R - 2].filter(m => !m.bye);
+      if (semis.length === 2) mk({kind: 'p3', label: 'Spiel um Platz 3', ord: 9000, from: semis.map(m => ({m: m.id, take: 'lose'}))});
+    }
+    // Spiel um Platz 5: die Verlierer der Viertelfinals spielen ein kleines K.-o. aus
+    if (R >= 3) {
+      const qf = main[R - 3].filter(m => !m.bye);
+      if (qf.length >= 2) {
+        const cons = ko(qf.map(m => ({m: m.id, take: 'lose'})), 'p5', 8000);
+        cons.forEach((rd, r) => rd.forEach(m => { m.label = r === cons.length - 1 ? 'Spiel um Platz 5' : 'Platzierung 5–8'; }));
+      }
+    }
+    return {matches: M, rounds: main.map(rd => rd.map(m => m.id)), draws: main[0].map(m => m.id)};
+  }
+  // Ergebnisse weiterreichen: Sieger/Verlierer in die nächsten Spiele, Freilose automatisch durchwinken
+  function flow() {
+    let changed = true;
+    while (changed) {
+      changed = false;
+      for (const m of cup.matches) {
+        m.from.forEach((f, s) => {
+          if (!f) return;
+          const src = cup.matches[f.m], v = f.take === 'win' ? src.win : src.lose;
+          const key = s ? 'b' : 'a';
+          if (v && m[key] !== v) { m[key] = v; changed = true; }
+        });
+        if (!m.win && m.a && m.b && (m.a === 'BYE' || m.b === 'BYE')) { m.win = m.a === 'BYE' ? m.b : m.a; m.lose = null; m.bye = true; changed = true; }
+      }
+    }
+  }
+  const playable = m => !m.win && m.a && m.b && m.a !== 'BYE' && m.b !== 'BYE';
+  const nextMatch = () => cup.matches.filter(playable).sort((x, y) => x.ord - y.ord)[0] || null;
+  const allDone = () => cup.matches.every(m => m.win);
+  // Platzierungen am Ende
+  function places() {
+    const out = {}, put = (id, p) => { if (id && id !== 'BYE' && !out[id]) out[id] = p; };
+    const fin = cup.matches.find(m => m.ord === 9999);
+    put(fin.win, 1); put(fin.lose, 2);
+    const p3 = cup.matches.find(m => m.kind === 'p3');
+    if (p3) { put(p3.win, 3); put(p3.lose, 4); }
+    const p5 = cup.matches.filter(m => m.kind === 'p5').sort((a, b) => b.ord - a.ord);
+    if (p5.length) { put(p5[0].win, 5); put(p5[0].lose, 6); p5.slice(1).forEach(m => put(m.lose, 7)); }
+    // Rest: je später ausgeschieden, desto besser
+    const elim = {};
+    cup.matches.filter(m => m.kind === 'main' && m.lose).forEach(m => { elim[m.lose] = m.r; });
+    const rest = cup.players.map(p => p.id).filter(id => !out[id]).sort((a, b) => (elim[b] ?? 99) - (elim[a] ?? 99));
+    for (const id of rest) {
+      if (out[id]) continue;
+      const better = Object.keys(out).length;
+      const same = rest.filter(x => elim[x] === elim[id]);
+      out[id] = better + 1;
+      same.forEach(x => { if (!out[x]) out[x] = better + 1; });
+    }
+    return out;
+  }
+
+  // ------------------------------------------------------------ Gastgeber: Turnier starten, Spiele ansetzen
+  function openSetup() {
+    if (!isHost()) return;
+    const list = NET.st.members.filter(m => m.on || m.local);
+    $('cupWho').innerHTML = list.map(m => {
+      const on = !m.host || MOB.coarse;   // der Laptop selbst ist meistens nur Bildschirm
+      return `<label class="cupWho"><input type="checkbox" data-id="${esc(m.id)}"${on ? ' checked' : ''}>${esc(m.name)}${m.local ? ` <span class="tag">${esc(LOCAL.devLabel(m.local))}</span>` : m.host ? ' <span class="tag">dieses Gerät</span>' : ''}</label>`;
+    }).join('');
+    const upd = () => { const n = $('cupWho').querySelectorAll('input:checked').length; $('cupGo').disabled = n < 2 || n > 16; $('cupN').textContent = n < 2 ? 'Mindestens 2 Leute.' : n > 16 ? 'Höchstens 16 Leute.' : `${n} Teilnehmer`; };
+    $('cupWho').onchange = upd; upd();
+    $('cupSetup').classList.remove('hidden');
+  }
+  function begin() {
+    const ids = Array.from($('cupWho').querySelectorAll('input:checked')).map(el => el.dataset.id);
+    $('cupSetup').classList.add('hidden');
+    const cols = shuffle(ANT_COLS.slice());
+    const players = ids.map((id, k) => ({id, name: (NET.st.members.find(m => m.id === id) || {}).name || 'Ameise', col: cols[k % cols.length]}));
+    const b = build(players);
+    cup = {phase: 'draw', players, matches: b.matches, rounds: b.rounds, draws: b.draws, cur: null, cerAt: performance.now(), year: new Date().getFullYear()};
+    flow();
+    send();
+    show();
+  }
+  function send() { if (isHost()) NET.sendAll({t: 'cup', cup, hn: performance.now()}); }
+  function startNext() {
+    const m = nextMatch(); if (!m) return;
+    cup.cur = m.id; cup.phase = 'match'; matchOver = false; m.sets = [0, 0];
+    NET.st.seats = [m.a, m.b];
+    const pa = P(m.a), pb = P(m.b);
+    [pa, pb].forEach((p, k) => { if (p) { PLAYER_ID[k].body = p.col[0]; PLAYER_ID[k].band = p.col[1]; } });
+    send(); hidePanel();
+    NET.hostStartGame({target: 11});
+  }
+  function forfeit(winId) {
+    const m = nextMatch(); if (!m) return;
+    resolve(m, m.a === winId ? 0 : 1, true);
+    send(); show();
+  }
+  function resolve(m, k, kampflos) {
+    m.win = k ? m.b : m.a; m.lose = k ? m.a : m.b; if (kampflos) m.kampflos = true;
+    flow();
+    if (allDone() || !nextMatch()) { cup.phase = 'done'; cup.places = places(); }
+    else cup.phase = 'bracket';
+    cup.cur = null;
+  }
+  // Nach jedem Satz eines Turnierspiels (beim Gastgeber, kurz bevor der Endbildschirm an alle geht)
+  function onSetEnd() {
+    if (!cup || cup.phase !== 'match' || !g || g.cupMatch !== cup.cur) return;
+    const m = cup.matches[cup.cur];
+    const w = g.score[0] > g.score[1] ? 0 : 1, k = g.swap ? 1 - w : w;   // k = 0: Spieler a, 1: Spieler b
+    m.sets[k]++;
+    const el = document.createElement('div'); el.className = 'cupLine';
+    if (m.sets[k] >= 2) {
+      matchOver = true;
+      el.innerHTML = `🏆 <b>${esc(nameOf(k ? m.b : m.a))}</b> gewinnt ${esc(m.label)} ${m.sets[k]}:${m.sets[1 - k]}!`;
+      resolve(m, k); cup.phase = 'match';   // Turnierbaum erst nach dem Endbildschirm
+      $('againBtn').textContent = 'Zum Turnierbaum';
+    } else el.innerHTML = `${esc(m.label)}: Sätze ${esc(nameOf(m.a))} ${m.sets[0]} : ${m.sets[1]} ${esc(nameOf(m.b))}`;
+    const ec = $('endContent'); ec.insertBefore(el, ec.children[2] || null);
+    $('modePick').classList.add('hidden');
+    send();
+  }
+  // Knopf "Nächster Satz" im Endbildschirm: nach einem entschiedenen Spiel geht's zum Turnierbaum
+  function onAgain() {
+    if (!isHost() || !cup || !matchOver) return false;
+    matchOver = false;
+    cup.phase = cup.places ? 'done' : 'bracket';
+    restoreColors();
+    NET.toLobby();
+    send(); show();
+    return true;
+  }
+  function onGameStart() {   // jeder Satz eines Turnierspiels: Standard-Einstellungen, keine Zufallsmodi
+    if (!g) return;
+    if (isHost() && cup && cup.phase === 'match' && cup.cur !== null) { g.cupMatch = cup.cur; g.noModes = true; }
+  }
+  const DEF_COLS = PLAYER_ID.map(p => [p.body, p.band]);
+  function restoreColors() { PLAYER_ID.forEach((p, k) => { p.body = DEF_COLS[k][0]; p.band = DEF_COLS[k][1]; }); }
+  function quit() {
+    MOB.ask('Turnier abbrechen?', 'Der Turnierbaum geht verloren.', 'Abbrechen', () => { cup = null; restoreColors(); NET.sendAll({t: 'cup', cup: null}); hideAll(); NET.render(); }, 'Weiterspielen', () => {});
+  }
+
+  // ------------------------------------------------------------ Gäste: Stand empfangen
+  function onMsg(m) {
+    const was = cup && cup.phase;
+    cup = m.cup;
+    if (!cup) { hideAll(); NET.render(); return; }
+    if (cup.phase === 'draw' && was !== 'draw') cerT0 = performance.now() - Math.max(0, (m.hn || 0) - cup.cerAt);
+    if (practicing) {
+      const nm = nextMatch();
+      if (cup.phase === 'bracket' && nm) MOB.toast(`Turnier: gleich ${nameOf(nm.a)} gegen ${nameOf(nm.b)}`, 3000);
+      return;
+    }
+    if (mode === 'remote' && cup.phase === 'match') return;   // Spiel läuft gerade
+    if (cup.phase !== 'match') show();
+  }
+
+  // ------------------------------------------------------------ Anzeige
+  function hideAll() { cerOn = false; $('cupCer').classList.add('hidden'); hidePanel(); $('cupSetup').classList.add('hidden'); }
+  function hidePanel() { $('cupPanel').classList.add('hidden'); }
+  function show() {
+    if (!cup) return;
+    if (cup.phase === 'draw') {
+      if (isHost()) cerT0 = cup.cerAt;
+      $('lobby').classList.add('hidden'); hidePanel();
+      cerOn = true; shown = ''; $('cupCer').classList.remove('hidden'); $('cerList').innerHTML = ''; $('cerReveal').innerHTML = '';
+      $('cerSkip').classList.toggle('hidden', !isHost());
+      return;
+    }
+    cerOn = false; $('cupCer').classList.add('hidden');
+    $('cupBody').innerHTML = cup.phase === 'done' ? podiumHtml() + bracketHtml() : bracketHtml();
+    actions();
+    $('cupPanel').classList.remove('hidden');
+  }
+  function pairHtml(m, big) {
+    const nm = id => `<span class="pn${m.win && m.win === id ? ' w' : ''}${id === 'BYE' ? ' bye' : ''}">${colDot(id)}${esc(nameOf(id))}</span>`;
+    const sets = s => m.win && !m.bye ? `<b class="ps">${s}</b>` : '';
+    return `<div class="bm${big ? ' big' : ''}${cup.cur === m.id ? ' cur' : ''}${m.win ? ' done' : ''}${m.bye ? ' isbye' : ''}">
+      <div class="bp">${nm(m.a)}${sets(m.sets[0])}</div><div class="bp">${nm(m.b)}${sets(m.sets[1])}</div>${m.kampflos ? '<i class="kl">kampflos</i>' : ''}</div>`;
+  }
+  const colDot = id => { const p = P(id); return p ? `<i class="dot" style="background:${p.col[0]};border-color:${p.col[1]}"></i>` : ''; };
+  function bracketHtml() {
+    const cols = cup.rounds.map((rd, r) => {
+      const ms = rd.map(id => cup.matches[id]);
+      const lbl = ms[0].label;
+      let inner = '';
+      for (let i = 0; i < ms.length; i += 2) inner += ms.length > 1 ? `<div class="pair">${pairHtml(ms[i])}${pairHtml(ms[i + 1])}</div>` : `<div class="pair solo">${pairHtml(ms[i])}</div>`;
+      return `<div class="rcol"><div class="rl">${esc(lbl)}</div><div class="rbody">${inner}</div></div>`;
+    }).join('');
+    const extra = cup.matches.filter(m => m.kind !== 'main').sort((a, b) => b.ord - a.ord);
+    const ex = extra.length ? `<div class="extra">${extra.map(m => `<div class="exm"><div class="rl">${esc(m.label)}</div>${pairHtml(m)}</div>`).join('')}</div>` : '';
+    return `<div class="bracket">${cols}</div>${ex}`;
+  }
+  function podiumHtml() {
+    const pl = cup.places || {}, by = n => cup.players.filter(p => pl[p.id] === n);
+    const step = (n, h) => by(n).map(p => `<div class="pod p${n}" style="height:${h}px"><div class="pname">${colDot(p.id)}${esc(p.name)}</div><div class="pnum">${n}</div></div>`).join('');
+    const rest = cup.players.filter(p => pl[p.id] > 3).sort((a, b) => pl[a.id] - pl[b.id]).map(p => `<span>${pl[p.id]}. ${esc(p.name)}</span>`).join(' · ');
+    const champ = by(1)[0];
+    return `<div class="champ">🍺 Biermeister ${cup.year}: <b>${esc(champ ? champ.name : '')}</b> 🍺</div>
+      <div class="podium">${step(2, 90)}${step(1, 130)}${step(3, 64)}</div>${rest ? `<div class="prest">${rest}</div>` : ''}`;
+  }
+  function actions() {
+    const A = $('cupActions'), host = isHost(), nm = nextMatch(), me = NET.myId;
+    let h = '';
+    if (cup.phase === 'done') h = host ? '<button id="cupEnd">Zurück in die Lobby</button>' : '<p class="help">Prost auf den Biermeister! Der Gastgeber macht weiter.</p>';
+    else if (nm) {
+      const online = id => { const m = NET.st.members.find(x => x.id === id); return m && (m.on || m.local); };
+      if (host) {
+        h = `<button id="cupNext">▶ ${esc(nm.label)}: ${esc(nameOf(nm.a))} gegen ${esc(nameOf(nm.b))}</button>`;
+        const gone = [nm.a, nm.b].filter(id => !online(id));
+        if (gone.length === 1) { const stay = nm.a === gone[0] ? nm.b : nm.a; h += `<button class="small" id="cupForfeit" data-w="${esc(stay)}">${esc(nameOf(gone[0]))} ist weg – ${esc(nameOf(stay))} kommt kampflos weiter</button>`; }
+      } else if (nm.a === me || nm.b === me) h = `<p class="cupMe">🍺 Gleich bist du dran: ${esc(nm.label)} gegen ${esc(nameOf(nm.a === me ? nm.b : nm.a))}!</p>`;
+      else h = `<p class="help">Gleich: ${esc(nm.label)} – ${esc(nameOf(nm.a))} gegen ${esc(nameOf(nm.b))}</p>`;
+      if (!host && nm.a !== me && nm.b !== me) h += practiceHtml();
+    }
+    if (host && cup.phase !== 'done') h += '<div class="mini"><button class="small" id="cupLobby">Zur Lobby</button><button class="small" id="cupQuit">Turnier abbrechen</button></div>';
+    else if (!host) h += '<div class="mini"><button class="small" id="cupLobby">Schließen</button></div>';
+    A.innerHTML = h;
+    const on = (id, f) => { const el = $(id); if (el) el.onclick = f; };
+    on('cupNext', startNext); on('cupQuit', quit); on('cupLobby', () => { hidePanel(); MOB.showLobby(); });
+    on('cupEnd', () => { cup = null; restoreColors(); NET.sendAll({t: 'cup', cup: null}); hideAll(); MOB.showLobby(); });
+    on('cupForfeit', e => forfeit(e.currentTarget.dataset.w));
+    A.querySelectorAll('[data-practice]').forEach(b => b.onclick = () => practice(b.dataset.practice));
+  }
+  const practiceHtml = () => `<div class="cupPr"><span>Solange üben gegen den Ameisomat:</span>
+    <button class="small" data-practice="normal">Normal</button><button class="small" data-practice="hot">🔥 Heiß und schnell</button>
+    <button class="small" data-practice="space">🪐 Out of Space</button><button class="small" data-practice="random">🎲 Random</button></div>`;
+
+  // ------------------------------------------------------------ Üben, solange man nicht dran ist (nur auf dem eigenen Handy)
+  function practice(kind) {
+    practicing = true; hideAll(); $('lobby').classList.add('hidden');
+    modeEnd();
+    if (kind !== 'normal') applyMode(kind);
+    startGame.keepMode = true;
+    MOB.startPractice();
+    startGame.keepMode = false;
+  }
+  function stopPractice() {   // zurück zum Turnierbaum
+    if (!practicing) return false;
+    practicing = false; MOB.AI.on = false;
+    for (const b in MOB.AI.keys) MOB.AI.press(b, false);
+    modeEnd();
+    ['endScreen', 'pauseMenu', 'pauseStats'].forEach(id => $(id).classList.add('hidden'));
+    mode = 'menu'; MOB.setTouch(null);
+    if (cup) show(); else MOB.showLobby();
+    return true;
+  }
+  // Der Gastgeber startet ein Spiel: wer übt und nicht dran ist, übt einfach weiter; wer dran ist, wird geholt
+  function beforeRemote(seated) {
+    if (!practicing) return true;
+    if (!seated) return false;
+    stopPractice(); hideAll();
+    MOB.toast('Dein Turnierspiel geht los!', 2500);
+    return true;
+  }
+
+  // ------------------------------------------------------------ Auslosung (Zeremonie) auf der Leinwand
+  const ease = u => { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); };
+  function cerTime() { return (performance.now() - cerT0) / 1000; }
+  function cerTick() {   // HTML-Teil der Zeremonie: Paarungen erscheinen nacheinander
+    if (!cerOn || !cup) return;
+    const T = cerTime(), n = cup.draws.length, k = Math.floor((T - INTRO_T) / DRAW_T), u = T - INTRO_T - k * DRAW_T;
+    const key = `${k}|${u > 2.1 ? 1 : 0}|${u > 3.3 ? 1 : 0}`;
+    if (key !== shown) {
+      shown = key;
+      const rev = $('cerReveal');
+      if (k >= 0 && k < n && u > 2.1 && u <= 3.3) {
+        const m = cup.matches[cup.draws[k]];
+        rev.innerHTML = `<div class="cerNo">Los ${k + 1} von ${n}</div>${pairHtml(m, true)}`; rev.className = 'show';
+        NET.sfxLocal(k % 2 ? 'clink' : 'unlock');
+      } else rev.className = '';
+      const done = Math.min(n, u > 3.3 ? k + 1 : k);
+      $('cerList').innerHTML = cup.draws.slice(0, Math.max(0, done)).map(id => pairHtml(cup.matches[id])).join('');
+    }
+    if (T > INTRO_T + n * DRAW_T + 1.2 && isHost() && cup.phase === 'draw') { cup.phase = 'bracket'; send(); show(); }
+  }
+  function skip() { if (isHost() && cup && cup.phase === 'draw') { cup.phase = 'bracket'; send(); show(); } }
+
+  // Die Szene: Sonnenuntergang, Tresen mit allen Teilnehmer-Ameisen, Bierfass und die Giraffe im Smoking mit Zylinder
+  function drawCeremony(t) {
+    const T = cerTime(), n = cup.draws.length;
+    drawSunset();
+    ctx.fillStyle = 'rgba(25,12,40,0.45)'; ctx.fillRect(0, 0, W, H);
+    for (let k = 0; k < 30; k++) { ctx.fillStyle = `rgba(255,250,220,${0.4 + 0.3 * Math.sin(t * 2 + k)})`; circle((k * 997) % W, (k * 613) % 300, 1.2 + (k % 3) * 0.5); }
+    // Lichtkegel auf die Giraffe
+    const gx = 600, base = 572;
+    const lg = ctx.createLinearGradient(0, 0, 0, 690);
+    lg.addColorStop(0, 'rgba(255,240,170,0.35)'); lg.addColorStop(1, 'rgba(255,240,170,0.04)');
+    ctx.fillStyle = lg; ctx.beginPath(); ctx.moveTo(gx - 50, 0); ctx.lineTo(gx + 50, 0); ctx.lineTo(gx + 230, 690); ctx.lineTo(gx - 300, 690); ctx.fill();
+    drawHopper(110, 690, 1.15, 0, t);   // Gerd groovt als Publikum mit
+    // Wiese
+    ctx.fillStyle = '#6f8f32'; ctx.fillRect(0, 690, W, H - 690);
+    drawBar(t, T);
+    // Lose-Zeitplan: Kopf ins Fass, wühlen, hoch mit Zettel, Zettel zeigen
+    const k = Math.floor((T - INTRO_T) / DRAW_T), u = T - INTRO_T - k * DRAW_T, active = k >= 0 && k < n;
+    let dip = 0, wiggle = 0, slip = false;
+    if (active) {
+      dip = u < 0.9 ? ease(u / 0.9) : u < 1.3 ? 1 : u < 2.1 ? 1 - ease((u - 1.3) / 0.8) : 0;
+      wiggle = u > 0.9 && u < 1.3 ? Math.sin(u * 40) * 6 : 0;
+      slip = u > 1.3 && u < 3.3;
+    }
+    const hatLift = T < INTRO_T ? Math.max(0, Math.sin(clamp((T - 0.6) / 1.4, 0, 1) * Math.PI)) : 0;   // zur Begrüßung den Hut lüften
+    drawBarrel(470, 690, t, dip);
+    drawTuxGiraffe(gx, base, t, dip, wiggle, slip, hatLift);
+    drawBarrelFront(470, 690);
+  }
+  function drawBar(t, T) {
+    const L = 760, R = 1255, top = 560, GY = 690;
+    ctx.fillStyle = '#5a3418'; ctx.fillRect(L, top + 12, R - L, GY - top);
+    ctx.strokeStyle = 'rgba(30,15,5,0.4)'; ctx.lineWidth = 2;
+    for (let x = L + 30; x < R; x += 34) poly([[x, top + 16], [x, GY]]);
+    ctx.fillStyle = '#8b5a2b'; rrect(L - 12, top, R - L + 24, 14, 5); ctx.fill();
+    ctx.strokeStyle = '#d9a520'; ctx.lineWidth = 4; poly([[L + 6, GY - 22], [R - 6, GY - 22]]);
+    // Gerade ausgeloste Paarung jubelt
+    const k = Math.floor((T - INTRO_T) / DRAW_T), u = T - INTRO_T - k * DRAW_T;
+    const m = k >= 0 && k < cup.draws.length && u > 2.1 ? cup.matches[cup.draws[k]] : null;
+    const N = cup.players.length, gap = (R - L) / N, s = clamp(gap / 78, 0.42, 0.78);
+    cup.players.forEach((p, i) => {
+      const x = L + gap * (i + 0.5);
+      const cheer = m && (m.a === p.id || m.b === p.id) ? Math.abs(Math.sin(t * 9)) * 26 : 0;
+      ctx.fillStyle = '#3b2412'; ctx.fillRect(x - 3, 612, 6, GY - 612);
+      ctx.fillStyle = '#c4462a'; ellipse(x, 610, 22 * s + 6, 6); ctx.fillStyle = '#e8772e'; ellipse(x, 607, 20 * s + 5, 4);
+      ctx.save(); ctx.translate(x, 608 - cheer); ctx.scale(s, s);
+      drawAntSide(0, 0, -1, {d: 0.4, t, phase: i, air: true, tilt: Math.sin(t * 1.3 + i) * 0.06, slosh: Math.sin(t * 2 + i) * 0.1, body: p.col[0], band: p.col[1]});
+      ctx.restore();
+      if (N <= 12) outlinedText(p.name, x, 608 - 150 * s - cheer, Math.max(11, 16 * s + 4), '#fff3d6');
+    });
+  }
+  function drawBarrel(x, gy, t, dip) {
+    const w = 96, h = 200, top = gy - h;
+    ctx.save();
+    // Korpus mit Dauben
+    ctx.fillStyle = '#8a5324'; ctx.beginPath();
+    ctx.moveTo(x - w * 0.82, gy); ctx.quadraticCurveTo(x - w * 1.12, gy - h / 2, x - w * 0.82, top);
+    ctx.lineTo(x + w * 0.82, top); ctx.quadraticCurveTo(x + w * 1.12, gy - h / 2, x + w * 0.82, gy); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = 'rgba(40,20,5,0.45)'; ctx.lineWidth = 2;
+    for (let k = -3; k <= 3; k++) { ctx.beginPath(); ctx.moveTo(x + k * w * 0.24, gy); ctx.quadraticCurveTo(x + k * w * 0.3, gy - h / 2, x + k * w * 0.24, top); ctx.stroke(); }
+    // Öffnung oben mit Zetteln
+    ctx.fillStyle = '#2b1606'; ellipse(x, top, w * 0.82, 20);
+    const slips = [[-40, 0.3], [-14, -0.4], [12, 0.2], [36, -0.25], [-26, 0.6], [24, 0.5]];
+    slips.forEach(([dx, r], k) => {
+      ctx.save(); ctx.translate(x + dx, top - 2 + Math.sin(t * 2 + k) * 1.5); ctx.rotate(r);
+      ctx.fillStyle = '#fff8e6'; ctx.fillRect(-9, -16, 18, 22); ctx.strokeStyle = 'rgba(120,90,40,0.5)'; ctx.lineWidth = 1; ctx.strokeRect(-9, -16, 18, 22);
+      ctx.restore();
+    });
+    ctx.restore();
+  }
+  function drawBarrelFront(x, gy) {   // Vorderer Rand und Reifen über dem eingetauchten Kopf
+    const w = 96, h = 200, top = gy - h;
+    ctx.save();
+    ctx.strokeStyle = '#6e3f18'; ctx.lineWidth = 7; ctx.beginPath(); ctx.ellipse(x, top, w * 0.82, 20, 0, 0, Math.PI); ctx.stroke();
+    ctx.fillStyle = '#8a5324'; ctx.beginPath(); ctx.ellipse(x, top + 6, w * 0.84, 18, 0, 0, Math.PI); ctx.lineTo(x - w * 0.84, top + 6); ctx.fill();
+    ctx.strokeStyle = '#3e3e3e'; ctx.lineWidth = 8;
+    for (const f of [0.12, 0.5, 0.88]) {
+      const yy = top + h * f, bulge = Math.sin(f * Math.PI) * w * 0.3;
+      ctx.beginPath(); ctx.moveTo(x - w * 0.82 - bulge, yy); ctx.quadraticCurveTo(x, yy + 14, x + w * 0.82 + bulge, yy); ctx.stroke();
+    }
+    ctx.fillStyle = '#f2c14e'; outlinedText('BIER', x, top + h * 0.33, 30, '#f2c14e');
+    ctx.restore();
+  }
+  // Giraffe im Smoking: Hals aus dem Jackett, Fliege, Zylinder mit Löchern, aus denen die Ossikone ragen
+  function drawTuxGiraffe(x, base, t, dip, wiggle, slip, hatLift) {
+    const up = {x: 10 + Math.sin(t * 1.2) * 4, y: -260}, down = {x: 470 - x + wiggle, y: 690 - 200 - base + 30};
+    const hx = lerp(up.x, down.x, dip), hy = lerp(up.y, down.y, dip);
+    ctx.save(); ctx.translate(x, base); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    // Jackett (unten), Hals in einer Kurve zum Kopf
+    const cx = lerp(30, 30, dip), cy = lerp(-120, -260, dip);
+    const path = [];
+    for (let v = 0; v <= 1.0001; v += 0.05) {
+      const a = (1 - v) * (1 - v), b = 2 * (1 - v) * v, c = v * v;
+      path.push([a * 0 + b * cx + c * hx, a * 10 + b * cy + c * (hy + 18)]);
+    }
+    drawFurTube(tubeFrame(path), l => lerp(15, 10, clamp(l / 260, 0, 1)), NECK_FUR, 1e4, '#f7efe0', false, t);
+    // Kopf (beim Eintauchen hängt er kopfüber ins Fass – wir lassen ihn einfach aufrecht, comichaft)
+    const look = {x: x + hx + (dip > 0.5 ? -40 : 60), y: base + hy + 40};
+    drawGiraffeHead(hx, hy, t, false, look, [{tap: 0, lever: 0}, {tap: 0, lever: 0}], x, base, slip, slip ? {hr: 0, dy: 0, open: 0.2, squint: 0.3, cross: false, happy: 1, look: null} : null);
+    // Zylinder
+    const hb = hy - 22 - hatLift * 26;
+    ctx.save(); ctx.translate(hx, hb); ctx.rotate(-0.08 + hatLift * 0.25);
+    ctx.fillStyle = '#16120f'; ellipse(0, 0, 40, 9);
+    ctx.fillStyle = '#1e1915'; ctx.fillRect(-25, -52, 50, 52); ellipse(0, -52, 25, 6);
+    ctx.fillStyle = '#7a1e1e'; ctx.fillRect(-25, -14, 50, 9);
+    ctx.fillStyle = 'rgba(255,255,255,0.12)'; ctx.fillRect(-19, -48, 6, 32);
+    // Ossikone schauen oben durch zwei Löcher
+    for (const sd of [-1, 1]) {
+      ctx.fillStyle = '#0a0806'; ellipse(sd * 11, -52, 6, 2.5);
+      ctx.strokeStyle = '#c98a4a'; ctx.lineWidth = 7; poly([[sd * 11, -52], [sd * 13, -68]]);
+      ctx.fillStyle = '#5a3a1a'; circle(sd * 13, -70, 6.5);
+    }
+    ctx.restore();
+    // Zettel im Maul
+    if (slip) {
+      ctx.save(); ctx.translate(hx + 4, hy + 34); ctx.rotate(-0.15 + Math.sin(t * 6) * 0.05);
+      ctx.fillStyle = '#fff8e6'; ctx.fillRect(-18, -6, 36, 26); ctx.strokeStyle = 'rgba(120,90,40,0.6)'; ctx.lineWidth = 1.5; ctx.strokeRect(-18, -6, 36, 26);
+      ctx.strokeStyle = 'rgba(60,40,20,0.5)'; poly([[-12, 4], [12, 4]]); poly([[-12, 11], [8, 11]]);
+      ctx.restore();
+    }
+    // Smoking-Oberteil, aus dem der Hals herauskommt
+    ctx.fillStyle = '#16120f';
+    ctx.beginPath(); ctx.moveTo(-70, 118); ctx.lineTo(-52, 0); ctx.quadraticCurveTo(0, -24, 52, 0); ctx.lineTo(70, 118); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#fff8ee'; ctx.beginPath(); ctx.moveTo(-18, -8); ctx.lineTo(0, 70); ctx.lineTo(18, -8); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#2a221c'; ctx.beginPath(); ctx.moveTo(-40, -2); ctx.lineTo(-6, 56); ctx.lineTo(-22, 2); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(40, -2); ctx.lineTo(6, 56); ctx.lineTo(22, 2); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#16120f'; circle(0, 34, 3); circle(0, 50, 3);
+    ctx.fillStyle = '#b3202a'; ctx.beginPath(); ctx.moveTo(0, -4); ctx.lineTo(-17, -13); ctx.lineTo(-17, 5); ctx.closePath(); ctx.fill();   // Fliege
+    ctx.beginPath(); ctx.moveTo(0, -4); ctx.lineTo(17, -13); ctx.lineTo(17, 5); ctx.closePath(); ctx.fill(); circle(0, -4, 4.5);
+    ctx.fillStyle = '#c4462a'; ctx.beginPath(); ctx.moveTo(30, 18); ctx.lineTo(44, 12); ctx.lineTo(46, 22); ctx.closePath(); ctx.fill();   // Einstecktuch
+    ctx.restore();
+  }
+  // Leinwand: im Menü-Zustand malt die Zeremonie statt des Menü-Hintergrunds
+  const coreMenu = renderMenu;
+  renderMenu = function (t) { if (cerOn && cup) { drawCeremony(t); cerTick(); } else coreMenu(t); };
+
+  // ------------------------------------------------------------ Lobby-Knopf
+  function lobbyButton(host) {
+    const b = $('cupBtn'); if (!b) return;
+    const n = NET.st.members.filter(m => (m.on || m.local) && (!m.host || MOB.coarse)).length;
+    b.classList.toggle('hidden', !host && !cup);
+    b.textContent = cup ? '🏆 Turnierbaum' : '🏆 Biermeisterschaft';
+    b.disabled = !cup && n < 2;
+    b.onclick = () => (cup ? show() : openSetup());
+  }
+  $('cupGo').onclick = begin;
+  $('cupBack').onclick = () => $('cupSetup').classList.add('hidden');
+  $('cerSkip').onclick = skip;
+  $('cupClose').onclick = () => { hidePanel(); MOB.showLobby(); };
+
+  return {
+    onMsg, onSetEnd, onAgain, onGameStart, beforeRemote, stopPractice, lobbyButton, show,
+    get practicing() { return practicing; }, get state() { return cup; }, _build: build,
+  };
+})();
 
 </script>
 
