@@ -137,6 +137,13 @@
     background: rgba(43,26,14,0.75); padding: 6px 12px; border-radius: 14px; border: 2px solid #7a4a1f;
   }
   #moodBox input { display: block; width: 170px; margin: 4px 0 0; }
+  .nameRow .side { width: 70px; text-align: right; color: #f2b33d; font-size: 18px; }
+  .keyHint { font-size: 15px; color: #d9c7a5; margin: 2px 0 10px 80px; text-align: left; font-family: Verdana, Arial, sans-serif; }
+  .keyHint.small { font-size: 12px; margin-left: 0; text-align: center; }
+  .keyHint kbd { display: inline-block; min-width: 20px; padding: 1px 6px; border: 2px solid #f2b33d; border-bottom-width: 4px; border-radius: 6px; background: #3b2412; color: #ffe27a; font-family: Verdana, Arial, sans-serif; font-size: 13px; text-align: center; }
+  .lmModes { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; align-items: center; margin: 6px 0; font-size: 15px; }
+  .lmModes label { background: rgba(0,0,0,0.25); border: 2px solid rgba(242,179,61,0.45); border-radius: 12px; padding: 3px 10px; cursor: pointer; }
+  .lmModes label:has(input:checked) { background: rgba(232,119,46,0.6); border-color: #ffe27a; }
   .nameRow { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 10px 0; }
   .nameRow .dot { width: 18px; height: 18px; border-radius: 50%; border: 2px solid #fff3d6; }
   .nameRow input[type=text] { font-size: 24px; width: 260px; text-align: center; }
@@ -236,7 +243,7 @@
   .ltitle { color: #f2b33d; font-size: 24px; margin-bottom: 6px; }
   .ltitle .cnt { color: #fff3d6; font-size: 18px; }
   .bigCode { font-family: Verdana, Arial, sans-serif; font-weight: bold; font-size: 64px; letter-spacing: 14px; color: #ffe27a; line-height: 1; margin: 0 0 8px; }
-  canvas.qr { width: 250px; height: 250px; background: #fff; border-radius: 12px; border: 6px solid #fff; display: block; margin: 4px auto; cursor: zoom-in; }
+  canvas.qr { width: 230px; height: 230px; background: #fff; border-radius: 12px; border: 6px solid #fff; display: block; margin: 4px auto; cursor: zoom-in; }
   canvas.qr.big { position: fixed; z-index: 30; width: 640px; height: 640px; left: 50%; top: 50%; transform: translate(-50%, -50%); border-width: 14px; box-shadow: 0 0 0 2000px rgba(0,0,0,0.75); cursor: zoom-out; }
   .lconn .help { font-size: 16px; margin: 6px 0; }
   .lconn button { font-size: 24px; padding: 8px 24px; margin: 8px 4px 0; }
@@ -352,12 +359,14 @@
   .cerNo { font-size: 18px; color: #f2c14e; margin-bottom: 4px; }
   #cerList { position: absolute; left: 14px; top: 90px; display: flex; flex-direction: column; gap: 6px; transform-origin: top left; transform: scale(0.72); }
   #cerSkip { position: absolute; right: 16px; bottom: 14px; pointer-events: auto; margin: 0; }
-  .bm { position: relative; background: rgba(43,26,14,0.88); border: 2px solid rgba(242,179,61,0.55); border-radius: 10px; min-width: 190px; padding: 2px 0; }
+  .bm { position: relative; background: rgba(43,26,14,0.88); border: 2px solid rgba(242,179,61,0.55); border-radius: 12px; min-width: 220px; padding: 3px 0; }
   .bm.big { min-width: 360px; border-width: 4px; padding: 6px 0; box-shadow: 0 0 30px rgba(255,210,90,0.45); }
   .bm.big .bp { font-size: 30px; padding: 4px 18px; }
   .bm.cur { border-color: #ffe27a; box-shadow: 0 0 14px rgba(255,226,122,0.6); }
   .bm.isbye { opacity: 0.6; }
-  .bp { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 2px 10px; font-size: 17px; color: #fff3d6; white-space: nowrap; }
+  .bp { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 4px 12px; font-size: 21px; color: #fff3d6; white-space: nowrap; }
+  .mant { width: 34px; height: 21px; margin-right: 8px; vertical-align: -3px; }
+  .bm.big .mant { width: 54px; height: 32px; }
   .bp + .bp { border-top: 1px solid rgba(242,179,61,0.25); }
   .pn { overflow: hidden; text-overflow: ellipsis; }
   .pn.w { color: #ffe27a; }
@@ -368,16 +377,22 @@
   /* Turnierbaum: Spalten je Runde, je zwei Spiele mit einer "umgedrehten Stimmgabel" verbunden */
   .cpanel { width: 1210px; height: 690px; padding: 12px 22px; display: flex; flex-direction: column; text-align: left; }
   #cupBody { flex: 1; min-height: 0; overflow: auto; touch-action: pan-x pan-y; }
-  .bracket { display: flex; gap: 34px; padding: 4px 30px 8px 4px; min-height: 280px; }
+  .bracket { display: flex; gap: 60px; padding: 8px 40px 8px 8px; min-height: 440px; justify-content: space-around; }
   .cpanel, #cupSetup .panel { background: rgba(38,22,11,0.97); }
-  .rcol { display: flex; flex-direction: column; min-width: 200px; }
-  .rl { font-size: 15px; color: #f2b33d; text-align: center; margin-bottom: 4px; }
+  .rcol { display: flex; flex-direction: column; flex: 1; max-width: 320px; min-width: 220px; }
+  .rl { font-size: 18px; color: #f2b33d; text-align: center; margin-bottom: 6px; }
   .rbody { flex: 1; display: flex; flex-direction: column; justify-content: space-around; gap: 10px; }
   .pair { position: relative; display: flex; flex-direction: column; justify-content: space-around; gap: 14px; flex: 1; }
-  .pair:not(.solo)::after { content: ''; position: absolute; right: -18px; top: 25%; bottom: 25%; width: 16px; border: 3px solid #f2b33d; border-left: none; border-radius: 0 6px 6px 0; }
-  .pair:not(.solo)::before { content: ''; position: absolute; right: -34px; top: 50%; width: 16px; border-top: 3px solid #f2b33d; }
+  .pair:not(.solo)::after { content: ''; position: absolute; right: -30px; top: 25%; bottom: 25%; width: 28px; border: 3px solid #f2b33d; border-left: none; border-radius: 0 8px 8px 0; }
+  .pair:not(.solo)::before { content: ''; position: absolute; right: -60px; top: 50%; width: 30px; border-top: 3px solid #f2b33d; }
   .rcol:last-child .pair { justify-content: center; }
-  .extra { display: flex; flex-wrap: wrap; gap: 20px; margin: 10px 4px; }
+  .extra { display: flex; flex-direction: column; gap: 6px; }
+  .extra .rl { font-size: 15px; margin-bottom: 2px; text-align: left; }
+  .extra .bp { font-size: 18px; padding: 2px 12px; }
+  /* Finale genau auf Höhe der Gabel, Platzierungsspiele darunter */
+  .lastc .rbody { display: block; position: relative; }
+  .lastc .pair { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); }
+  .lastc .extra { position: absolute; left: 0; right: 0; top: calc(50% + 52px); }
   .exm .rl { text-align: left; }
   #cupActions { display: flex; flex-direction: column; align-items: center; gap: 4px; margin-top: 6px; }
   #cupActions > button { margin: 0; font-size: 24px; }
@@ -394,9 +409,12 @@
   .pnum { font-size: 34px; color: rgba(43,26,14,0.7); }
   .prest { text-align: center; font-size: 16px; color: #d9c7a5; margin-bottom: 6px; }
   /* ---------- Menü & Lobby (neu) ---------- */
-  .mcol { display: flex; flex-direction: column; gap: 8px; align-items: stretch; margin: 6px 0 2px; }
-  #menu .mcol button { margin: 0; font-size: 22px; padding: 8px 12px; display: block; white-space: nowrap; }
-  .orLine { font-size: 18px; color: #d9c7a5; margin: 0 0 6px; }
+  .mcol { display: flex; flex-direction: column; gap: 8px; align-items: center; margin: 6px 0 2px; }
+  #menu .mcol button { margin: 0; font-size: 22px; padding: 7px 34px; display: block; white-space: nowrap; min-width: 300px; }
+  .mcol2 { margin-top: 16px; gap: 6px; }
+  #menu .mcol2 button { font-size: 17px; padding: 4px 22px; min-width: 210px; }
+  .orLine { font-size: 18px; color: #d9c7a5; margin: 4px 0 18px; position: relative; z-index: 2; }
+  #lanAddr { margin-top: 22px; }
   #lobSet .panel { width: 640px; }
   #lobSet #lobRules { font-size: 22px; margin: 10px 0; }
   .lobGo .gear { font-size: 30px; padding: 4px 16px; margin: 0; }
@@ -426,12 +444,12 @@
         <button id="soloBtn" class="small">Gegen Ameisen-Bot</button>
         <button id="startBtn" class="small">Lokaler Multiplayer</button>
       </div>
-      <div class="mrow">
+      <div class="mcol mcol2">
         <button id="menuMusic" class="small">♪ Musik an</button>
         <button id="settingsBtn" class="small">⚙ Einstellungen</button>
         <button id="installBtn" class="small hidden">📲 Als App installieren</button>
       </div>
-      <p class="help" id="menuTip"></p>
+      <p class="help hidden" id="menuTip"></p>
       <div id="verTag"></div>
       <div class="hidden"><input type="radio" name="game" value="volley" checked><p id="helpText"></p>
         <input type="text" id="myName" maxlength="12"><button id="myDice"></button><button id="helpBtn"></button></div>
@@ -443,11 +461,18 @@
   <!-- Wer spielt? (nur beim ersten Spielstart) -->
   <div id="namesDlg" class="overlay hidden">
     <div class="panel">
-      <h2>Wer spielt?</h2>
-      <div class="nameRow"><span class="dot" style="background:#e8772e"></span><input type="text" id="nm0" maxlength="12"><button class="dice" data-i="0" title="Neu würfeln">🎲</button></div>
-      <div class="nameRow"><span class="dot" style="background:#f2c14e"></span><input type="text" id="nm1" maxlength="12"><button class="dice" data-i="1" title="Neu würfeln">🎲</button></div>
-      <button id="namesGo">Prost!</button>
-      <p class="help">Namen übernehmen, neu würfeln oder selbst eintippen.</p>
+      <h2>Lokaler Multiplayer</h2>
+      <div class="nameRow"><span class="side">Links</span><span class="dot" style="background:#e8772e"></span><input type="text" id="nm0" maxlength="12"><button class="dice" data-i="0" title="Neu würfeln">🎲</button></div>
+      <div class="keyHint" id="kh0"><kbd>A</kbd><kbd>D</kbd> laufen · <kbd>W</kbd> springen · <kbd>S</kbd> Lecker Bierchen · <kbd>Q</kbd> / <kbd>E</kbd> Inneren Knauer zünden</div>
+      <div class="nameRow"><span class="side">Rechts</span><span class="dot" style="background:#f2c14e"></span><input type="text" id="nm1" maxlength="12"><button class="dice" data-i="1" title="Neu würfeln">🎲</button></div>
+      <div class="keyHint" id="kh1"><kbd>←</kbd><kbd>→</kbd> laufen · <kbd>↑</kbd> springen · <kbd>↓</kbd> Lecker Bierchen · <kbd>Enter</kbd> Inneren Knauer zünden</div>
+      <div class="keyHint small" id="khMore">Sprint: Laufrichtung zweimal schnell drücken und halten · 🎮 Controller gehen auch</div>
+      <div class="lmModes"><span>Modus:</span>
+        <label><input type="radio" name="localMode" value="normal" checked>Standard</label>
+        <label><input type="radio" name="localMode" value="hot">🔥 Heiß und schnell</label>
+        <label><input type="radio" name="localMode" value="space">🪐 Out of Space</label>
+        <label><input type="radio" name="localMode" value="random">🎲 Random</label></div>
+      <div class="mini"><button class="small" id="namesBack">Hauptmenü</button><button id="namesGo">Prost!</button></div>
     </div>
   </div>
 
@@ -456,7 +481,7 @@
     <div class="panel">
       <h2>Einstellungen</h2>
       <div class="tabs">
-        <button class="tab active" data-tab="tabPlayers">Spieler</button>
+        <button class="tab hidden" data-tab="tabPlayers">Spieler</button>
         <button class="tab" data-tab="tabVolley">Volley Bier</button>
         <button class="tab hidden" data-tab="tabScreen">Bildformat</button>
         <button class="tab" data-tab="tabDevice">Gerät</button>
@@ -711,7 +736,7 @@
     <div class="panel hpanel">
       <h2>So geht's</h2>
       <div class="htext">
-        <p><b>Steuerung:</b> links ◀ ▶ laufen (zweimal schnell tippen und halten = Sprint), rechts <b>Sprung</b>. 🍺 wirft ein Lecker Bierchen (ab 6 L), ⚡ zündet den Knauer-Schlag, sobald er bereit ist. Ⅱ oben links pausiert.</p>
+        <p><b>Steuerung:</b> links ◀ ▶ laufen (zweimal schnell tippen und halten = Sprint), rechts <b>Sprung</b>. 🍺 wirft ein Lecker Bierchen (ab 6 L), ⚡ zündet den Inneren Knauer, sobald er bereit ist. Ⅱ oben links pausiert.</p>
         <p><b>Zusammen spielen:</b> Einer tippt auf „Spiel eröffnen“, alle anderen auf „Beitreten“. Alle Handys sollten im selben WLAN sein, oder einer macht einen Hotspot auf. Zum Verbinden braucht es kurz Internet (ein paar Kilobyte) – ohne Internet geht's per QR-Code, Gerät für Gerät. Das Spiel selbst läuft direkt zwischen den Handys.</p>
         <p><b>Wer spielt?</b> Der Gastgeber tippt in der Lobby bei zwei Leuten auf „Links“ und „Rechts“. Alle anderen schauen live zu und können mit 🍻 anfeuern. Nach jedem Satz kann neu gewählt werden.</p>
         <p><b>Vollbild:</b> Android: als App installieren (Menü ⋮ → „App installieren“), dann startet das Spiel immer im Vollbild und quer. iPhone: in Safari Teilen → „Zum Home-Bildschirm“, dann vom Home-Bildschirm starten.</p>
@@ -941,7 +966,7 @@ let PASS_BEER = 0.33;     // jedes erfolgreiche Rüberspielen = +0,33 Bier (eine
 
 let SHOT_PUSH = 0.6;      // Wucht, mit der Lecker Bierchen den Krug anschubst
 let SHOT_TAIL = 11;       // Länge des Lakritz-Schweifs vom Lecker Bierchen
-let KNAUER_HITS = 10;     // so viele gute Ballkontakte bis zum Knauer-Schlag
+let KNAUER_HITS = 10;     // so viele gute Ballkontakte bis zum Innerer Knauer
 let KNAUER_POWER = 1.6;
 let MODE_BASE = null, PLAY_MODE = 'normal';   // Zufallsmodus: eigene Dev-Werte merken, solange gewürfelt wird
 let THROW_FAN = 1;         // wie viele Lecker Bierchen auf einmal (als Fächer)
@@ -955,7 +980,7 @@ let NITRO_REFILL = 0.12;  // so viel Nitro gibt jeder gute Ballkontakt zurück
 let GIRAFFE_LICK = 10;     // Sekunden Schlabber-Modus, nachdem die Giraffe olles Bier bekommen hat
 let LICK_CHANCE = 0.6;    // Chance, dass sie den Krug mit der Zunge auch wirklich erwischt
 let LICK_RANGE = 500;     // Sperrgebiet: Radius der orangenen Sonnenzone, in der die Giraffe schlabbern kann
-let NIGHT_PCT = 5;        // Chance in %, dass ein Satz nachts gespielt wird (wie die hohe Kneipen-Stimmung im Menü)   // so viel mehr Zack hat der Knauer-Schlag
+let NIGHT_PCT = 5;        // Chance in %, dass ein Satz nachts gespielt wird (wie die hohe Kneipen-Stimmung im Menü)   // so viel mehr Zack hat der Innerer Knauer
 let GIRAFFE_H = 230;      // Netzhöhe mit Giraffe (Hals wächst automatisch mit)
 let SAYING_EVERY = 3;     // etwa alle X Ballwechsel ein Spruch (0 = aus)
 let SHOT_PCT = 0.5;       // Chance in % je Aufschlag, dass die Giraffe einen Kurzen ext     // jedes erfolgreiche Rüberspielen über das Netz = +0,5 Bier
@@ -1526,7 +1551,8 @@ const flipEase = u => { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); };
 const flipAngle = T => Math.PI * (0.3 + 0.7 * flipEase((T - FLIP.arrive) / (FLIP.land - FLIP.arrive)));
 function drawFlipBottle(f) {
   const T = f.t, sd = f.side === 0 ? -1 : 1, cx = cardX(f.side) + FLIPBOARD.CW / 2, gy = FLIPBOARD.top + 22;
-  const P0 = {x: f.hx ?? cx + sd * 430, y: (f.hy ?? 233) - 27};   // von seinem Platz los – und wieder dorthin zurück
+  // von seinem Platz los – und wieder dorthin zurück (FLIP_MAP rechnet Spielfeld- in Anzeige-Koordinaten um, z. B. auf dem Handy)
+  const P0 = (window.FLIP_MAP || (q => q))({x: f.hx ?? cx + sd * 430, y: (f.hy ?? 233) - 27});
   let x, y, vx;
   if (T < FLIP.arrive) {   // im Sturzflug heran
     const u = T / FLIP.arrive, e = 1 - (1 - u) ** 2;
@@ -1536,8 +1562,9 @@ function drawFlipBottle(f) {
     x = lerp(cx, P0.x, e); y = lerp(gy, P0.y, e) - Math.sin(e * Math.PI) * 50 - (T - FLIP.arrive < 0.15 ? Math.sin((T - FLIP.arrive) / 0.15 * Math.PI) * 10 : 0);
     vx = Math.sign(P0.x - cx) || sd;
   }
-  const flap = Math.sin(g.time * 34);
-  drawSprite(IMG.hans, x, y + 27, 54, vx * 0.25, (vx > 0 ? 1 : -1) * (1 - flap * 0.06), 1 + flap * 0.1);
+  const flap = Math.sin(g.time * 34), k = window.FLIP_MAP && window.FLIP_MAP.k || 1;   // im Spielfeld so groß wie sonst, an der Tafel normal
+  const near = clamp(1 - Math.hypot(x - cx, y - gy) / Math.max(1, Math.hypot(P0.x - cx, P0.y - gy)), 0, 1);
+  drawSprite(IMG.hans, x, y + 27 * lerp(k, 1, near), 54 * lerp(k, 1, near), vx * 0.25, (vx > 0 ? 1 : -1) * (1 - flap * 0.06), 1 + flap * 0.1);
 }
 
 // Bier-Hintern: wird mit dem Pegel durchsichtig wie ein Glas – man sieht, wie viel Bier drin ist.
@@ -2178,7 +2205,7 @@ const STAT_ROWS = [
   ['meters', 'Gelaufene Meter', v => fmtNum(v, 1) + ' m'], ['sprint', 'davon gesprintet', v => fmtNum(v, 1) + ' m'],
   ['jumps', 'Sprünge'], ['hicks', 'Hicks-Sprünge'],
   ['throws', 'Lecker Bierchen geworfen'], ['throwHits', 'Bierchen-Volltreffer'], ['mugHits', 'Bierchen traf den Krug'],
-  ['knauer', 'Knauer-Schläge'], ['stale', 'Olles Bier verursacht'], ['fed', 'Giraffe gefüttert'],
+  ['knauer', 'Innerer Knauer gezündet'], ['stale', 'Olles Bier verursacht'], ['fed', 'Giraffe gefüttert'],
   ['beers', 'Bier getrunken', v => fmtNum(v, 2) + ' L'], ['keys', 'Tasten gedrückt']];
 const EXTRA_STATS = ['netHits', 'ceil', 'wall', 'carry', 'ko', 'aces', 'air', 'still', 'streak', 'behind'];   // nur für die Ehrenbiere
 const newStats = () => Object.fromEntries([...STAT_ROWS.map(r => r[0]), ...EXTRA_STATS].map(k => [k, 0]));
@@ -2239,7 +2266,7 @@ function computeAwards(stats, score = [0, 0]) {
   }
   if ((i = best('stale')) !== null && v(i, 'stale') >= 2) add(v(i, 'stale') * 3, i, 'fabrikant', `${v(i, 'stale')}× vergammelt`);
   if ((i = best('fed')) !== null && v(i, 'fed') >= 1) add(v(i, 'fed') * 4, i, 'fluesterer', `${v(i, 'fed')}× gefüttert`);
-  if ((i = best('knauer')) !== null && v(i, 'knauer') >= 1) add(v(i, 'knauer') * 4, i, 'bernd', `${v(i, 'knauer')}× Knauer`);
+  if ((i = best('knauer')) !== null && v(i, 'knauer') >= 1) add(v(i, 'knauer') * 4, i, 'bernd', `${v(i, 'knauer')}× gezündet`);
   if ((i = best('beers')) !== null && v(i, 'beers') > 0) {
     add(3, i, 'durst', `${fmtNum(v(i, 'beers'), 2)} L`);
     if (v(1 - i, 'beers') < 0.6 * v(i, 'beers')) add(4, 1 - i, 'fahrdienst', `nur ${fmtNum(v(1 - i, 'beers'), 2)} L`);
@@ -2482,7 +2509,7 @@ function updatePlayer(p, i, dt) {
     pop(p.airJumps === 2 ? 'Hicks-HICKS!' : 'Hicks!', p.x, p.y - 120, '#b8e9ff'); sfx('hicks');
     for (let k = 0; k < 6; k++) g.fx.push({type: 'bubble', x: p.x + rand(-20, 20), y: p.y - 10, vx: rand(-40, 40), vy: rand(10, 60), t: 0.6, max: 0.6, r: rand(3, 7)});
   }
-  // Knauer-Schlag aktivieren (nach genug guten Ballkontakten): der nächste Kopfball wird heiß und schnell
+  // Innerer Knauer aktivieren (nach genug guten Ballkontakten): der nächste Kopfball wird heiß und schnell
   const kPressed = burp && !p.burpHeld; p.burpHeld = burp;
   if (kPressed && p.knReady) activateKnauer(p, i);
   // Lecker Bierchen werfen (ab 6 Bier)
@@ -2687,7 +2714,7 @@ function updateBall(dt, live) {
       if (p.hitCd > 0) return;
       const fromCarry = g.time - p.carryT < 0.4;   // Abwurf vom Kopf zählt nicht extra
       const knauer = p.knArmed && !fromCarry;
-      let heat = 0;   // Restwucht eines Knauer-Schlags: Annahme 75 %, Antwort des Knauer-Schlägers 50 %, dann normal
+      let heat = 0;   // Restwucht eines Innerer Knauers: Annahme 75 %, Antwort des Knauer-Schlägers 50 %, dann normal
       if (!knauer && b.hot && !fromCarry) {
         if (b.hotStage === 1 && i !== b.hotBy) { heat = KNAUER_KEEP1; b.hotStage = 2; }
         else if (b.hotStage === 2 && i === b.hotBy) { heat = KNAUER_KEEP2; b.hotStage = 3; }
@@ -2698,7 +2725,7 @@ function updateBall(dt, live) {
       const hs = HIT_SPEED * Math.min(3.2, 1 + (b.rainbow ? 0.2 : 0) + (heat > 0 ? b.kbNow : 0));
       b.vx = nx * hs * f + p.vx * 0.35;
       b.vy = Math.min(ny * hs * f + Math.min(0, p.vy) * 0.2, -MIN_UP * f);   // immer nach oben
-      if (knauer) {   // Knauer-Schlag: mit ordentlich Zack rüber zum Gegner, heiß und schnell
+      if (knauer) {   // Innerer Knauer: mit ordentlich Zack rüber zum Gegner, heiß und schnell
         const carried = b.hot ? (b.kbNow ?? KNAUER_POWER - 1) : 0;   // Knauer auf Knauer: die Restwucht kommt obendrauf
         const kb = KNAUER_POWER * 1.22 - 1 + carried;
         const ks = HIT_SPEED * Math.min(3.2, 1 + kb + (b.rainbow ? 0.2 : 0));
@@ -2836,9 +2863,9 @@ function touchBall(i, byBurp) {
   if (!byBurp) sfx('hit');
   if (g.rallyT) g.rallyT[i]++;
   p.nitro = Math.min(1, (p.nitro ?? 1) + NITRO_REFILL); stat(i, 'touches'); stat(i, 'beers', Math.min(SIP, 10 - p.beers));   // gute Ballkontakte füllen das Nitro wieder etwas auf
-  if (!p.knReady && !p.knArmed && ++p.knCount >= KNAUER_HITS) {   // Serie geschafft: Knauer-Schlag bereit
+  if (!p.knReady && !p.knArmed && ++p.knCount >= KNAUER_HITS) {   // Serie geschafft: Innerer Knauer bereit
     p.knReady = true;
-    g.notes.push({side: i, text: 'Knauer-Schlag bereit!', sub: `${KNAUER_KEY(i)} drücken – channel den inneren Bernd Knauer`, color: '#ffe27a', t: 2.8, max: 2.8});
+    g.notes.push({side: i, text: 'Innerer Knauer bereit!', sub: `${KNAUER_KEY(i)} drücken – Inneren Knauer zünden`, color: '#ffe27a', t: 2.8, max: 2.8});
     sfx('unlock');
   }
   spill(g.ball.x, g.ball.y - 20, 4 + Math.floor(p.beers));   // je voller, desto mehr Spritzer
@@ -2929,7 +2956,7 @@ function point(winner, why) {
   loser.knCount = 0;   // die Serie guter Ballkontakte ist futsch
   g.flips = g.flips.filter(f => f.side !== winner);
   {   // Hans-Heinrich fliegt von da los, wo er gerade ist (oder von außerhalb), und kehrt danach dorthin zurück
-    const h = g.hans, home = h.visit ? {x: h.x, y: h.y} : {x: winner === 0 ? W + 70 : -70, y: 200};
+    const h = g.hans, home = h.visit ? {x: h.x, y: h.y} : pick([{x: W / 2, y: H + 90}, {x: W / 2 + rand(-60, 60), y: H + 90}, {x: rand(60, 200), y: H + 90}, {x: W - rand(60, 200), y: H + 90}]);   // sonst von unten mittig oder seitlich
     g.flips.push({side: winner, from: g.score[winner] - 1, to: g.score[winner], t: 0, s1: false, hx: home.x, hy: home.y});
   }
   sfx('point');
@@ -3655,7 +3682,7 @@ function drawHUD() {
       ctx.font = 'bold 30px Verdana, Arial, sans-serif'; ctx.lineWidth = 4; ctx.strokeStyle = '#3b2412';
       const n = `${g.sets ? g.sets[i] : 0}`; ctx.strokeText(n, bx + SW / 2, by + 40); ctx.fillStyle = '#ffe27a'; ctx.fillText(n, bx + SW / 2, by + 40);
     }
-    {   // Knauer-Schlag: kleines Oval rechts neben den Boni, füllt sich mit guten Ballkontakten
+    {   // Innerer Knauer: kleines Oval rechts neben den Boni, füllt sich mit guten Ballkontakten
       const cx = x + PW - 64, cy = y + 10, f = p.knReady || p.knArmed ? 1 : clamp((p.knCount || 0) / KNAUER_HITS, 0, 1);
       ctx.fillStyle = 'rgba(255,255,255,0.1)'; rrect(cx, cy, 52, 14, 7); ctx.fill();
       if (f > 0) {
@@ -3890,8 +3917,11 @@ document.getElementById('namesGo').onclick = () => {
     document.getElementById('name' + i).value = PLAYERS[i].name;
   });
   namesAsked = true; namesEl.classList.add('hidden'); updateGameChoice();
-  launchSelected();
+  const lm = document.querySelector('input[name=localMode]:checked');   // Standard oder Zufallsmodus
+  modeEnd(); if (lm && lm.value !== 'normal') applyMode(lm.value);
+  startGame.keepMode = true; launchSelected(); startGame.keepMode = false;
 };
+document.getElementById('namesBack').onclick = () => { namesEl.classList.add('hidden'); menuEl.classList.remove('hidden'); };
 ['nm0', 'nm1'].forEach(id => document.getElementById(id).addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('namesGo').click(); }));
 document.getElementById('startBtn').onclick = () => {
   initAudio();
@@ -4185,8 +4215,8 @@ requestAnimationFrame(loop);
 // =====================================================================
 const NET = (() => {
   const $ = id => document.getElementById(id);
-  const VER = 1, PREFIX = 'drunkenant-v1-', BUILD = '21.12. 20:30';
-  const BUILD_TS = 1797881431;   // Zeitstempel der Version (für Updates über die Laptop-Kneipe)
+  const VER = 1, PREFIX = 'drunkenant-v1-', BUILD = '21.12. 22:23';
+  const BUILD_TS = 1797888208;   // Zeitstempel der Version (für Updates über die Laptop-Kneipe)
   const SEND_MS = 1000 / 45;              // so oft geht der Spielstand raus (bei schwacher Verbindung 30/s)
   const BTN = ['l', 'r', 'j', 't', 'k'];
   const store = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem('da_' + k)); localStorage.setItem('da_' + k, JSON.stringify(v)); } catch (err) { /* egal */ } return v; };
@@ -5225,12 +5255,16 @@ var MOB = (() => {
     const stripTop = (cam.oy + GROUND * cam.z) / hz, stripH = 720 - stripTop;
     const keepW = W;
     ctx.save();
-    if (touchMode !== 'split') {
-      const sc = clamp(stripH / 145, 0.55, 1);
-      ctx.translate(SW / 2, stripTop + (stripH - 135 * sc) / 2 - 4 * sc); ctx.scale(sc, sc);
-    } else { ctx.translate(SW / 2, Math.max(0, band - 8)); ctx.scale(0.7, 0.7); }
+    let tx = SW / 2, ty, sc;
+    if (touchMode !== 'split') { sc = clamp(stripH / 145, 0.55, 1); ty = stripTop + (stripH - 135 * sc) / 2 - 4 * sc; }
+    else { sc = 0.7; ty = Math.max(0, band - 8); }
+    ctx.translate(tx, ty); ctx.scale(sc, sc);
+    // Hans-Heinrich fliegt beim Umblättern von seinem Platz im Spielfeld los: Spielfeld- in Tafel-Koordinaten umrechnen
+    const k = cam.z / (hz * sc);
+    window.FLIP_MAP = q => ({x: ((cam.ox + q.x * cam.z) / hz - tx) / sc, y: ((cam.oy + q.y * cam.z) / hz - ty) / sc});
+    window.FLIP_MAP.k = k;
     W = 0;
-    try { drawFlipScore(); } finally { W = keepW; ctx.restore(); }
+    try { drawFlipScore(); } finally { W = keepW; ctx.restore(); window.FLIP_MAP = null; }
   }
   // Eine Spielerleiste: Name, Sätze, Bierröhre mit Freischalt-Strichen, Nitro
   function hudPanel(p, i, {x, y, w}, t) {
@@ -5587,7 +5621,15 @@ var MOB = (() => {
   function setMyName(n) { n = String(n || '').trim().slice(0, 12); if (!n) return; myName = n; nameEl.value = n; store.set('name', n); NET.rename(); }
   // "Ein Handy, zwei Spieler": alter Ablauf mit Namensdialog
   const coreStart = $('startBtn').onclick;
-  $('startBtn').onclick = () => { if (NET.active()) NET.leave(); AI.on = false; if (PLAYER_ID[1].name === 'Ameisen-Bot') namesAsked = false; coreStart(); };
+  $('startBtn').onclick = () => {   // Lokaler Multiplayer: immer erst Namen, Tasten und Modus zeigen
+    if (NET.active()) NET.leave(); AI.on = false; namesAsked = false;
+    if (PLAYER_ID[1].name === 'Ameisen-Bot') PLAYER_ID[1].name = pick(NAME_POOL);
+    if (coarse) {   // Handy: beide spielen per Touch auf ihrer Bildschirmhälfte
+      $('kh0').innerHTML = 'Linke Hälfte: <kbd>◀</kbd><kbd>▶</kbd> laufen · <kbd>SPRUNG</kbd> · <kbd>🍺</kbd> Lecker Bierchen · <kbd>⚡</kbd> Inneren Knauer zünden';
+      $('kh1').innerHTML = 'Rechte Hälfte: genauso, gespiegelt';
+    }
+    coreStart();
+  };
   // Einzelspieler: du gegen die Computer-Ameise (sie steuert Ameise 2 mit denselben Knöpfen wie ein Mensch)
   function startPractice() {   // Turnier: üben gegen den Ameisomat, solange man nicht dran ist (bleibt im Raum)
     AI.on = true; AI.reset();
@@ -6496,18 +6538,26 @@ var CUP = (() => {
     return `<div class="bm${big ? ' big' : ''}${cup.cur === m.id ? ' cur' : ''}${m.win ? ' done' : ''}${m.bye ? ' isbye' : ''}">
       <div class="bp">${nm(m.a)}${sets(m.sets[0])}</div><div class="bp">${nm(m.b)}${sets(m.sets[1])}</div>${m.kampflos ? '<i class="kl">kampflos</i>' : ''}</div>`;
   }
-  const colDot = id => { const p = P(id); return p ? `<i class="dot" style="background:${p.col[0]};border-color:${p.col[1]}"></i>` : ''; };
+  // Kleine Ameise in den Turnierfarben (Körper + Stirnband) neben dem Namen
+  const colDot = id => { const p = P(id); if (!p) return '';
+    const [b, band] = p.col;
+    return `<svg class="mant" viewBox="0 0 44 26"><g stroke="${b}" stroke-width="2.2" stroke-linecap="round" fill="none">
+      <path d="M14 17 l-4 7 M20 18 l0 7 M26 17 l4 7"/><path d="M34 6 q2-5 6-5 M31 6 q0-5 3-6"/></g>
+      <ellipse cx="9" cy="14" rx="8.5" ry="7" fill="${b}"/><ellipse cx="21" cy="15" rx="5" ry="4" fill="${b}"/>
+      <circle cx="31" cy="11" r="6.5" fill="${b}"/><path d="M25.5 8.5 q5.5-3 11.5 0" stroke="${band}" stroke-width="3" fill="none"/>
+      <circle cx="34" cy="11" r="2.2" fill="#fff"/><circle cx="34.6" cy="11.2" r="1.1" fill="#111"/></svg>`; };
   function bracketHtml() {
+    const extra = cup.matches.filter(m => m.kind !== 'main').sort((a, b) => b.ord - a.ord);
+    const ex = extra.length ? `<div class="extra">${extra.map(m => `<div class="exm"><div class="rl">${esc(m.label)}</div>${pairHtml(m)}</div>`).join('')}</div>` : '';
     const cols = cup.rounds.map((rd, r) => {
       const ms = rd.map(id => cup.matches[id]);
       const lbl = ms[0].label;
       let inner = '';
       for (let i = 0; i < ms.length; i += 2) inner += ms.length > 1 ? `<div class="pair">${pairHtml(ms[i])}${pairHtml(ms[i + 1])}</div>` : `<div class="pair solo">${pairHtml(ms[i])}</div>`;
-      return `<div class="rcol"><div class="rl">${esc(lbl)}</div><div class="rbody">${inner}</div></div>`;
+      const last = r === cup.rounds.length - 1;   // Platzierungsspiele stehen unter dem Finale
+      return `<div class="rcol${last ? ' lastc' : ''}"><div class="rl">${esc(lbl)}</div><div class="rbody">${inner}${last ? ex : ''}</div></div>`;
     }).join('');
-    const extra = cup.matches.filter(m => m.kind !== 'main').sort((a, b) => b.ord - a.ord);
-    const ex = extra.length ? `<div class="extra">${extra.map(m => `<div class="exm"><div class="rl">${esc(m.label)}</div>${pairHtml(m)}</div>`).join('')}</div>` : '';
-    return `<div class="bracket">${cols}</div>${ex}`;
+    return `<div class="bracket">${cols}</div>`;
   }
   function podiumHtml() {
     const pl = cup.places || {}, by = n => cup.players.filter(p => pl[p.id] === n);
