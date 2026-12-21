@@ -79,6 +79,7 @@
   #endScreen .panel { width: auto; max-width: 1100px; max-height: 690px; overflow-y: auto; padding: 8px 22px 10px; }
   #endScreen h2 { font-size: 32px; margin: 0; }
   #endScreen .score { font-size: 26px; margin: 0; }
+  #endScreen .setsLine { font-size: 17px; color: #d9c7a5; }
   #endScreen p { margin: 2px 0; font-size: 14px; }
   #endScreen button { font-size: 22px; padding: 6px 26px; margin: 6px 6px 0; }
   .statsWrap { display: flex; gap: 18px; justify-content: center; flex-wrap: wrap; margin: 6px 0; }
@@ -93,24 +94,33 @@
   #modePick label { background: rgba(0,0,0,0.25); border: 2px solid rgba(242,179,61,0.45); border-radius: 12px; padding: 3px 10px; cursor: pointer; }
   #modePick label:has(input:checked) { background: rgba(232,119,46,0.6); border-color: #ffe27a; }
   #modePick input { margin: 0 5px 0 0; vertical-align: -1px; }
-  .endRow { display: flex; gap: 20px; justify-content: center; align-items: flex-start; margin-top: 10px; opacity: 0; animation: fadeUp 0.7s ease-out forwards; }
-  @keyframes fadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+  .endRow { display: flex; gap: 20px; justify-content: center; align-items: flex-start; margin-top: 4px; }
   .statsCol #tblToggle { font-size: 13px; padding: 2px 12px; margin-top: 4px; }
-  .ceremony { margin: 8px auto 4px; padding: 6px 10px 10px; border-radius: 16px; max-width: 980px;
-    background: radial-gradient(ellipse at 50% 0%, rgba(255,226,122,0.28), rgba(242,179,61,0.06) 70%); border: 2px solid rgba(242,179,61,0.55); }
-  .cerTitle { color: #ffe27a; font-size: 26px; letter-spacing: 1px; text-shadow: 0 2px 0 #6b3a12; }
-  .bottles { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
-  .ehrenbier { width: 210px; text-align: center; opacity: 0; animation: ebDrop 0.8s ease-out forwards; }
-  .ebBottle { width: 96px; height: 176px; filter: drop-shadow(0 0 10px rgba(255,226,122,0.55)); }
-  @keyframes ebDrop {
-    0% { opacity: 0; transform: translateY(-80px) scale(0.5) rotate(-12deg); }
-    60% { opacity: 1; transform: translateY(6px) scale(1.12) rotate(4deg); }
-    80% { transform: translateY(-3px) scale(0.97) rotate(-2deg); }
-    100% { opacity: 1; transform: none; } }
-  .ebTitle { font-size: 22px; color: #ffe27a; line-height: 1.1; margin-top: 2px; text-shadow: 0 2px 0 #3b1e08; }
-  .ebName { font-size: 19px; margin-top: 2px; }
-  .ebVal { font-size: 13px; color: #d9c7a5; font-family: Verdana, Arial, sans-serif; }
-  .ebTxt { font-size: 16px; color: #fff3d6; line-height: 1.2; margin-top: 3px; font-style: italic; }
+  #endScreen .panel { position: relative; overflow: hidden; }
+  /* Ehrenbiere: eins nach dem anderen groß in der Mitte, dann klein ins Regal */
+  .ebStage { position: absolute; inset: 0; pointer-events: none; z-index: 5; }
+  .ebSpot { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: radial-gradient(ellipse at 50% 45%, rgba(70,40,12,0.97), rgba(25,14,6,0.97)); border-radius: 18px;
+    opacity: 0; animation: ebSpot 2.9s ease-out forwards; }
+  @keyframes ebSpot {
+    0% { opacity: 0; transform: scale(0.5); }
+    9% { opacity: 1; transform: scale(1.06); }
+    14% { opacity: 1; transform: scale(1); }
+    84% { opacity: 1; transform: none; }
+    100% { opacity: 0; transform: translateY(-36%) scale(0.28); } }
+  .ebBig { width: 150px; height: 275px; filter: drop-shadow(0 0 18px rgba(255,226,122,0.65)); }
+  .ebTitle { font-size: 40px; color: #ffe27a; line-height: 1.05; margin-top: 4px; text-shadow: 0 3px 0 #3b1e08; }
+  .ebName { font-size: 28px; margin-top: 2px; }
+  .ebVal { font-size: 17px; color: #d9c7a5; font-family: Verdana, Arial, sans-serif; }
+  .ebTxt { font-size: 24px; color: #fff3d6; margin-top: 4px; font-style: italic; }
+  .ebRow { display: flex; gap: 10px; justify-content: center; min-height: 86px; margin: 4px 0 2px; }
+  .ebShelf { display: flex; gap: 6px; align-items: center; text-align: left; width: 300px; background: rgba(242,179,61,0.12);
+    border: 2px solid rgba(242,179,61,0.45); border-radius: 12px; padding: 2px 8px 2px 2px; opacity: 0; animation: ebIn 0.5s ease-out forwards; }
+  @keyframes ebIn { from { opacity: 0; transform: translateY(-14px) scale(0.85); } to { opacity: 1; transform: none; } }
+  .ebSmall { width: 44px; height: 80px; flex: none; }
+  .ebT { font-size: 16px; color: #ffe27a; line-height: 1.1; }
+  .ebN { font-size: 12px; font-family: Verdana, Arial, sans-serif; }
+  .ebX { font-size: 13px; color: #fff3d6; font-style: italic; line-height: 1.15; }
   div.awards { margin: 8px auto 2px; max-width: 760px; text-align: left; background: rgba(242,179,61,0.12);
     border: 2px solid rgba(242,179,61,0.5); border-radius: 12px; padding: 6px 12px; }
   div.awards .awTitle { color: #f2b33d; font-size: 16px; text-align: center; margin-bottom: 2px; }
@@ -314,7 +324,7 @@
   @keyframes rot { 0%, 20% { transform: rotate(0); } 60%, 100% { transform: rotate(-90deg); } }
   @media (orientation: portrait) and (pointer: coarse) { #rotateHint { display: flex; } }
   #safeProbe { position: fixed; visibility: hidden; pointer-events: none; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
-  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } .ehrenbier, .endRow { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } .ebShelf { opacity: 1; } .ebSpot { display: none; } }
   /* ---------- Spieler am Gerät ---------- */
   #lobLocal { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 4px 0 2px; font-size: 16px; color: #d9c7a5; }
   #lobLocal.hidden { display: none; }
@@ -383,6 +393,18 @@
   .pname { font-size: 20px; color: #2b1a0e; text-align: center; }
   .pnum { font-size: 34px; color: rgba(43,26,14,0.7); }
   .prest { text-align: center; font-size: 16px; color: #d9c7a5; margin-bottom: 6px; }
+  /* ---------- Menü & Lobby (neu) ---------- */
+  .mcol { display: flex; flex-direction: column; gap: 8px; align-items: stretch; margin: 6px 0 2px; }
+  #menu .mcol button { margin: 0; font-size: 22px; padding: 8px 12px; display: block; white-space: nowrap; }
+  .orLine { font-size: 18px; color: #d9c7a5; margin: 0 0 6px; }
+  #lobSet .panel { width: 640px; }
+  #lobSet #lobRules { font-size: 22px; margin: 10px 0; }
+  .lobGo .gear { font-size: 30px; padding: 4px 16px; margin: 0; }
+  .aiModes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0; }
+  .aiModes button { margin: 0; font-size: 24px; padding: 10px 12px; }
+  #aiDlg .panel { width: 640px; }
+  .mem .nm[data-ren] { cursor: pointer; }
+  .mem .nm[data-ren]::after { content: ' ✎'; font-size: 0.7em; color: #f2b33d; }
 
 </style>
 </head>
@@ -396,23 +418,23 @@
     <div class="panel">
       <h1>Drunken Ant</h1>
       <div class="msub">Volley Bier</div>
-      <div class="nameLine">Dein Name <input type="text" id="myName" maxlength="12" autocomplete="off"><button class="dice" id="myDice" title="Neu würfeln">🎲</button></div>
       <div class="mbtns">
-        <button id="hostBtn">Spiel eröffnen</button>
-        <button id="joinBtn">Beitreten</button>
+        <button id="hostBtn">Spiel erstellen</button>
+        <button id="joinBtn">Spiel beitreten</button>
       </div>
-      <div class="mrow2">
-        <button id="soloBtn" class="small">Gegen die Computer-Ameise</button>
-        <button id="startBtn" class="small">Ein Handy, zwei Spieler</button>
+      <div class="mcol">
+        <button id="soloBtn" class="small">Gegen Ameisen-Bot</button>
+        <button id="startBtn" class="small">Lokaler Multiplayer</button>
       </div>
       <div class="mrow">
+        <button id="menuMusic" class="small">♪ Musik an</button>
         <button id="settingsBtn" class="small">⚙ Einstellungen</button>
-        <button id="helpBtn" class="small">? Hilfe</button>
         <button id="installBtn" class="small hidden">📲 Als App installieren</button>
       </div>
       <p class="help" id="menuTip"></p>
       <div id="verTag"></div>
-      <div class="hidden"><input type="radio" name="game" value="volley" checked><p id="helpText"></p></div>
+      <div class="hidden"><input type="radio" name="game" value="volley" checked><p id="helpText"></p>
+        <input type="text" id="myName" maxlength="12"><button id="myDice"></button><button id="helpBtn"></button></div>
 
     </div>
     <div id="moodBox">Kneipen-Stimmung<input type="range" id="moodSlider" min="0" max="10" value="3"></div>
@@ -595,8 +617,8 @@
           <div id="cOnline" class="hidden">
             <div class="ltitle">Raum-Code</div>
             <div class="bigCode" id="roomCode">····</div>
+            <div class="orLine">oder</div>
             <canvas id="roomQR" class="qr" width="300" height="300"></canvas>
-            <p class="help">Mitspieler scannen den QR-Code mit der Handy-Kamera<br>oder tippen in Drunken Ant auf „Beitreten“ und geben den Code ein.</p>
             <p class="help hidden" id="lanAddr"></p>
             <div class="mini"><button class="small hidden" id="shareBtn">📤 Einladung schicken</button><button class="small" id="goOffline">Ohne Internet verbinden</button></div>
           </div>
@@ -633,9 +655,8 @@
         <div class="lmembers">
           <div class="ltitle">Mitspieler <span class="cnt" id="lobCount"></span></div>
           <div id="lobList"></div>
-          <div id="lobLocal" class="hidden"><span class="ll">Hier am Gerät mitspielen:</span><button class="small" id="addWasd">+ ⌨️ WASD</button><button class="small" id="addArrows">+ ⌨️ Pfeiltasten</button><span class="padHint" id="padHint"></span></div>
-          <div id="lobRules"></div>
-          <div class="lobGo"><button id="lobStart" disabled>Prost! Anpfiff</button><button class="small hidden" id="cupBtn">🏆 Biermeisterschaft</button></div>
+          <div id="lobLocal" class="hidden"><span class="ll">Hinzufügen:</span><button class="small" id="addBot">+ 🤖 Bot</button><button class="small" id="addWasd">+ ⌨️ WASD</button><button class="small" id="addArrows">+ ⌨️ Pfeiltasten</button><span class="padHint" id="padHint"></span></div>
+          <div class="lobGo"><button class="small gear" id="lobGear" aria-label="Spieleinstellungen">⚙</button><button id="lobStart" disabled>Prost!</button><button class="small hidden" id="cupBtn">🏆 Turnierbaum</button></div>
           <p class="help" id="lobHint"></p>
         </div>
       </div>
@@ -718,13 +739,37 @@
     </div>
   </div>
 
+  <!-- ======== Lobby: Spieleinstellungen (Zahnrad) ======== -->
+  <div id="lobSet" class="overlay hidden">
+    <div class="panel">
+      <h2>⚙ Spieleinstellungen</h2>
+      <div id="lobRules"></div>
+      <button id="lobSetOk">Fertig</button>
+    </div>
+  </div>
+
+  <!-- ======== Gegen den Ameisen-Bot: Modus wählen ======== -->
+  <div id="aiDlg" class="overlay hidden">
+    <div class="panel">
+      <h2>Gegen den Ameisen-Bot</h2>
+      <p class="help">Welcher Modus?</p>
+      <div class="aiModes">
+        <button data-ai="normal">Standard</button>
+        <button data-ai="hot">🔥 Heiß und schnell</button>
+        <button data-ai="space">🪐 Out of Space</button>
+        <button data-ai="random">🎲 Random Random</button>
+      </div>
+      <button class="small" id="aiBack">Zurück</button>
+    </div>
+  </div>
+
   <!-- ======== Spieler am Gerät: Name ======== -->
   <div id="locDlg" class="overlay hidden">
     <div class="panel">
-      <h2>Neuer Spieler</h2>
+      <h2 id="locHead">Neuer Spieler</h2>
       <p class="help" id="locDev"></p>
       <input id="locName" type="text" maxlength="12" autocomplete="off">
-      <div class="mini"><button id="locGo">Mitspielen</button><button class="small" id="locBack">Abbrechen</button></div>
+      <div class="mini"><button class="small" id="locDice" aria-label="Namen würfeln">🎲</button><button id="locGo">Mitspielen</button><button class="small" id="locBack">Abbrechen</button></div>
     </div>
   </div>
 
@@ -936,7 +981,9 @@ const PLAYERS = [
 const PLAYER_ID = [PLAYERS[0], PLAYERS[1]];   // feste Identitäten: Spieler 1 (WASD) und Spieler 2
 function seatPlayers(swap) { PLAYERS[0] = PLAYER_ID[swap ? 1 : 0]; PLAYERS[1] = PLAYER_ID[swap ? 0 : 1]; }   // PLAYERS[i] = wer auf Seite i steht
 const ctrlOf = i => g && g.kind === 'volley' && g.swap ? 1 - i : i;   // welche Steuerung die Ameise auf Seite i hat
-const NAME_POOL = ['Fritz', 'Jamal', 'Henriette', 'Bogdan', 'Malte', 'Hakan', 'Hinnerk', 'Bernd', 'Sören', 'Marianne', 'Pablo', 'Hille'];
+// Alle Texte (Sprüche, Namen, Ehrenbiere) kommen aus data/*.txt – siehe apply_texts.py
+const TEXTS = /*TEXTS*/{"ant": ["Heute prügeln wir uns alle Latten vom Zaun!", "Zeit, den Kranplatz nachzuverdichten!", "Gleich tret ich mir die eigene Laterne aus!", "Komm, wir biebern uns einen in den Damm!", "Ich kugel mir gleich den Arsch aus!", "Zehn Gimlis hinter den Bergfried schmieden!", "Ich ficht mir einen hinter die Buche!", "Erstmal die Fliesen verfugen!", "Heute orgeln wir uns achtarmig einen rein!", "Die Rinne muss verzinkt werden!", "Ab mit dem Vollkornsprudel ins Feinkostgewölbe!", "Ich verbieg mir richtig den Propeller!", "Mal gucken, ob der Hals dicht ist!", "Mit der Zwinge den Motor aushebeln!", "Lass mal die Luft aus den Gläsern!", "Spaßgranaten in die Leber mörsern!", "Ich löt mir den Helm zu!", "Ich orgel mir einen in die Sakristei!", "Erstmal den Helm lackieren!", "Gemeinschaftlich die Ziege blind machen!", "Zeit, die Rüstung einzufetten!", "Heute hängen wir uns amtlich einen um!", "Maschinenraum fluten!", "Ich knet mir einen in den Turban!", "Erstmal den Hals desinfizieren!", "Uff – ich hatte einen Getränkeunfall!", "Ich föhn mir einen ins Toupet!", "Einen hinter die Rüstung römern!", "Krawallbrause hinter die Fresspappe kippen!", "Ich lass mir ne Nierenspülung machen!", "Heute hau ich mir ordentlich die Jacke voll!", "Zeit, die Festplatte zu formatieren!", "Ordentlich einen reinlöten!", "Hopfen und Malz – wiedergefunden!", "Einen in den Pansen köchern!", "Mal wieder geschmeidig untern Zapfhahn legen!", "Einen in den Turbo laden!", "Ich bügel mir einen aufs Brett!", "Den Kamin voll holzen!", "Ich tu was für die Figur!", "Die Schleimhäute vor Corona schützen!", "Das Vaterland mit Stolz erfüllen!", "Zeit für den wöchentlichen Ölwechsel!", "Ich sorg fürs Alter vor!"], "ant_drunk": ["Isch bin gar nisch betrunken!", "Wer hat das Netz verschoben?", "Ihr seid alle meine Freunde!", "Sechs Beine, null Plan!", "Noch eins, Gerd!", "Der Krug guckt misch an!", "Ich lieb dich, Maßkrug!", "Alles dreht sich so schön!", "Prooost!", "Hab isch schon gesagt, dass ich dich mag?"], "hans": ["Laboe is fällich!", "Ostufer, Alter!", "Herr Fugbaum hat Hunger!", "Wir sind die Kneipenterroristen!", "Die Tigers könn' einpacken!", "Noch'n Lütt un Lütt?", "Moin! Watt kiekst du so?", "Ab nach Gaarden, Jungs!", "Kieler Woche is jeden Tag!", "Ich bin der Chef vonne Förde!", "Einmal Ostufer, immer Ostufer!"], "hans_hit": ["Ey! Watt soll dat?", "Aua, mien Flügel!", "Laboe is fällich!"], "ernst_kommt": ["Na, was macht ihr da?", "Ich guck nur mal...", "Bier am helllichten Tag?!"], "ernst_wurf": ["Mit Bier werfen?! Unerhört!", "Lebensmittel! Tsss!"], "ernst_aus": ["Tsss... Bierverschwendung!", "Das gute Bier!", "Also wirklich..."], "ernst_punkt": ["Das war doch Aus!", "Ich will den Schiri sprechen!", "Also wirklich..."], "ernst_regel": ["Regelverstoß! Unerhört!"], "ernst_olles": ["Pfui Deibel!"], "ernst_disco": ["Na gut... EIN Tänzchen!"], "ernst_lallt": ["Isch... hicks... will den Schiri!", "Dasch war Ausch!", "Prooooscht!", "Wo bin isch?", "Noch eins... hicks!"], "names": ["Fritz", "Jamal", "Henriette", "Bogdan", "Malte", "Hakan", "Hinnerk", "Bernd", "Sören", "Marianne", "Pablo", "Hille", "Herr Fugbaum", "Jacke", "Bolle", "Kalle", "Atze", "Hotte", "Kuddel", "Fiete", "Hein", "Klaas", "Momme", "Piet", "Jürn", "Iro", "Pogo", "Kippe", "Krümel", "Schrotti", "Pommes", "Lumpi", "Mampe", "Sid", "Schorsch", "Dosen-Dieter", "Nieten-Uwe", "Bierbart", "Zappel", "Knolle"], "awards": {"connaisseur": {"title": "Bierchen-Connaisseur", "txt": "Masse statt Klasse."}, "fehlwurf": {"title": "Goldener Fehlwurf", "txt": "Nicht mal aus Versehen."}, "frieden": {"title": "Friedensnobelbier", "txt": "Gandhi wäre stolz."}, "sniper": {"title": "Scharfschütze", "txt": "Mitleid? Nie gehört."}, "punchingball": {"title": "Punchingball", "txt": "Zieht Bierchen magisch an."}, "krugsniper": {"title": "Krug-Sniper", "txt": "Ziel verfehlt, Krug getroffen."}, "knopf": {"title": "Knopfzerstörer", "txt": "Die Tasten haben Angst."}, "hicks": {"title": "Hicks-Hopser", "txt": "Schluckauf als Lebensstil."}, "flummi": {"title": "Flummi des Abends", "txt": "Der Rasen braucht Urlaub."}, "sprungmuffel": {"title": "Sprungmuffel", "txt": "Schwerkraft ist sein Freund."}, "vielflieger": {"title": "Vielflieger", "txt": "Bodenhaftung wird überbewertet."}, "statue": {"title": "Lebende Statue", "txt": "Bewegung ist für Anfänger."}, "marathon": {"title": "Marathon-Ameise", "txt": "Effizient? Nö."}, "couch": {"title": "Goldene Couch", "txt": "Der Krug kommt schon von allein."}, "nitro": {"title": "Nitro-Junkie", "txt": "Tempolimit? Nur ein Vorschlag."}, "streichler": {"title": "Krug-Streichler", "txt": "Hauptsache mal angefasst."}, "kuschler": {"title": "Giraffen-Kuschler", "txt": "Sie hat jetzt blaue Flecken."}, "deckenmaler": {"title": "Deckenmaler", "txt": "Kennt jedes Blatt beim Namen."}, "bande": {"title": "Bandenspieler", "txt": "Hätte Billard spielen sollen."}, "kutscher": {"title": "Bierkutscher", "txt": "Taxi Bierkopf, steigen Sie ein."}, "ass": {"title": "Ass im Ärmel", "txt": "Aufschlag, Punkt, Prost."}, "kurz": {"title": "Kurzer Prozess", "txt": "Der Gegner hat's kaum gemerkt."}, "serie": {"title": "Serientäter", "txt": "Einfach nicht aufzuhalten."}, "comeback": {"title": "Totgesagte trinken länger", "txt": "Comeback des Jahres."}, "knapp": {"title": "Knapp daneben", "txt": "Ist leider auch vorbei."}, "fabrikant": {"title": "Olles-Bier-Fabrikant", "txt": "Das Gesundheitsamt ist informiert."}, "fluesterer": {"title": "Giraffenflüsterer", "txt": "Sie sagt: BÖÖÖRP."}, "bernd": {"title": "Jünger von Bernd", "txt": "Heiß und schnell. Normal."}, "durst": {"title": "Durstigste Ameise", "txt": "Prost, Mahlzeit."}, "fahrdienst": {"title": "Fahrdienst", "txt": "Fährt die anderen heim."}, "treu": {"title": "Treue Seele", "txt": "Immer am Krug. Immer."}}}/*/TEXTS*/;
+const NAME_POOL = TEXTS.names;
 const rollNames = () => {   // zwei verschiedene Namen würfeln
   const rnd = arr => arr[Math.floor(Math.random() * arr.length)], a = rnd(NAME_POOL);
   return [a, rnd(NAME_POOL.filter(n => n !== a))];
@@ -944,30 +991,9 @@ const rollNames = () => {   // zwei verschiedene Namen würfeln
 const DEFAULT_NAMES = rollNames();
 PLAYERS[0].name = DEFAULT_NAMES[0]; PLAYERS[1].name = DEFAULT_NAMES[1];
 // Trinksprüche – die Ameisen hauen sie raus, Gerd im Menü auch
-const SPRUECHE = ['Heute prügeln wir uns alle Latten vom Zaun!', 'Zeit, den Kranplatz nachzuverdichten!',
-  'Gleich tret ich mir die eigene Laterne aus!', 'Komm, wir biebern uns einen in den Damm!', 'Ich kugel mir gleich den Arsch aus!',
-  'Zehn Gimlis hinter den Bergfried schmieden!', 'Ich ficht mir einen hinter die Buche!', 'Erstmal die Fliesen verfugen!',
-  'Heute orgeln wir uns achtarmig einen rein!', 'Die Rinne muss verzinkt werden!', 'Ab mit dem Vollkornsprudel ins Feinkostgewölbe!',
-  'Ich verbieg mir richtig den Propeller!', 'Mal gucken, ob der Hals dicht ist!', 'Mit der Zwinge den Motor aushebeln!',
-  'Lass mal die Luft aus den Gläsern!', 'Spaßgranaten in die Leber mörsern!', 'Ich löt mir den Helm zu!',
-  'Ich orgel mir einen in die Sakristei!', 'Erstmal den Helm lackieren!', 'Gemeinschaftlich die Ziege blind machen!',
-  'Zeit, die Rüstung einzufetten!', 'Heute hängen wir uns amtlich einen um!', 'Maschinenraum fluten!',
-  'Ich knet mir einen in den Turban!', 'Erstmal den Hals desinfizieren!', 'Uff – ich hatte einen Getränkeunfall!',
-  'Ich föhn mir einen ins Toupet!', 'Einen hinter die Rüstung römern!', 'Krawallbrause hinter die Fresspappe kippen!',
-  'Ich lass mir ne Nierenspülung machen!', 'Heute hau ich mir ordentlich die Jacke voll!', 'Zeit, die Festplatte zu formatieren!',
-  'Ordentlich einen reinlöten!', 'Hopfen und Malz – wiedergefunden!', 'Einen in den Pansen köchern!',
-  'Mal wieder geschmeidig untern Zapfhahn legen!', 'Einen in den Turbo laden!', 'Ich bügel mir einen aufs Brett!',
-  'Den Kamin voll holzen!', 'Ich tu was für die Figur!',
-  'Die Schleimhäute vor Corona schützen!', 'Das Vaterland mit Stolz erfüllen!', 'Zeit für den wöchentlichen Ölwechsel!',
-  'Ich sorg fürs Alter vor!'];
-const ANT_LINES = ['Isch bin gar nisch betrunken!', 'Wer hat das Netz verschoben?', 'Ihr seid alle meine Freunde!',
-  'Sechs Beine, null Plan!', 'Noch eins, Gerd!', 'Der Krug guckt misch an!', 'Ich lieb dich, Maßkrug!',
-  'Alles dreht sich so schön!', 'Prooost!', 'Hab isch schon gesagt, dass ich dich mag?'];
+const SPRUECHE = TEXTS.ant, ANT_LINES = TEXTS.ant_drunk;
 // Hans-Heinrich: Sprüche im Stil der Kieler Kneipenterroristen ("Youth Wars", 1991)
-const KIEL_LINES = ['Laboe is fällich!', 'Ostufer, Alter!', 'Herr Fugbaum hat Hunger!',
-  'Wir sind die Kneipenterroristen!', "Die Tigers könn' einpacken!", "Noch'n Lütt un Lütt?",
-  'Moin! Watt kiekst du so?', 'Ab nach Gaarden, Jungs!', 'Kieler Woche is jeden Tag!',
-  'Ich bin der Chef vonne Förde!', 'Einmal Ostufer, immer Ostufer!'];
+const KIEL_LINES = TEXTS.hans;
 let GERD_X = NET_X;        // Gerd steht in der Mitte und ist selbst das Netz
 
 // =====================================================================
@@ -1307,8 +1333,9 @@ const giraffeHeadY = () => NET_TOP - GROUND + 45;
 // Haltung der Giraffe: groovt im Takt der Musik (Stärke g.dance, beim Einschenken pausiert sie geschmeidig)
 function giraffePose(t) {
   const amp = g && g.dance ? g.dance : 0, bt = beat(), ph = ((bt.n % 2) + bt.ph) * Math.PI, s = Math.sin(ph);
-  return {hx: Math.sin(t * 1.3) * 2.5 * (1 - amp) + amp * 13 * s, bend: -amp * 9 * s,
-    bob: -amp * 4 * Math.abs(Math.sin(ph)), rot: amp * 0.12 * Math.sin(ph + 0.6)};
+  const sw = g && g.sway ? g.sway * (1 - amp) : 0, sp = g && g.swayPh ? g.swayPh : 0, q = Math.sin(sp);
+  return {hx: Math.sin(t * 1.3) * 2.5 * (1 - amp) + amp * 13 * s + sw * 8 * q, bend: -amp * 9 * s - sw * 5 * q,
+    bob: -amp * 4 * Math.abs(Math.sin(ph)) - sw * 1.5 * Math.abs(q), rot: amp * 0.12 * Math.sin(ph + 0.6) + sw * 0.07 * Math.sin(sp + 0.6)};
 }
 const giraffeSway = t => giraffePose(t).hx;
 
@@ -1499,14 +1526,15 @@ const flipEase = u => { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); };
 const flipAngle = T => Math.PI * (0.3 + 0.7 * flipEase((T - FLIP.arrive) / (FLIP.land - FLIP.arrive)));
 function drawFlipBottle(f) {
   const T = f.t, sd = f.side === 0 ? -1 : 1, cx = cardX(f.side) + FLIPBOARD.CW / 2, gy = FLIPBOARD.top + 22;
-  const P0 = {x: cx + sd * 430, y: 260}, P2 = {x: cx - sd * 560, y: -90};
+  const P0 = {x: f.hx ?? cx + sd * 430, y: (f.hy ?? 233) - 27};   // von seinem Platz los – und wieder dorthin zurück
   let x, y, vx;
   if (T < FLIP.arrive) {   // im Sturzflug heran
     const u = T / FLIP.arrive, e = 1 - (1 - u) ** 2;
-    x = lerp(P0.x, cx, e); y = lerp(P0.y, gy, e) - Math.sin(e * Math.PI) * 40; vx = -sd;
-  } else {                 // kurz an der Kante zupfen, dann weiter
-    const u = clamp((T - FLIP.arrive - 0.15) / (FLIP.end - FLIP.arrive - 0.15), 0, 1), e = u * u;
-    x = lerp(cx, P2.x, e); y = lerp(gy, P2.y, e) - (T - FLIP.arrive < 0.15 ? Math.sin((T - FLIP.arrive) / 0.15 * Math.PI) * 10 : 0); vx = -sd;
+    x = lerp(P0.x, cx, e); y = lerp(P0.y, gy, e) - Math.sin(e * Math.PI) * 40; vx = Math.sign(cx - P0.x) || -sd;
+  } else {                 // kurz an der Kante zupfen, dann zurück an den alten Platz
+    const u = clamp((T - FLIP.arrive - 0.15) / (FLIP.end - FLIP.arrive - 0.15), 0, 1), e = u * u * (3 - 2 * u);
+    x = lerp(cx, P0.x, e); y = lerp(gy, P0.y, e) - Math.sin(e * Math.PI) * 50 - (T - FLIP.arrive < 0.15 ? Math.sin((T - FLIP.arrive) / 0.15 * Math.PI) * 10 : 0);
+    vx = Math.sign(P0.x - cx) || sd;
   }
   const flap = Math.sin(g.time * 34);
   drawSprite(IMG.hans, x, y + 27, 54, vx * 0.25, (vx > 0 ? 1 : -1) * (1 - flap * 0.06), 1 + flap * 0.1);
@@ -2169,105 +2197,125 @@ function statsTable(stats, names, title) {
   return `<table class="stats"><caption>${title}</caption><tr><td class="nm">${names[0]}</td><th></th><td class="nm">${names[1]}</td></tr>${rows}</table>`;
 }
 // Siegerehrung: die auffälligsten (gern auch spammigsten) Werte werden mit einem Ehrenbier gekürt.
-// Jede Ehrung: Titel, Wert und ein kurzer, knackiger Spruch.
+// Titel und Sprüche stehen in data/Ehrenbiere.txt (TEXTS.awards); was dort RAUS ist, gibt es nicht.
 function computeAwards(stats, score = [0, 0]) {
   const A = [], v = (i, k) => stats[i][k] || 0, m1 = x => fmtNum(x, 1), s0 = x => Math.round(x) + ' s';
   const best = k => { const a = v(0, k), b = v(1, k); return a === b ? null : a > b ? 0 : 1; };
-  const add = (score, who, title, val, txt) => A.push({score, who, title, val, txt});
+  const add = (sc, who, key, val) => { const T = TEXTS.awards[key]; if (T) A.push({score: sc, who, key, title: T.title, val, txt: T.txt}); };
   const both = f => [0, 1].forEach(f);
   let i;
-  // --- Lecker Bierchen
   if ((i = best('throws')) !== null && v(i, 'throws') >= 3) {
-    const th = v(i, 'throws'), pct = Math.round(v(i, 'throwHits') / th * 100);
-    add(th * 2, i, 'Bierchen-Connaisseur', `${th} Würfe, ${pct} % Treffer`, pct < 30 ? 'Masse statt Klasse.' : 'Leider auch noch gut.');
-    if (th >= 5 && v(i, 'throwHits') === 0) add(th * 2 + 4, i, 'Goldener Fehlwurf', `${th} Würfe, 0 Treffer`, 'Nicht mal aus Versehen.');
+    const th = v(i, 'throws');
+    if (th >= 5 && v(i, 'throwHits') === 0 && TEXTS.awards.fehlwurf) add(th * 2 + 4, i, 'fehlwurf', `${th} Würfe, 0 Treffer`);
+    else add(th * 2, i, 'connaisseur', `${th} Würfe, ${Math.round(v(i, 'throwHits') / th * 100)} % Treffer`);
   }
-  both(k => { if (v(k, 'throws') === 0 && v(1 - k, 'throws') >= 5) add(8, k, 'Friedensnobelbier', '0 Würfe', 'Gandhi wäre stolz.'); });
-  if ((i = best('throwHits')) !== null && v(i, 'throwHits') >= 3 && v(i, 'throwHits') / Math.max(1, v(i, 'throws')) >= 0.5)
-    add(9, i, 'Scharfschütze', `${v(i, 'throwHits')} Volltreffer`, 'Mitleid? Nie gehört.');
-  if ((i = best('ko')) !== null && v(i, 'ko') >= 3) add(v(i, 'ko') * 2.5, i, 'Punchingball', `${v(i, 'ko')}× getroffen`, 'Zieht Bierchen magisch an.');
-  if ((i = best('mugHits')) !== null && v(i, 'mugHits') >= 3) add(v(i, 'mugHits') * 2, i, 'Krug-Sniper', `${v(i, 'mugHits')}× den Krug`, 'Ziel verfehlt, Krug getroffen.');
-  // --- Bewegung
-  if ((i = best('keys')) !== null && v(i, 'keys') >= 30 && v(i, 'keys') > 1.1 * v(1 - i, 'keys'))
-    add(v(i, 'keys') / 15, i, 'Knopfzerstörer', `${v(i, 'keys')} Tastendrücke`, 'Die Tasten haben Angst.');
-  if ((i = best('hicks')) !== null && v(i, 'hicks') >= 5) add(v(i, 'hicks'), i, 'Hicks-Hopser', `${v(i, 'hicks')} Hicks-Sprünge`, 'Schluckauf als Lebensstil.');
-  if ((i = best('jumps')) !== null && v(i, 'jumps') >= 15) add(v(i, 'jumps') / 2, i, 'Flummi des Abends', `${v(i, 'jumps')} Sprünge`, 'Der Rasen braucht Urlaub.');
-  both(k => { if (v(k, 'jumps') <= 2 && v(1 - k, 'jumps') >= 10) add(7, k, 'Sprungmuffel', `${v(k, 'jumps')} Sprünge`, 'Schwerkraft ist sein Freund.'); });
-  if ((i = best('air')) !== null && v(i, 'air') >= 12) add(v(i, 'air') / 2, i, 'Vielflieger', `${s0(v(i, 'air'))} in der Luft`, 'Bodenhaftung wird überbewertet.');
-  if ((i = best('still')) !== null && v(i, 'still') >= 25 && v(i, 'still') > 1.5 * v(1 - i, 'still'))
-    add(v(i, 'still') / 4, i, 'Lebende Statue', `${s0(v(i, 'still'))} rumgestanden`, 'Bewegung ist für Anfänger.');
+  both(k => { if (v(k, 'throws') === 0 && v(1 - k, 'throws') >= 5) add(8, k, 'frieden', '0 Würfe'); });
+  if ((i = best('throwHits')) !== null && v(i, 'throwHits') >= 3 && v(i, 'throwHits') / Math.max(1, v(i, 'throws')) >= 0.5) add(9, i, 'sniper', `${v(i, 'throwHits')} Volltreffer`);
+  if ((i = best('ko')) !== null && v(i, 'ko') >= 3) add(v(i, 'ko') * 2.5, i, 'punchingball', `${v(i, 'ko')}× getroffen`);
+  if ((i = best('mugHits')) !== null && v(i, 'mugHits') >= 3) add(v(i, 'mugHits') * 2, i, 'krugsniper', `${v(i, 'mugHits')}× den Krug`);
+  if ((i = best('keys')) !== null && v(i, 'keys') >= 30 && v(i, 'keys') > 1.1 * v(1 - i, 'keys')) add(v(i, 'keys') / 15, i, 'knopf', `${v(i, 'keys')} Tastendrücke`);
+  if ((i = best('hicks')) !== null && v(i, 'hicks') >= 5) add(v(i, 'hicks'), i, 'hicks', `${v(i, 'hicks')} Hicks-Sprünge`);
+  if ((i = best('jumps')) !== null && v(i, 'jumps') >= 15) add(v(i, 'jumps') / 2, i, 'flummi', `${v(i, 'jumps')} Sprünge`);
+  both(k => { if (v(k, 'jumps') <= 2 && v(1 - k, 'jumps') >= 10) add(7, k, 'sprungmuffel', `${v(k, 'jumps')} Sprünge`); });
+  if ((i = best('air')) !== null && v(i, 'air') >= 12) add(v(i, 'air') / 2, i, 'vielflieger', `${s0(v(i, 'air'))} in der Luft`);
+  if ((i = best('still')) !== null && v(i, 'still') >= 25 && v(i, 'still') > 1.5 * v(1 - i, 'still')) add(v(i, 'still') / 4, i, 'statue', `${s0(v(i, 'still'))} rumgestanden`);
   if ((i = best('meters')) !== null && v(i, 'meters') >= 20) {
-    add(v(i, 'meters') / 5, i, 'Marathon-Ameise', `${m1(v(i, 'meters'))} m`, `${m1(v(i, 'meters') / Math.max(1, v(i, 'touches')))} m pro Kontakt. Effizient? Nö.`);
-    if (v(1 - i, 'meters') < 0.45 * v(i, 'meters')) add(7, 1 - i, 'Goldene Couch', `${m1(v(1 - i, 'meters'))} m`, 'Der Krug kommt schon von allein.');
+    add(v(i, 'meters') / 5, i, 'marathon', `${m1(v(i, 'meters'))} m gelaufen`);
+    if (v(1 - i, 'meters') < 0.45 * v(i, 'meters')) add(7, 1 - i, 'couch', `${m1(v(1 - i, 'meters'))} m`);
   }
-  if ((i = best('sprint')) !== null && v(i, 'sprint') >= 10) add(v(i, 'sprint') / 3, i, 'Nitro-Junkie', `${m1(v(i, 'sprint'))} m Sprint`, 'Tempolimit? Nur ein Vorschlag.');
-  // --- Krug
-  both(k => {
-    const t = v(k, 'touches'), p = v(k, 'passes');
-    if (t >= 8 && p / t < 0.35) add(t / 2, k, 'Krug-Streichler', `${t} Kontakte, ${p}× rüber`, 'Hauptsache mal angefasst.');
-  });
-  if ((i = best('netHits')) !== null && v(i, 'netHits') >= 3) add(v(i, 'netHits') * 2, i, 'Giraffen-Kuschler', `${v(i, 'netHits')}× an die Giraffe`, 'Sie hat jetzt blaue Flecken.');
-  if ((i = best('ceil')) !== null && v(i, 'ceil') >= 3) add(v(i, 'ceil') * 2, i, 'Deckenmaler', `${v(i, 'ceil')}× in die Blätter`, 'Kennt jedes Blatt beim Namen.');
-  if ((i = best('wall')) !== null && v(i, 'wall') >= 3) add(v(i, 'wall') * 2, i, 'Bandenspieler', `${v(i, 'wall')}× an die Wand`, 'Hätte Billard spielen sollen.');
-  if ((i = best('carry')) !== null && v(i, 'carry') >= 2.5) add(v(i, 'carry') * 3, i, 'Bierkutscher', `${m1(v(i, 'carry'))} s Bier gefahren`, 'Taxi Bierkopf, steigen Sie ein.');
-  if ((i = best('aces')) !== null && v(i, 'aces') >= 2) add(v(i, 'aces') * 4, i, 'Ass im Ärmel', `${v(i, 'aces')} direkte Punkte`, 'Aufschlag, Punkt, Prost.');
-  // --- Spielverlauf
-  both(k => { if (v(k, 'points') >= 5 && v(1 - k, 'points') <= 3) add(10, k, 'Kurzer Prozess', `${v(k, 'points')}:${v(1 - k, 'points')}`, 'Der Gegner hat\'s kaum gemerkt.'); });
-  if ((i = best('streak')) !== null && v(i, 'streak') >= 5) add(v(i, 'streak') * 2, i, 'Serientäter', `${v(i, 'streak')} Punkte am Stück`, 'Einfach nicht aufzuhalten.');
+  if ((i = best('sprint')) !== null && v(i, 'sprint') >= 10) add(v(i, 'sprint') / 3, i, 'nitro', `${m1(v(i, 'sprint'))} m Sprint`);
+  both(k => { const t = v(k, 'touches'), p = v(k, 'passes'); if (t >= 8 && p / t < 0.35) add(t / 2, k, 'streichler', `${t} Kontakte, ${p}× rüber`); });
+  if ((i = best('netHits')) !== null && v(i, 'netHits') >= 3) add(v(i, 'netHits') * 2, i, 'kuschler', `${v(i, 'netHits')}× an die Giraffe`);
+  if ((i = best('ceil')) !== null && v(i, 'ceil') >= 3) add(v(i, 'ceil') * 2, i, 'deckenmaler', `${v(i, 'ceil')}× in die Blätter`);
+  if ((i = best('wall')) !== null && v(i, 'wall') >= 3) add(v(i, 'wall') * 2, i, 'bande', `${v(i, 'wall')}× an die Wand`);
+  if ((i = best('carry')) !== null && v(i, 'carry') >= 2.5) add(v(i, 'carry') * 3, i, 'kutscher', `${m1(v(i, 'carry'))} s Bier gefahren`);
+  if ((i = best('aces')) !== null && v(i, 'aces') >= 2) add(v(i, 'aces') * 4, i, 'ass', `${v(i, 'aces')} direkte Punkte`);
+  both(k => { if (v(k, 'points') >= 5 && v(1 - k, 'points') <= 3) add(10, k, 'kurz', `${v(k, 'points')}:${v(1 - k, 'points')}`); });
+  if ((i = best('streak')) !== null && v(i, 'streak') >= 5) add(v(i, 'streak') * 2, i, 'serie', `${v(i, 'streak')} Punkte am Stück`);
   const w = score[0] === score[1] ? null : score[0] > score[1] ? 0 : 1;
   if (w !== null) {
-    if (v(w, 'behind') >= 4) add(14, w, 'Totgesagte trinken länger', `nach ${v(w, 'behind')} Punkten Rückstand`, 'Comeback des Jahres.');
-    if (score[w] - score[1 - w] <= 2 && score[1 - w] >= 5) add(9, 1 - w, 'Knapp daneben', `${score[1 - w]}:${score[w]}`, 'Ist leider auch vorbei.');
+    if (v(w, 'behind') >= 4) add(14, w, 'comeback', `nach ${v(w, 'behind')} Punkten Rückstand`);
+    if (score[w] - score[1 - w] <= 2 && score[1 - w] >= 5) add(9, 1 - w, 'knapp', `${score[1 - w]}:${score[w]}`);
   }
-  if ((i = best('stale')) !== null && v(i, 'stale') >= 2) add(v(i, 'stale') * 3, i, 'Olles-Bier-Fabrikant', `${v(i, 'stale')}× vergammelt`, 'Das Gesundheitsamt ist informiert.');
-  if ((i = best('fed')) !== null && v(i, 'fed') >= 1) add(v(i, 'fed') * 4, i, 'Giraffenflüsterer', `${v(i, 'fed')}× gefüttert`, 'Sie sagt: BÖÖÖRP.');
-  if ((i = best('knauer')) !== null && v(i, 'knauer') >= 1) add(v(i, 'knauer') * 4, i, 'Jünger von Bernd', `${v(i, 'knauer')}× Knauer`, 'Heiß und schnell. Normal.');
+  if ((i = best('stale')) !== null && v(i, 'stale') >= 2) add(v(i, 'stale') * 3, i, 'fabrikant', `${v(i, 'stale')}× vergammelt`);
+  if ((i = best('fed')) !== null && v(i, 'fed') >= 1) add(v(i, 'fed') * 4, i, 'fluesterer', `${v(i, 'fed')}× gefüttert`);
+  if ((i = best('knauer')) !== null && v(i, 'knauer') >= 1) add(v(i, 'knauer') * 4, i, 'bernd', `${v(i, 'knauer')}× Knauer`);
   if ((i = best('beers')) !== null && v(i, 'beers') > 0) {
-    add(3, i, 'Durstigste Ameise', `${fmtNum(v(i, 'beers'), 2)} L`, 'Prost, Mahlzeit.');
-    if (v(1 - i, 'beers') < 0.6 * v(i, 'beers')) add(4, 1 - i, 'Fahrdienst', `nur ${fmtNum(v(1 - i, 'beers'), 2)} L`, 'Fährt die anderen heim.');
+    add(3, i, 'durst', `${fmtNum(v(i, 'beers'), 2)} L`);
+    if (v(1 - i, 'beers') < 0.6 * v(i, 'beers')) add(4, 1 - i, 'fahrdienst', `nur ${fmtNum(v(1 - i, 'beers'), 2)} L`);
   }
-  if ((i = best('touches')) !== null && v(i, 'touches') > 0) add(2, i, 'Treue Seele', `${v(i, 'touches')} Kontakte`, 'Immer am Krug. Immer.');
+  if ((i = best('touches')) !== null && v(i, 'touches') > 0) add(2, i, 'treu', `${v(i, 'touches')} Kontakte`);
   A.sort((p, q) => q.score - p.score);
-  const seen = new Set();   // jeder Titel nur einmal
-  return A.filter(a => !seen.has(a.title) && seen.add(a.title));
+  const seen = new Set();
+  return A.filter(a => !seen.has(a.key) && seen.add(a.key));
 }
-// Für die Zeremonie: bis zu 4 Ehrenbiere, jede Ameise kriegt mindestens eins (falls es eins für sie gibt)
+// Für die Zeremonie: genau 3 Ehrenbiere (falls es so viele gibt), jede Ameise kriegt mindestens eins
 function pickAwards(stats, score) {
   const A = computeAwards(stats, score), out = [];
   for (const k of [0, 1]) { const a = A.find(x => x.who === k); if (a) out.push(a); }
-  for (const a of A) { if (out.length >= 4) break; if (!out.includes(a)) out.push(a); }
-  return out.sort((p, q) => q.score - p.score);
+  for (const a of A) { if (out.length >= 3) break; if (!out.includes(a)) out.push(a); }
+  return out.slice(0, 3).sort((p, q) => q.score - p.score);
 }
-// Ein Ehrenbier: Flasche mit Kronkorken, Etikett und einer Schleife als Medaille am Hals – darunter groß der Titel
-function ehrenbierHtml(a, rank, names) {
-  const medal = ['#f2c14e', '#d4d4d4', '#d08a4a', '#9fb6bf'][rank] || '#9fb6bf', col = PLAYERS[a.who].band;
-  return `<div class="ehrenbier" style="animation-delay:${0.6 + rank * 1.1}s">
-    <svg viewBox="0 0 120 220" class="ebBottle">
+// Piktogramme fürs Etikett (Mitte bei 0,0, etwa 44 × 44)
+const AWARD_ICONS = {
+  connaisseur: '<path d="M-14 6 l12-12 v-4 h5 v4 l4 4 l-12 12 z" fill="#7a3e12" stroke="#3b1e08" stroke-width="2"/><path d="M-6-14 h-14 M-8-8 h-16 M-12-2 h-10" stroke="#e8772e" stroke-width="3" stroke-linecap="round"/>',
+  fehlwurf: '<circle r="14" fill="#fff" stroke="#c4462a" stroke-width="3"/><circle r="8" fill="none" stroke="#c4462a" stroke-width="3"/><circle r="2.5" fill="#c4462a"/><path d="M8 -20 l14 6 M12 -14 l12 4" stroke="#7a3e12" stroke-width="4" stroke-linecap="round"/>',
+  frieden: '<path d="M-16 4 q6-14 18-10 q8-10 14-6 q-4 2-6 6 q8 4 6 12 q-10 2-18-4 q-8 6-14 2z" fill="#fff" stroke="#6b5a40" stroke-width="2"/><path d="M14 -8 l6 -4" stroke="#5a7a2a" stroke-width="3"/>',
+  sniper: '<circle r="14" fill="none" stroke="#3b2412" stroke-width="3"/><path d="M0-20 v12 M0 8 v12 M-20 0 h12 M8 0 h12" stroke="#3b2412" stroke-width="3"/><circle r="3" fill="#c4462a"/>',
+  punchingball: '<circle r="11" fill="#5a3418"/><circle cx="-4" cy="-2" r="3" fill="#fff"/><circle cx="4" cy="-2" r="3" fill="#fff"/><path d="M-18-16 l3 5 5-3-3 5 5 3-6 0 0 6-3-5" fill="#f2c14e"/><path d="M14-18 l2 4 4-2-2 4 4 2-5 0 0 5-2-4" fill="#f2c14e"/>',
+  krugsniper: '<rect x="-12" y="-10" width="18" height="22" rx="3" fill="#f2c14e" stroke="#7a5a10" stroke-width="2"/><path d="M6-6 q8 0 8 7 q0 7-8 7" fill="none" stroke="#7a5a10" stroke-width="3"/><path d="M-4-20 l3 6 6-2-4 5 5 4-7 0" fill="#c4462a"/>',
+  knopf: '<rect x="-16" y="-14" width="32" height="28" rx="5" fill="#e8e0d0" stroke="#3b2412" stroke-width="3"/><path d="M-6-14 l4 9-5 6 3 13 M8-14 l-3 8 5 5" stroke="#3b2412" stroke-width="2" fill="none"/>',
+  hicks: '<path d="M-18-14 h36 v20 h-20 l-8 8 v-8 h-8z" fill="#fff" stroke="#3b2412" stroke-width="2.5"/><text y="1" text-anchor="middle" font-size="11" font-family="Verdana" font-weight="bold" fill="#3b2412">hicks</text>',
+  flummi: '<path d="M-10 14 l20-5 -20-5 20-5 -20-5" fill="none" stroke="#3b2412" stroke-width="3" stroke-linejoin="round"/><path d="M0-6 v-16 M-6-16 l6-6 6 6" stroke="#c4462a" stroke-width="3" fill="none" stroke-linecap="round"/>',
+  sprungmuffel: '<path d="M-14 16 l5-22 h18 l5 22z" fill="#3b2412"/><circle cy="-10" r="5" fill="none" stroke="#3b2412" stroke-width="3"/><text y="10" text-anchor="middle" font-size="12" font-family="Verdana" font-weight="bold" fill="#fff3d6">kg</text>',
+  vielflieger: '<path d="M0 4 q-10-20-22-14 q6 2 4 8 q-6 0-6 6 q8 2 24 0z M0 4 q10-20 22-14 q-6 2-4 8 q6 0 6 6 q-8 2-24 0z" fill="#fff" stroke="#6b5a40" stroke-width="2"/>',
+  statue: '<rect x="-14" y="8" width="28" height="9" fill="#9a9a9a" stroke="#555" stroke-width="2"/><circle cy="-14" r="5" fill="#b8b8b8" stroke="#555" stroke-width="2"/><path d="M-6 8 v-16 h12 v16" fill="#b8b8b8" stroke="#555" stroke-width="2"/>',
+  marathon: '<ellipse cx="-8" cy="6" rx="5" ry="8" fill="#3b2412"/><ellipse cx="8" cy="-8" rx="5" ry="8" fill="#3b2412"/><circle cx="-8" cy="-5" r="2" fill="#3b2412"/><circle cx="8" cy="-19" r="2" fill="#3b2412"/>',
+  couch: '<rect x="-18" y="-4" width="36" height="12" rx="4" fill="#c4462a"/><rect x="-14" y="-14" width="28" height="12" rx="4" fill="#a83a22"/><rect x="-22" y="-8" width="7" height="18" rx="3" fill="#8a2e1a"/><rect x="15" y="-8" width="7" height="18" rx="3" fill="#8a2e1a"/>',
+  nitro: '<path d="M4-20 l-14 22 h10 l-6 18 l16-24 h-10z" fill="#f2c14e" stroke="#7a5a10" stroke-width="2"/>',
+  streichler: '<rect x="-4" y="-4" width="16" height="18" rx="3" fill="#f2c14e" stroke="#7a5a10" stroke-width="2"/><path d="M-20-12 q10-8 22-4 q4 2 0 5 q-8 0-12 3" fill="#f0b892" stroke="#6b3a22" stroke-width="2"/>',
+  kuschler: '<path d="M-4 18 v-22 q0-8 8-8 q8 0 8 8 v4 h-8" fill="#e6b06a" stroke="#6b3a22" stroke-width="2"/><path d="M-14-6 q-6-8 0-10 q3 0 4 3 q1-3 4-3 q6 2 0 10 l-4 4z" fill="#c4462a"/>',
+  deckenmaler: '<path d="M-22-16 h44" stroke="#3a6a1e" stroke-width="4"/><ellipse cx="-12" cy="-12" rx="6" ry="3" fill="#5a8a2a"/><ellipse cx="6" cy="-12" rx="6" ry="3" fill="#5a8a2a"/><circle cx="-2" cy="6" r="7" fill="#f2c14e" stroke="#7a5a10" stroke-width="2"/><path d="M-10 16 l6-6 M6 16 l-6-6" stroke="#7a3e12" stroke-width="2" stroke-dasharray="3 2"/>',
+  bande: '<rect x="12" y="-20" width="8" height="40" fill="#8a5324" stroke="#3b1e08" stroke-width="2"/><circle cx="4" cy="0" r="7" fill="#f2c14e" stroke="#7a5a10" stroke-width="2"/><path d="M-20-16 l20 14 M-20 16 l20-14" stroke="#7a3e12" stroke-width="2" stroke-dasharray="3 2"/>',
+  kutscher: '<circle r="15" fill="none" stroke="#7a3e12" stroke-width="4"/><circle r="4" fill="#7a3e12"/><path d="M0-15 v30 M-15 0 h30 M-11-11 l22 22 M11-11 l-22 22" stroke="#7a3e12" stroke-width="2"/>',
+  ass: '<rect x="-12" y="-18" width="24" height="34" rx="3" fill="#fff" stroke="#3b2412" stroke-width="2"/><text y="6" text-anchor="middle" font-size="18" font-family="Verdana" font-weight="bold" fill="#c4462a">A</text>',
+  kurz: '<circle cy="2" r="15" fill="#fff" stroke="#3b2412" stroke-width="3"/><rect x="-3" y="-20" width="6" height="6" fill="#3b2412"/><path d="M0 2 v-10 M0 2 l7 4" stroke="#c4462a" stroke-width="3" stroke-linecap="round"/>',
+  serie: '<path d="M0 18 q-14-2-12-16 q2-8 8-14 q0 8 6 10 q2-8-2-16 q14 8 12 22 q-2 12-12 14z" fill="#e8772e" stroke="#c4462a" stroke-width="2"/>',
+  comeback: '<path d="M-18 14 l12-10 8 6 16-20" fill="none" stroke="#5a7a2a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M10-14 h10 v10" fill="none" stroke="#5a7a2a" stroke-width="4" stroke-linecap="round"/>',
+  knapp: '<circle r="14" fill="#fff" stroke="#3a6fb0" stroke-width="3"/><circle r="6" fill="none" stroke="#3a6fb0" stroke-width="3"/><path d="M-22-18 l36 2" stroke="#3b2412" stroke-width="3"/><path d="M14-16 l-6-4 M14-16 l-6 3" stroke="#3b2412" stroke-width="3"/>',
+  fabrikant: '<rect x="-12" y="-6" width="18" height="22" rx="3" fill="#a8b060" stroke="#5a5f2a" stroke-width="2"/><path d="M-10-12 q4-6 0-10 M0-12 q4-6 0-10" stroke="#7a8a3a" stroke-width="2" fill="none"/><circle cx="14" cy="-14" r="2.5" fill="#222"/><circle cx="18" cy="-6" r="2.5" fill="#222"/>',
+  fluesterer: '<path d="M-6 18 v-20 q0-10 10-10 q10 0 10 10 q-2 6-8 6 v-2" fill="#e6b06a" stroke="#6b3a22" stroke-width="2"/><ellipse cx="12" cy="0" rx="5" ry="3" fill="#7a2420"/><path d="M-2-12 v-6 M8-12 v-6" stroke="#6b3a22" stroke-width="3"/>',
+  bernd: '<path d="M-10 16 v-14 q0-6 6-6 h12 q6 0 6 6 v14z" fill="#f0b892" stroke="#6b3a22" stroke-width="2"/><path d="M-12-8 q-2-12 6-14 q-2 6 4 6 q0-8 6-10 q-2 8 6 10 q4 4 2 8" fill="#e8772e" stroke="#c4462a" stroke-width="1.5"/>',
+  durst: '<rect x="-12" y="-8" width="20" height="24" rx="3" fill="#f2c14e" stroke="#7a5a10" stroke-width="2"/><path d="M8-4 q8 0 8 8 q0 8-8 8" fill="none" stroke="#7a5a10" stroke-width="3"/><circle cx="-8" cy="-10" r="5" fill="#fff"/><circle cx="-1" cy="-12" r="6" fill="#fff"/><circle cx="6" cy="-10" r="5" fill="#fff"/>',
+  fahrdienst: '<circle r="15" fill="none" stroke="#3b2412" stroke-width="4"/><circle r="4" fill="#3b2412"/><path d="M-15 0 h11 M4 0 h11 M0 4 v11" stroke="#3b2412" stroke-width="4"/>',
+  treu: '<path d="M0 16 l-16-16 q-6-8 0-14 q8-6 16 4 q8-10 16-4 q6 6 0 14z" fill="#c4462a" stroke="#7a2a1a" stroke-width="2"/>',
+};
+// Ein Ehrenbier: Flasche mit Kronkorken, Medaille am Hals und dem Piktogramm der Kategorie auf dem Etikett
+function bottleSvg(a, rank, cls) {
+  const medal = ['#f2c14e', '#d4d4d4', '#d08a4a'][rank] || '#9fb6bf', col = PLAYERS[a.who].band;
+  return `<svg viewBox="0 0 120 220" class="${cls}">
       <rect x="47" y="8" width="26" height="10" rx="3" fill="#d9a520" stroke="#7a5a10" stroke-width="2"/>
-      <path d="M50 18 h20 v34 q0 12 14 24 q10 9 10 24 v96 q0 10 -10 10 h-48 q-10 0 -10 -10 v-96 q0 -15 10 -24 q14 -12 14 -24z"
-        fill="#7a3e12" stroke="#3b1e08" stroke-width="3"/>
+      <path d="M50 18 h20 v34 q0 12 14 24 q10 9 10 24 v96 q0 10 -10 10 h-48 q-10 0 -10 -10 v-96 q0 -15 10 -24 q14 -12 14 -24z" fill="#7a3e12" stroke="#3b1e08" stroke-width="3"/>
       <rect x="31" y="104" width="6" height="88" rx="3" fill="rgba(255,255,255,0.22)"/>
-      <rect x="24" y="116" width="72" height="62" rx="8" fill="#fff3d6" stroke="${col}" stroke-width="3"/>
-      <text x="60" y="140" text-anchor="middle" font-size="11" font-family="Verdana" font-weight="bold" fill="#c4462a" letter-spacing="1">EHREN</text>
-      <text x="60" y="158" text-anchor="middle" font-size="15" font-family="Verdana" font-weight="bold" fill="#3b2412">BIER</text>
-      <text x="60" y="172" text-anchor="middle" font-size="9" font-family="Verdana" fill="#7a4a1f">Jg. ${new Date().getFullYear()}</text>
+      <rect x="22" y="114" width="76" height="66" rx="9" fill="#fff3d6" stroke="${col}" stroke-width="3"/>
+      <g transform="translate(60 147)">${AWARD_ICONS[a.key] || AWARD_ICONS.treu}</g>
       <path d="M52 62 L42 100 L52 94 L56 104 Z" fill="#c4462a" stroke="#7a2a1a" stroke-width="1.5"/>
       <path d="M68 62 L78 100 L68 94 L64 104 Z" fill="#3a6fb0" stroke="#1e3e66" stroke-width="1.5"/>
       <circle cx="60" cy="62" r="15" fill="${medal}" stroke="#6b4a10" stroke-width="2.5"/>
-      <circle cx="60" cy="62" r="10" fill="none" stroke="rgba(255,255,255,0.6)" stroke-width="1.5" stroke-dasharray="3 2"/>
       <text x="60" y="67" text-anchor="middle" font-size="14" font-family="Verdana" font-weight="bold" fill="#3b2412">${rank + 1}</text>
-    </svg>
-    <div class="ebTitle">${a.title}</div>
-    <div class="ebName" style="color:${col}">${names[a.who]}</div>
-    <div class="ebVal">${a.val}</div>
-    <div class="ebTxt">${a.txt}</div>
-  </div>`;
+    </svg>`;
 }
+const AW_STEP = 2.9;   // Sekunden pro Ehrenbier (2,5 s groß, dann ab ins Regal)
+// Erst einzeln groß in der Mitte (überdeckt kurz alles), dann klein ins Regal oben – nacheinander
 function awardsLine(stats, names, score) {
   const A = pickAwards(stats, score);
   if (!A.length) return '';
-  return `<div class="ceremony"><div class="cerTitle">🏆 Ehrungszeremonie 🏆</div>
-    <div class="bottles">${A.map((a, k) => ehrenbierHtml(a, k, names)).join('')}</div></div>`;
+  const spot = A.map((a, k) => `<div class="ebSpot" style="animation-delay:${0.5 + k * AW_STEP}s">${bottleSvg(a, k, 'ebBig')}
+      <div class="ebTitle">${a.title}</div><div class="ebName" style="color:${PLAYERS[a.who].band}">${names[a.who]}</div>
+      <div class="ebVal">${a.val}</div><div class="ebTxt">${a.txt}</div></div>`).join('');
+  const shelf = A.map((a, k) => `<div class="ebShelf" style="animation-delay:${0.5 + k * AW_STEP + 2.5}s">${bottleSvg(a, k, 'ebSmall')}
+      <div><div class="ebT">${a.title}</div><div class="ebN" style="color:${PLAYERS[a.who].band}">${names[a.who]} · ${a.val}</div><div class="ebX">${a.txt}</div></div></div>`).join('');
+  return `<div class="ebStage">${spot}</div><div class="ebRow">${shelf}</div>`;
 }
 
 function startGame(beers, target, maxTouches, ceiling, ctrl2, net, sets = null, swap = false) {
@@ -2334,6 +2382,11 @@ function update(dt) {
     for (let k = 0; k < 24; k++) g.fx.push({type: 'note', x: GERD_X + rand(-60, 60), y: GROUND - rand(80, 240), vx: rand(-60, 60), vy: rand(-80, -20), t: 1.2, max: 1.2, rot: rand(-0.5, 0.5)});
   }
   g.unicorn = uni;
+  {   // Schunkeln: startet mit den Noten (ab dem 6. Pass), wird mit jedem weiteren Pass etwas flotter
+    const on = g.rally > 5 && !g.discoOn, extra = Math.max(0, g.rally - 6);
+    g.sway = approach(g.sway || 0, on ? Math.min(1, 0.55 + extra * 0.03) : 0, dt * 0.8);
+    g.swayPh = ((g.swayPh || 0) + dt * Math.min(5.5, 2 + extra * 0.18)) % (Math.PI * 200);
+  }
   const pouring = g.ball && g.ball.held && g.ball.filling > 0;
   if (isMatchBall()) g.discoOn = true;
   {   // Spannung steigt mit jedem weiteren Punkt nach dem ersten Entscheidungsbier, beim Gleichstand (z. B. 12:12) noch mehr
@@ -2342,7 +2395,7 @@ function update(dt) {
     Music.tension = approach(Music.tension || 0, goal, dt * 0.25);
   }   // ab dem ersten Entscheidungsbier bleibt die Disco an – auch bei 10:10
   const disco = g.discoOn;
-  if (disco && !g.discoSaid) { g.discoSaid = true; gerdSays('ENTSCHEIDUNGSBIER – DISCO-FIEBER, BABY!'); ernstGrumbles('Na gut... EIN Tänzchen!'); }
+  if (disco && !g.discoSaid) { g.discoSaid = true; gerdSays('ENTSCHEIDUNGSBIER – DISCO-FIEBER, BABY!'); ernstGrumbles(pick(TEXTS.ernst_disco)); }
   g.dance = approach(g.dance || 0, pouring || !disco ? 0 : 1, dt * 1.6);
   if (g.pause > 0) {
     g.pause -= dt;
@@ -2499,7 +2552,7 @@ function updateShots(dt) {
       target.ko = KO_TIME; target.koImmune = KO_TIME + 1.2; s.dead = true; stat(s.owner, 'throwHits'); stat(1 - s.owner, 'ko');
       target.beers = Math.min(10, target.beers + SIP); checkUnlocks(target, 1 - s.owner);
       pop('Uff... lecker!', target.x, target.y - 140, '#f7a6c0', 20); spill(s.x, s.y, 10); sfx('bonk');
-      ernstGrumbles(pick(['Mit Bier werfen?! Unerhört!', 'Lebensmittel! Tsss!']));
+      ernstGrumbles(pick(TEXTS.ernst_wurf));
       hansSays('Volltreffer, Alter!');
     }
     // Trifft er den Maßkrug, schubst er ihn ein bisschen an
@@ -2809,7 +2862,7 @@ function touchBall(i, byBurp) {
     pop('Zu oft! Das Bier wird oll...', p.x, p.y - 160, '#9bd14a', 20); sfx('drop');
     if (g.net === 'giraffe') { gerdSays('Olles Bier? Her damit – ins Maul!'); g.staleHint = 3; }
     else gerdSays(g.coop ? 'Igitt! Nicht mehr anfassen!' : `${PLAYERS[1 - i].name}: Finger weg vom ollen Bier!`);
-    ernstGrumbles('Pfui Deibel!');
+    ernstGrumbles(pick(TEXTS.ernst_olles));
   }
 }
 
@@ -2856,7 +2909,7 @@ function loseLife(why) {
   const record = g.rally > g.best;
   g.best = Math.max(g.best, g.rally);
   gerdSays(why || (record ? `Rekord: ${g.rally} Pässe! Far out!` : 'Uncool, Mann... Maß im Gras!'));
-  ernstGrumbles(pick(['Tsss... Bierverschwendung!', 'Das gute Bier!', 'Also wirklich...']));
+  ernstGrumbles(pick(TEXTS.ernst_aus));
   g.server = 1 - g.server;
   if (g.lives <= 0) g.over = true;
   g.pause = 1.6;
@@ -2875,13 +2928,16 @@ function point(winner, why) {
   const loser = g.players[1 - winner];   // vor Traurigkeit ein bisschen ausnüchtern
   loser.knCount = 0;   // die Serie guter Ballkontakte ist futsch
   g.flips = g.flips.filter(f => f.side !== winner);
-  g.flips.push({side: winner, from: g.score[winner] - 1, to: g.score[winner], t: 0, s1: false});
+  {   // Hans-Heinrich fliegt von da los, wo er gerade ist (oder von außerhalb), und kehrt danach dorthin zurück
+    const h = g.hans, home = h.visit ? {x: h.x, y: h.y} : {x: winner === 0 ? W + 70 : -70, y: 200};
+    g.flips.push({side: winner, from: g.score[winner] - 1, to: g.score[winner], t: 0, s1: false, hx: home.x, hy: home.y});
+  }
   sfx('point');
   if (why) gerdSays(why);   // Regelverstöße werden immer erklärt, sonst ist es meistens still
   else if (Math.random() < 0.2) gerdSays(pick([`Punkt für ${PLAYERS[winner].name}!`, 'Groovy!', 'Far out, Mann!', 'Dig it!']));
   if (Math.random() < 0.3) hansSays(pick(['Prost!', 'Jawoll!', "Noch'n Lütt un Lütt?", 'Laboe is fällich!']));
-  if (why) ernstGrumbles('Regelverstoß! Unerhört!');
-  else if (Math.random() < 0.2) ernstGrumbles(pick(['Das war doch Aus!', 'Ich will den Schiri sprechen!', 'Also wirklich...']));
+  if (why) ernstGrumbles(pick(TEXTS.ernst_regel));
+  else if (Math.random() < 0.2) ernstGrumbles(pick(TEXTS.ernst_punkt));
   maybeSaying();
   // Gewonnen ist erst, wenn das Ziel erreicht ist UND man 2 Punkte vorne liegt ("2 vor")
   const me = g.score[winner], other = g.score[1 - winner];
@@ -2906,14 +2962,15 @@ function updateHans(dt) {
     }
     return;
   }
-  // ... und flattert nur ab und zu einmal quer durchs Bild
+  // ... und flattert nur ab und zu einmal quer durchs Bild (beim Umblättern wartet sein Platz auf ihn)
+  if (g.flips.length) { if (h.say && (h.say.t -= dt) <= 0) h.say = null; return; }
   h.x += h.vx * dt;
   h.y = 165 + Math.sin(h.t * 1.7) * 18;
   if (h.x < -80 || h.x > W + 80) { h.visit = false; h.say = null; h.timer = 25 + Math.random() * 15; return; }
   h.tumble = Math.max(0, h.tumble - dt);
   if (h.tumble <= 0 && !b.held && Math.hypot(b.x - h.x, b.y - (h.y - 28)) < 45) {
     // Krug trifft Hans-Heinrich: der Krug wird zum Regenbogen-Krug – schneller und mit Schweif
-    h.tumble = 0.9; hansSays(pick(['Ey! Watt soll dat?', 'Aua, mien Flügel!', 'Laboe is fällich!'])); sfx('unlock');
+    h.tumble = 0.9; hansSays(pick(TEXTS.hans_hit)); sfx('unlock');
     b.rainbow = true; b.vx *= 1.35; b.vy *= 1.35;
     pop('REGENBOGEN-MASS!', b.x, b.y - 50, '#ffb3d9', 24);
   }
@@ -2924,7 +2981,7 @@ function updateHans(dt) {
 // Onkel Ernst Josef taucht nur ab und zu auf: kommt rein, schaut zu, geht raus –
 // und das nächste Mal kommt er auf der anderen Seite des Spielfelds wieder
 const ernstDrunk = () => clamp(g.time / 200, 0, 1);   // nach gut 3 Minuten ist er voll
-const ERNST_SLURRED = ['Isch... hicks... will den Schiri!', 'Dasch war Ausch!', 'Prooooscht!', 'Wo bin isch?', 'Noch eins... hicks!'];
+const ERNST_SLURRED = TEXTS.ernst_lallt;
 function updateErnst(dt) {
   const d = ernstDrunk();
   if (g.ernst.mode !== 'away' && d > 0.25 && (g.ernst.hic = (g.ernst.hic || 3) - dt) <= 0) {   // Schluckauf
@@ -2940,7 +2997,7 @@ function updateErnst(dt) {
     e.x = approach(e.x, spotX, (90 - 40 * ernstDrunk()) * dt);
     if (e.x === spotX) {
       e.mode = 'stay'; e.timer = 9 + Math.random() * 6;
-      ernstGrumbles(ernstDrunk() > 0.5 ? pick(ERNST_SLURRED) : pick(['Na, was macht ihr da?', 'Ich guck nur mal...', 'Bier am helllichten Tag?!']));
+      ernstGrumbles(ernstDrunk() > 0.5 ? pick(ERNST_SLURRED) : pick(TEXTS.ernst_kommt));
     }
   } else if (e.mode === 'stay') {
     if (e.timer <= 0) e.mode = 'out';
@@ -3127,68 +3184,59 @@ function drawCameo(c, t) {
   ctx.restore();
 }
 
-// Bernds Gesicht als Comic-Karikatur im Stil des Spiels (Dreiviertelansicht nach rechts):
-// langes Gesicht, schräger Pony bis zur Braue, Matte hinten, buschige Brauen, verkniffene Lachaugen,
-// große lange Nase, dicker Schnauzer, breites Grinsen mit schiefen Zähnen und Lücke, graues Kapuzenshirt.
+// Knauer-Figur: eigene Comic-Figur im Poster-Look (flächig in Dunkelblau, Rot, Beige und Hellblau).
+// Eine frei erfundene Kieler Kneipen-Ikone – heiß und schnell, normal.
 function drawKnauerFace(x, y, s, t) {
-  ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.rotate(-0.06 + Math.sin(t * 2) * 0.03);
+  const NAVY = '#1d3046', RED = '#d6453b', BEIGE = '#f3dfb0', BLUE = '#79a7bd';
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.rotate(-0.05 + Math.sin(t * 2) * 0.03);
   ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-  const HAIR = '#4b2d17', HAIR2 = '#6e4527', SKIN = '#eab48c', SHADE = '#cf946b', LINE = '#6b3a22';
-  const shape = (pts, fill, stroke, lw = 3) => {
-    ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
-    for (let k = 1; k < pts.length; k++) { const p = pts[k]; p.length === 4 ? ctx.quadraticCurveTo(p[0], p[1], p[2], p[3]) : ctx.lineTo(p[0], p[1]); }
-    ctx.closePath(); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
-  };
-  // graues Kapuzenshirt mit blauem T-Shirt
-  shape([[-95, 150], [-90, 95, -40, 78], [10, 92, 55, 80], [100, 95, 100, 150]], '#a9a9a9', '#5b5b5b');
-  shape([[-38, 80], [-10, 112, 28, 84], [24, 100], [-6, 124, -30, 96]], '#4c5c8e', '#2e3a60', 2.5);
-  ctx.strokeStyle = 'rgba(70,70,70,0.6)'; ctx.lineWidth = 2; poly([[-62, 100], [-50, 130]]); poly([[66, 98], [58, 130]]);
-  // Matte hinten (über den Nacken)
-  shape([[-40, -60], [-80, -20, -70, 40], [-66, 72, -44, 86], [-30, 60], [-46, 20, -30, -30]], HAIR, LINE, 2.5);
-  // Hals
-  shape([[-20, 50], [-22, 88], [24, 92], [30, 56]], SHADE);
-  // langes Gesicht
-  shape([[-38, -62], [10, -84, 48, -56], [62, -26, 62, 8], [62, 44, 46, 66], [30, 90, 6, 88], [-20, 84, -34, 58], [-50, 30, -50, -10], [-48, -46, -38, -62]], SKIN, LINE);
+  const shp = (pts, fill) => { ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
+    for (let k = 1; k < pts.length; k++) { const q = pts[k]; q.length === 4 ? ctx.quadraticCurveTo(q[0], q[1], q[2], q[3]) : ctx.lineTo(q[0], q[1]); }
+    ctx.closePath(); ctx.fillStyle = fill; ctx.fill(); };
+  // Eigenes Bild? (data/knauer.png beim Bauen) – dann das statt der gezeichneten Figur
+  if (window.KNAUER_IMG) {
+    const im = drawKnauerFace.im || (drawKnauerFace.im = Object.assign(new Image(), {src: window.KNAUER_IMG}));
+    if (im.complete && im.naturalWidth) {
+      ctx.save(); rrect(-78, -96, 156, 196, 10); ctx.clip();
+      const k = Math.max(156 / im.naturalWidth, 196 / im.naturalHeight);
+      ctx.drawImage(im, -im.naturalWidth * k / 2, -im.naturalHeight * k / 2 + 2, im.naturalWidth * k, im.naturalHeight * k);
+      ctx.restore(); ctx.strokeStyle = NAVY; ctx.lineWidth = 6; rrect(-78, -96, 156, 196, 10); ctx.stroke(); ctx.restore(); return;
+    }
+  }
+  // Poster-Karte: links rot, rechts hellblau, dunkler Rand
+  ctx.save(); rrect(-78, -96, 156, 196, 10); ctx.clip();
+  ctx.fillStyle = RED; ctx.fillRect(-80, -100, 80, 200); ctx.fillStyle = BLUE; ctx.fillRect(0, -100, 80, 200);
+  ctx.fillStyle = 'rgba(255,255,255,0.08)'; for (let k = -90; k < 90; k += 7) ctx.fillRect(-80, k, 160, 2);   // Druckraster
+  // Schultern / Jacke
+  shp([[-80, 100], [-70, 62, -30, 54], [0, 60], [30, 54], [70, 62, 80, 100]], NAVY);
+  shp([[-22, 56], [0, 84], [22, 56], [0, 64]], BEIGE);                               // Kragen-Ausschnitt
+  shp([[-16, 34], [-18, 58], [16, 60], [14, 36]], RED);                              // Hals im Schatten
+  // Kopf: runder, kantiger Kiefer, nach rechts gedreht
+  shp([[-40, -30], [-44, 18, -22, 40], [0, 54, 24, 42], [44, 26, 46, -6], [48, -48, 4, -58], [-38, -56, -40, -30]], BEIGE);
+  shp([[-40, -30], [-44, 18, -22, 40], [-6, 50, -4, 40], [-18, 20, -20, -8], [-24, -34, -40, -30]], RED);   // Schattenseite
+  shp([[30, -10], [44, -2, 40, 24], [30, 36], [36, 14, 30, -10]], BLUE);            // Lichtkante rechts
   // Ohr
-  shape([[-44, -8], [-66, -14, -62, 14], [-58, 34, -40, 26]], SKIN, LINE, 2.5);
-  ctx.strokeStyle = LINE; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(-50, 10, 7, -1.4, 1.2); ctx.stroke();
-  // Haarschopf mit schrägem Pony, der bis über die Augenbraue fällt
-  shape([[-58, -12], [-70, -78, -10, -92], [44, -96, 66, -50], [70, -30, 62, -16], [54, -30], [50, -12], [40, -30], [30, -18],
-    [24, -36], [12, -26], [4, -44], [-8, -36], [-20, -50], [-32, -40], [-40, -24]], HAIR, LINE, 2.5);
-  ctx.strokeStyle = HAIR2; ctx.lineWidth = 2.5;
-  for (let k = 0; k < 6; k++) { ctx.beginPath(); ctx.moveTo(-30 + k * 14, -82 + k * 2); ctx.quadraticCurveTo(-10 + k * 14, -66, -4 + k * 13, -40); ctx.stroke(); }
-  // buschige, hochgezogene Brauen
-  ctx.strokeStyle = HAIR; ctx.lineWidth = 7;
-  ctx.beginPath(); ctx.moveTo(2, -18); ctx.quadraticCurveTo(16, -30, 32, -22); ctx.stroke();
-  ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(46, -22); ctx.quadraticCurveTo(54, -28, 60, -22); ctx.stroke();
-  // verkniffene Lachaugen
-  const eye = (ex, ey, w) => {
-    shape([[ex - w, ey], [ex, ey - 7, ex + w, ey - 1], [ex, ey + 4, ex - w, ey]], '#fff', LINE, 2);
-    ctx.fillStyle = '#4a2c16'; circle(ex + 2, ey - 1, w * 0.42); ctx.fillStyle = '#111'; circle(ex + 2, ey - 1, w * 0.2);
-    ctx.strokeStyle = LINE; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(ex - w - 1, ey + 1); ctx.quadraticCurveTo(ex, ey - 9, ex + w + 1, ey - 1); ctx.stroke();
-    ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(ex - w + 2, ey + 5); ctx.quadraticCurveTo(ex, ey + 8, ex + w, ey + 4); ctx.stroke();   // Tränensack vom Grinsen
-  };
-  eye(18, -6, 10); eye(54, -6, 6);
-  ctx.strokeStyle = 'rgba(107,58,34,0.7)'; ctx.lineWidth = 1.6;   // Lachfältchen
-  for (let k = 0; k < 3; k++) poly([[-2, -6 + k * 5], [-10, -9 + k * 7]]);
-  // Wangen
-  ctx.fillStyle = 'rgba(220,110,80,0.25)'; ellipse(12, 18, 14, 9);
-  // große, lange Nase
-  shape([[38, -14], [50, 8, 72, 28], [74, 38, 60, 40], [52, 42, 44, 36], [38, 30, 42, 22]], SKIN, LINE, 2.5);
-  ctx.fillStyle = 'rgba(107,58,34,0.6)'; ellipse(56, 37, 5, 2.5, 0.2);
-  // Nasolabialfalte
-  ctx.strokeStyle = 'rgba(107,58,34,0.7)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(30, 30); ctx.quadraticCurveTo(18, 46, 22, 62); ctx.stroke();
-  // dicker Schnauzer
-  shape([[18, 46], [40, 34, 66, 42], [72, 50, 62, 54], [44, 50, 26, 56], [16, 58, 18, 46]], '#5a3418', '#3a200e', 2);
-  ctx.strokeStyle = '#7a4a26'; ctx.lineWidth = 1.5;
-  for (let k = 0; k < 6; k++) poly([[24 + k * 7, 44 + (k % 2)], [22 + k * 7, 53]]);
-  // breites Grinsen mit schiefen Zähnen und Lücke
-  shape([[20, 56], [44, 52, 66, 54], [60, 74, 40, 76], [24, 74, 20, 56]], '#5a1616', LINE, 2.5);
-  ctx.fillStyle = '#f6edcf'; ctx.strokeStyle = 'rgba(120,90,60,0.6)'; ctx.lineWidth = 1;
-  [[24, 56, 7, 9], [32, 55, 8, 10], [47, 55, 6, 8], [54, 55, 7, 9]].forEach(([tx, ty, tw, th]) => { ctx.fillRect(tx, ty, tw, th); ctx.strokeRect(tx, ty, tw, th); });   // Lücke bei 40
-  ctx.fillStyle = '#c95a5a'; ellipse(42, 71, 10, 3.5);   // Zunge
-  // langes Kinn mit Bartschatten
-  ctx.fillStyle = 'rgba(80,45,25,0.18)'; ellipse(30, 80, 24, 10);
+  shp([[-38, -8], [-54, -12, -52, 8], [-48, 20, -36, 16]], RED);
+  // Strubbelhaar: dicke Strähnen nach oben und zur Seite
+  shp([[-46, -24], [-56, -60, -20, -74], [-8, -92, 16, -78], [34, -94, 46, -66], [62, -58, 48, -36], [40, -50, 24, -46], [26, -60, 10, -52], [-4, -62, -12, -48], [-28, -52, -30, -30]], NAVY);
+  shp([[18, -76], [30, -86, 38, -70], [28, -66]], BLUE);                             // Glanzsträhne
+  // Augenbrauen (keck hochgezogen), Augen als Lachfalten
+  ctx.strokeStyle = NAVY; ctx.lineWidth = 7;
+  poly([[-10, -24], [6, -30 - Math.sin(t * 5) * 2]]); poly([[18, -30 - Math.sin(t * 5) * 2], [36, -26]]);
+  ctx.lineWidth = 5;
+  ctx.beginPath(); ctx.moveTo(-6, -12); ctx.quadraticCurveTo(2, -20, 10, -12); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(20, -12); ctx.quadraticCurveTo(28, -20, 36, -12); ctx.stroke();
+  // Nase: kleine Stupsnase mit Lichtpunkt
+  shp([[22, -8], [34, 8, 26, 14], [18, 16, 16, 10]], RED);
+  ctx.fillStyle = BLUE; circle(26, 6, 2.5);
+  // Riesengrinsen mit ordentlichen Zähnen, Zunge, Grübchen
+  const op = 10 + Math.abs(Math.sin(t * 7)) * 4;
+  shp([[-8, 22], [12, 30], [38, 20], [30, 22 + op * 1.4, 12, 24 + op * 1.6], [-4, 22 + op, -8, 22]], NAVY);
+  ctx.fillStyle = BEIGE; ctx.beginPath(); ctx.moveTo(-4, 24); ctx.quadraticCurveTo(12, 31, 34, 22); ctx.lineTo(32, 28); ctx.quadraticCurveTo(12, 36, -2, 29); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = RED; ellipse(16, 26 + op * 1.2, 9, 4);
+  ctx.strokeStyle = NAVY; ctx.lineWidth = 3; poly([[-12, 16], [-8, 22]]); poly([[40, 14], [38, 20]]);
+  ctx.restore();
+  ctx.strokeStyle = NAVY; ctx.lineWidth = 6; rrect(-78, -96, 156, 196, 10); ctx.stroke();
   ctx.restore();
 }
 
@@ -3204,23 +3252,20 @@ function endGame() {
     const w = g.score[0] > g.score[1] ? 0 : 1;
     g.sets[w]++;   // Satzpunkt
     html = `<h2>${PLAYERS[w].name} gewinnt den Satz!</h2>
-      <div class="score">${g.score[0]} : ${g.score[1]}</div>
-      <p><b>Sätze:</b> ${PLAYERS[0].name} ${g.sets[0]} : ${g.sets[1]} ${PLAYERS[1].name}</p>
-      <p>${PLAYERS[1 - w].name}: „${pick(SPRUECHE)}“</p><p class="help">${pegel}</p>`;
+      <div class="score">${g.score[0]} : ${g.score[1]} <span class="setsLine">· Sätze ${PLAYERS[0].name} ${g.sets[0]} : ${g.sets[1]} ${PLAYERS[1].name}</span></div>`;
     // Statistik: dieser Satz (nach Seite) und das ganze Match (nach Spieler)
     const names = [PLAYERS[0].name, PLAYERS[1].name];
     [0, 1].forEach(sd => { const id = idOf(sd); for (const k in g.stats[sd]) MATCH.stats[id][k] += g.stats[sd][k]; });
     MATCH.sets++; MATCH.bestRally = Math.max(MATCH.bestRally, g.bestRally);
     const mStats = [MATCH.stats[idOf(0)], MATCH.stats[idOf(1)]];   // gleiche Spaltenreihenfolge wie im Satz
-    const cer = awardsLine(g.stats, names, g.score), nAw = (cer.match(/class="ehrenbier"/g) || []).length;
-    html += cer + `<div class="endRow" style="animation-delay:${cer ? 1.2 + nAw * 1.1 : 0}s"><div class="statsCol">
+    html += awardsLine(g.stats, names, g.score) + `<div class="endRow"><div class="statsCol">
       <div id="tblSet">${statsTable(g.stats, names, `Dieser Satz · längster Ballwechsel: ${g.bestRally} Pässe`)}</div>`;
     if (MATCH.sets > 1) html += `<div id="tblMatch" class="hidden">${statsTable(mStats, names, `Ganzes Match (${MATCH.sets} Sätze) · längster Ballwechsel: ${MATCH.bestRally}`)}</div>
       <button class="small" id="tblToggle" onclick="document.getElementById('tblSet').classList.toggle('hidden');document.getElementById('tblMatch').classList.toggle('hidden');this.textContent=this.textContent==='Ganzes Match'?'Dieser Satz':'Ganzes Match'">Ganzes Match</button>`;
     html += `</div></div>`;
   }
   document.getElementById('endContent').innerHTML = html;
-  document.querySelectorAll('.ehrenbier').forEach((el, k) => setTimeout(() => sfx('clink'), (1.0 + k * 1.1) * 1000));   // klirr, klirr, klirr
+  document.querySelectorAll('.ebSpot').forEach((el, k) => setTimeout(() => sfx('clink'), (0.6 + k * AW_STEP) * 1000));   // klirr, klirr, klirr
   document.getElementById('againBtn').textContent = g.kind === 'volley' && !g.coop ? 'Nächster Satz' : 'Nochmal';
   const mp = document.getElementById('modePick');
   mp.classList.toggle('hidden', !(g.kind === 'volley' && !g.coop) || !!g.noModes);
@@ -4140,8 +4185,8 @@ requestAnimationFrame(loop);
 // =====================================================================
 const NET = (() => {
   const $ = id => document.getElementById(id);
-  const VER = 1, PREFIX = 'drunkenant-v1-', BUILD = '19.12. 03:20';
-  const BUILD_TS = 1797646823;   // Zeitstempel der Version (für Updates über die Laptop-Kneipe)
+  const VER = 1, PREFIX = 'drunkenant-v1-', BUILD = '21.12. 20:30';
+  const BUILD_TS = 1797881431;   // Zeitstempel der Version (für Updates über die Laptop-Kneipe)
   const SEND_MS = 1000 / 45;              // so oft geht der Spielstand raus (bei schwacher Verbindung 30/s)
   const BTN = ['l', 'r', 'j', 't', 'k'];
   const store = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem('da_' + k)); localStorage.setItem('da_' + k, JSON.stringify(v)); } catch (err) { /* egal */ } return v; };
@@ -4924,6 +4969,7 @@ const NET = (() => {
     broadcastLobby();
   }
   function rename() {
+    const me = st.members.find(m => m.id === myId); if (me) me.name = MOB.myName();
     if (st.role === 'host') broadcastLobby();
     else if (st.role === 'client' && st.host) st.host.send({t: 'name', name: MOB.myName()});
   }
@@ -4945,7 +4991,8 @@ const NET = (() => {
     $('lobList').innerHTML = ms.map(m => {
       const c = st.seats.indexOf(m.id), ro = host ? '' : ' ro';
       const seat = (k, label) => `<button class="seat${c === k ? ' on' + (k < 0 ? 'S' : k) : ''}${ro}" data-id="${esc(m.id)}" data-c="${k}">${label}</button>`;
-      return `<div class="mem${m.on ? '' : ' off'}${m.id === myId ? ' me' : ''}"><span class="nm">${esc(m.name)}<span class="tag">${m.host ? 'Gastgeber' : ''}${m.local ? esc(window.LOCAL ? LOCAL.devLabel(m.local) : '') + (host ? '' : ' am Gastgeber-Gerät') : ''}${m.id === myId ? ' (du)' : ''}${m.on ? '' : ' – weg'}${m.link && m.link.kind ? ' ' + PATH_TXT[m.link.kind] : ''}${m.on && m.rtt ? ` · ${m.rtt} ms` : ''}${host && !m.host && m.on && m.build !== BUILD ? ' · andere Version!' : ''}</span></span>`
+      const ren = m.id === myId || (host && m.local) ? ` data-ren="${esc(m.id)}"` : '';
+      return `<div class="mem${m.on ? '' : ' off'}${m.id === myId ? ' me' : ''}"><span class="nm"${ren}>${esc(m.name)}<span class="tag">${m.host ? 'Gastgeber' : ''}${m.local ? esc(window.LOCAL ? LOCAL.devLabel(m.local) : '') + (host ? '' : ' am Gastgeber-Gerät') : ''}${m.id === myId ? ' (du)' : ''}${m.on ? '' : ' – weg'}${m.link && m.link.kind ? ' ' + PATH_TXT[m.link.kind] : ''}${m.on && m.rtt ? ` · ${m.rtt} ms` : ''}${host && !m.host && !m.local && m.on && m.build !== BUILD ? ' · andere Version!' : ''}</span></span>`
         + seat(0, 'Links') + seat(1, 'Rechts') + seat(-1, 'Zuschauen') + (m.local && host ? `<button class="seat xloc" data-del="${esc(m.id)}" aria-label="Entfernen">✕</button>` : '') + '</div>';
     }).join('') + (ms.length < 2 ? '<p class="help">Noch niemand da. Lass deine Freunde beitreten!</p>' : '');
     if (window.LOCAL) LOCAL.lobbyBar(host);
@@ -4962,9 +5009,11 @@ const NET = (() => {
     $('lobStart').disabled = !ready;
     const slow = (host ? st.members.some(m => m.link && m.link.open && (m.link.kind === 'relay' || m.link.kind === 'net')) : st.host && (st.host.kind === 'relay' || st.host.kind === 'net'));
     const hostPlays = host && st.seats.includes(myId) && st.members.length > 1;
-    $('lobHint').textContent = slow ? 'Verbindung läuft nicht direkt im WLAN. Tipp: alle ins Router-WLAN – das Handy, das den Hotspot macht, kann sich meist nicht direkt verbinden.' : host ? (ready ? (st.phase === 'lobby' ? (hostPlays ? 'Am fairsten: ein drittes Gerät (Tablet, Laptop, altes Handy) eröffnet und schaut zu – dann haben beide Spieler die gleiche Verbindung.' : '') : 'Spiel läuft gerade.') : 'Tippe bei zwei Leuten auf „Links“ und „Rechts“.') : 'Warte auf den Gastgeber …';
+    $('lobHint').textContent = slow ? 'Verbindung läuft nicht direkt im WLAN – alle ins Router-WLAN ist stabiler.' : host ? '' : 'Warte auf den Gastgeber …';
   }
   document.addEventListener('click', e => {
+    const r = e.target.closest('[data-ren]');
+    if (r && r.closest('#lobList') && window.LOCAL) return LOCAL.renameMember(r.dataset.ren);
     const b = e.target.closest('button'); if (!b || st.role !== 'host') return;
     if (b.dataset.del && b.closest('#lobList')) { if (window.LOCAL) LOCAL.remove(b.dataset.del); }
     else if (b.classList.contains('seat') && b.closest('#lobList')) setSeat(b.dataset.id, +b.dataset.c);
@@ -5530,24 +5579,32 @@ var MOB = (() => {
   $('myDice').onclick = () => { nameEl.value = pick(NAME_POOL.filter(n => n !== nameEl.value)); saveName(); };
   $('hostBtn').onclick = () => { AI.on = false; saveName(); menuEl.classList.add('hidden'); NET.hostOpen(); };
   $('joinBtn').onclick = () => { AI.on = false; saveName(); openJoin(); };
-  $('helpBtn').onclick = () => $('helpDlg').classList.remove('hidden');
   $('helpBack').onclick = () => $('helpDlg').classList.add('hidden');
+  // Musik direkt im Menü an/aus
+  const syncMusicBtn = () => { $('menuMusic').textContent = S.music ? '♪ Musik an' : '♪ Musik aus'; $('optMusic').checked = S.music; };
+  $('menuMusic').onclick = () => { S.music = !S.music; store.set('music', S.music); if (!Music.ac) initAudio(); applyAudio(); syncMusicBtn(); };
+  // Eigenen Namen ändern (Lobby): kleiner Dialog statt Namenszeile im Menü
+  function setMyName(n) { n = String(n || '').trim().slice(0, 12); if (!n) return; myName = n; nameEl.value = n; store.set('name', n); NET.rename(); }
   // "Ein Handy, zwei Spieler": alter Ablauf mit Namensdialog
   const coreStart = $('startBtn').onclick;
-  $('startBtn').onclick = () => { if (NET.active()) NET.leave(); AI.on = false; if (PLAYER_ID[1].name === 'Ameisomat') namesAsked = false; coreStart(); };
+  $('startBtn').onclick = () => { if (NET.active()) NET.leave(); AI.on = false; if (PLAYER_ID[1].name === 'Ameisen-Bot') namesAsked = false; coreStart(); };
   // Einzelspieler: du gegen die Computer-Ameise (sie steuert Ameise 2 mit denselben Knöpfen wie ein Mensch)
-  if (!coarse) $('startBtn').textContent = 'Zu zweit hier (Tastatur/Controller)';
   function startPractice() {   // Turnier: üben gegen den Ameisomat, solange man nicht dran ist (bleibt im Raum)
     AI.on = true; AI.reset();
-    PLAYER_ID[0].name = myName; PLAYER_ID[1].name = 'Ameisomat';
+    PLAYER_ID[0].name = myName; PLAYER_ID[1].name = 'Ameisen-Bot';
     namesAsked = true; launchSelected();
   }
-  $('soloBtn').onclick = () => {
-    saveName(); if (NET.active()) NET.leave();
+  // Gegen den Ameisen-Bot: vorher kurz den Modus wählen (Standard oder einer der Zufallsmodi)
+  $('soloBtn').onclick = () => { menuEl.classList.add('hidden'); $('aiDlg').classList.remove('hidden'); };
+  $('aiBack').onclick = () => { $('aiDlg').classList.add('hidden'); menuEl.classList.remove('hidden'); };
+  document.querySelectorAll('[data-ai]').forEach(b => b.onclick = () => {
+    $('aiDlg').classList.add('hidden');
+    if (NET.active()) NET.leave();
     AI.on = true; AI.reset();
-    PLAYER_ID[0].name = myName; PLAYER_ID[1].name = 'Ameisomat';
-    namesAsked = true; launchSelected();
-  };
+    PLAYER_ID[0].name = myName; PLAYER_ID[1].name = 'Ameisen-Bot';
+    modeEnd(); if (b.dataset.ai !== 'normal') applyMode(b.dataset.ai);
+    namesAsked = true; startGame.keepMode = true; launchSelected(); startGame.keepMode = false;
+  });
 
   // ------------------------------------------------------------ Computer-Ameise
   // Die Computer-Ameise spielt wie ein Mensch: reagiert mit etwas Verzögerung, legt sich pro Ball auf einen Plan fest
@@ -5771,6 +5828,8 @@ var MOB = (() => {
     else { NET.leave(); hideLobby(); showMenu(); }
   };
   $('lobStart').onclick = () => NET.hostStartGame();
+  $('lobGear').onclick = () => $('lobSet').classList.remove('hidden');
+  $('lobSetOk').onclick = () => $('lobSet').classList.add('hidden');
   $('goOffline').onclick = $('goOffline2').onclick = () => NET.offlineView();
   if (navigator.share) $('shareBtn').classList.remove('hidden');
   $('shareBtn').onclick = () => { const url = $('roomQR').dataset.text; if (url) navigator.share({title: 'Drunken Ant', text: `Komm in meinen Drunken-Ant-Raum (Code ${NET.st.code})!`, url}).catch(() => {}); };
@@ -5885,7 +5944,7 @@ var MOB = (() => {
     $('touch').classList.add('hidden'); $('pauseBtn').classList.add('hidden'); $('specBar').classList.add('hidden');
     $('pauseMenu').classList.add('hidden');
     $('endContent').innerHTML = html;
-    document.querySelectorAll('.ehrenbier').forEach((el, k) => setTimeout(() => NET.sfxLocal('clink'), (0.9 + k * 1.1) * 1000));
+    document.querySelectorAll('.ebSpot').forEach((el, k) => setTimeout(() => NET.sfxLocal('clink'), (0.6 + k * AW_STEP) * 1000));
     $('againBtn').classList.add('hidden'); $('modePick').classList.add('hidden');
     $('menuBtn').textContent = 'Raum verlassen';
     $('endWait').classList.remove('hidden');
@@ -5943,7 +6002,7 @@ var MOB = (() => {
   const syncLanOpt = () => { lanEl.checked = NET.lanEnabled(); };
   syncLanOpt(); lanEl.addEventListener('change', () => NET.setLan(lanEl.checked));
   bind('optPredict', 'predict');
-  bind('optMusic', 'music'); bind('optMusicGuest', 'musicGuest'); bind('optSfx', 'sfx'); bind('optLefty', 'lefty'); bind('optVib', 'vib'); bind('optFs', 'fs');
+  bind('optMusic', 'music'); $('optMusic').addEventListener('change', syncMusicBtn); syncMusicBtn(); bind('optMusicGuest', 'musicGuest'); bind('optSfx', 'sfx'); bind('optLefty', 'lefty'); bind('optVib', 'vib'); bind('optFs', 'fs');
   document.querySelectorAll('input[name=gfx]').forEach(el => {
     el.checked = el.value === S.gfx;
     el.addEventListener('change', () => { S.gfx = el.value; store.set('gfx', S.gfx); autoLow = false; slowSec = 0; fit(); });
@@ -5990,7 +6049,7 @@ var MOB = (() => {
 
   return {
     syncLanOpt, localDir, fit, quality: () => q, cachedSunset, frameStart, frameEnd, remoteFrame: (now, t) => NET.remoteFrame(now, t),
-    touchCtrl, setTouch, updateTouchState, vkey, KEYMAP, toast, ask, myName: () => myName,
+    touchCtrl, setTouch, updateTouchState, vkey, KEYMAP, toast, ask, myName: () => myName, setMyName, syncMusicBtn,
     showLobby, hideLobby, openJoin, hideJoin, joinStatus, joinAnswerShown, applyAudio,
     onStart, onPause, onEnd, showEnd, remotePause, leftGame, beforeMenu, saveDev, restoreDev, init,
     get fps() { return fps; }, get touchMode() { return touchMode; }, S, coarse, AI, startPractice,
@@ -6012,7 +6071,8 @@ var LOCAL = (() => {
     arrows: {ArrowLeft: 'l', ArrowRight: 'r', ArrowUp: 'j', ArrowDown: 't', Enter: 'k', NumpadEnter: 'k', ShiftRight: 'k', ControlRight: 'k', Numpad0: 'k'},
   };
   const DEV_NAME = {wasd: '⌨️ WASD', arrows: '⌨️ Pfeiltasten'};
-  const devLabel = d => DEV_NAME[d] || `🎮 Controller ${+d.slice(3) + 1}`;
+  const devLabel = d => DEV_NAME[d] || (d.startsWith('bot') ? '🤖 Bot' : `🎮 Controller ${+d.slice(3) + 1}`);
+  const bots = {};                           // Steuerung -> eigene Bot-Ameise (Kopie der Computer-Ameise)
   const kbDown = {wasd: {}, arrows: {}};     // Tastatur-Zustand je Gerät
   const sent = new Map();                    // Steuerung -> zuletzt gedrückte Knöpfe (damit nur Änderungen rausgehen)
   const pads = {};                           // Controller -> {b: Knöpfe, prev, stick, sprint}
@@ -6102,6 +6162,13 @@ var LOCAL = (() => {
     if (NET.role === 'host') {
       for (const m of roomLocals()) {
         const c = NET.st.seats.indexOf(m.id);
+        if (m.local.startsWith('bot')) {   // Bot im Raum: eine eigene Computer-Ameise steuert diesen Platz
+          if (c < 0) continue;
+          let B = bots[c];
+          if (!B) { B = bots[c] = Object.create(MOB.AI); B.ctrl = c; B.keys = {}; B.on = true; B.reset(); B.jumpy = rand(0.25, 0.55); }
+          B.tick(performance.now()); used.add(c);
+          continue;
+        }
         if (c < 0 || mode !== 'play') continue;
         let s = stateOf(m.local);
         if (m.local.startsWith('pad')) s = sprintTap(m.local, s, c);
@@ -6127,7 +6194,7 @@ var LOCAL = (() => {
       if (startHit && mode === 'play') pauseGame();
       else if (startHit && mode === 'pause') resumeGame();
     }
-    for (const c of [0, 1]) if (!used.has(c)) release(c);
+    for (const c of [0, 1]) if (!used.has(c)) { release(c); if (bots[c]) { for (const b in bots[c].keys) bots[c].press(b, false); delete bots[c]; } }
   }
 
   // ------------------------------------------------------------ Lobby: Spieler an diesem Gerät hinzufügen
@@ -6135,6 +6202,7 @@ var LOCAL = (() => {
     if (NET.role !== 'host' || NET.st.members.some(m => m.local === dev)) return;
     const id = 'L-' + dev;
     NET.st.members.push({id, name: NET.cleanName(name || devLabel(dev).replace(/^\S+\s/, '')), host: false, on: true, local: dev, link: null});
+    if (dev.startsWith('bot')) { NET.autoSeat(id); NET.broadcastLobby(); MOB.toast(`🤖 ${name} ist dabei`); return; }
     NET.autoSeat(id);
     NET.broadcastLobby();
     MOB.toast(`${devLabel(dev)} spielt mit`);
@@ -6146,35 +6214,55 @@ var LOCAL = (() => {
     st.members.splice(k, 1);
     NET.broadcastLobby();
   }
-  function askName(dev) {
-    const def = {wasd: 'WASD-Ameise', arrows: 'Pfeil-Ameise'}[dev] || `Controller ${+dev.slice(3) + 1}`;
+  const freeName = () => { const used = NET.st.members.map(m => m.name); const free = NAME_POOL.filter(n => !used.includes(n)); return pick(free.length ? free : NAME_POOL); };
+  // Kleiner Namensdialog: für neue Spieler am Gerät und zum Umbenennen (eigener Name, Bots und Spieler am Gastgeber-Gerät)
+  function nameDialog(head, sub, def, go) {
     const dlg = document.getElementById('locDlg'), inp = document.getElementById('locName');
-    document.getElementById('locDev').textContent = devLabel(dev);
+    document.getElementById('locHead').textContent = head;
+    document.getElementById('locDev').textContent = sub;
+    document.getElementById('locGo').textContent = head === 'Neuer Spieler' ? 'Mitspielen' : 'OK';
     inp.value = def; dlg.classList.remove('hidden');
     setTimeout(() => { inp.focus(); inp.select(); }, 50);
-    document.getElementById('locGo').onclick = () => { dlg.classList.add('hidden'); inp.blur(); add(dev, inp.value.trim() || def); };
+    document.getElementById('locDice').onclick = () => { inp.value = freeName(); };
+    document.getElementById('locGo').onclick = () => { dlg.classList.add('hidden'); inp.blur(); go(inp.value.trim() || def); };
     document.getElementById('locBack').onclick = () => { dlg.classList.add('hidden'); inp.blur(); };
     inp.onkeydown = e => { if (e.key === 'Enter') document.getElementById('locGo').click(); if (e.key === 'Escape') document.getElementById('locBack').click(); };
+  }
+  function renameMember(id) {
+    const m = NET.st.members.find(x => x.id === id); if (!m) return;
+    if (id === NET.myId) return nameDialog('Dein Name', '', MOB.myName(), n => MOB.setMyName(n));
+    if (NET.role !== 'host' || !m.local) return;
+    nameDialog('Umbenennen', devLabel(m.local), m.name, n => { m.name = NET.cleanName(n); NET.broadcastLobby(); });
+  }
+  function addBot() {
+    if (NET.role !== 'host') return;
+    let k = 1; while (NET.st.members.some(m => m.local === 'bot' + k)) k++;
+    add('bot' + k, freeName());
+  }
+  function askName(dev) {
+    nameDialog('Neuer Spieler', devLabel(dev), freeName(), n => add(dev, n));
   }
   function lobbyBar(host) {
     const bar = document.getElementById('lobLocal');
     if (!bar) return;
-    const show = host && (!MOB.coarse || Object.keys(pads).length > 0);
-    bar.classList.toggle('hidden', !show);
-    joinWait = show ? dev => askName(dev) : null;
-    if (!show) return;
+    bar.classList.toggle('hidden', !host);
+    const kb = host && (!MOB.coarse || Object.keys(pads).length > 0);
+    joinWait = kb ? dev => askName(dev) : null;
+    ['addWasd', 'addArrows', 'padHint'].forEach(id => document.getElementById(id).classList.toggle('hidden', !kb));
+    if (!host) return;
     const taken = d => NET.st.members.some(m => m.local === d);
     document.getElementById('addWasd').disabled = taken('wasd');
     document.getElementById('addArrows').disabled = taken('arrows');
     const n = Object.keys(pads).length;
     document.getElementById('padHint').textContent = n ? `🎮 ${n} Controller erkannt – A drücken zum Mitspielen` : '🎮 Controller anschließen und A drücken';
   }
+  document.getElementById('addBot').onclick = addBot;
   document.getElementById('addWasd').onclick = () => askName('wasd');
   document.getElementById('addArrows').onclick = () => askName('arrows');
   addEventListener('gamepadconnected', () => { if (NET.role === 'host') NET.render(); });
   addEventListener('gamepaddisconnected', () => { if (NET.role === 'host') NET.render(); });
 
-  return {poll, remove, lobbyBar, devLabel, release};
+  return {poll, remove, lobbyBar, devLabel, release, renameMember};
 })();
 
 </script>
@@ -6183,7 +6271,7 @@ var LOCAL = (() => {
 //  DIE BIERMEISTERSCHAFT – Turnier mit allen im Raum
 //  K.-o.-System mit Freilosen, jede Paarung „Best of 3“ bis 11, Spiel um Platz 3 (und ab genug Leuten um Platz 5).
 //  Die Giraffe im Smoking lost die Paarungen aus einem großen Bierfass neben dem Tresen aus.
-//  Wer gerade nicht dran ist, kann auf dem eigenen Handy gegen den Ameisomat üben.
+//  Wer gerade nicht dran ist, kann auf dem eigenen Handy gegen den Ameisen-Bot üben.
 // =====================================================================
 var CUP = (() => {
   const $ = id => document.getElementById(id);
@@ -6452,7 +6540,7 @@ var CUP = (() => {
     on('cupForfeit', e => forfeit(e.currentTarget.dataset.w));
     A.querySelectorAll('[data-practice]').forEach(b => b.onclick = () => practice(b.dataset.practice));
   }
-  const practiceHtml = () => `<div class="cupPr"><span>Solange üben gegen den Ameisomat:</span>
+  const practiceHtml = () => `<div class="cupPr"><span>Solange üben gegen den Ameisen-Bot:</span>
     <button class="small" data-practice="normal">Normal</button><button class="small" data-practice="hot">🔥 Heiß und schnell</button>
     <button class="small" data-practice="space">🪐 Out of Space</button><button class="small" data-practice="random">🎲 Random</button></div>`;
 
@@ -6530,7 +6618,7 @@ var CUP = (() => {
       slip = u > 1.3 && u < 3.3;
     }
     const hatLift = T < INTRO_T ? Math.max(0, Math.sin(clamp((T - 0.6) / 1.4, 0, 1) * Math.PI)) : 0;   // zur Begrüßung den Hut lüften
-    drawBarrel(470, 690, t, dip);
+    drawBarrel(470, 690, t);
     drawTuxGiraffe(gx, base, t, dip, wiggle, slip, hatLift);
     drawBarrelFront(470, 690);
   }
@@ -6556,41 +6644,47 @@ var CUP = (() => {
       if (N <= 12) outlinedText(p.name, x, 608 - 150 * s - cheer, Math.max(11, 16 * s + 4), '#fff3d6');
     });
   }
-  function drawBarrel(x, gy, t, dip) {
-    const w = 96, h = 200, top = gy - h;
+  // Bierfass in zwei Schichten: hinten die Öffnung mit den Zetteln, vorne der Fasskörper –
+  // dazwischen wird die Giraffe gemalt, so taucht ihr Kopf sauber ins Fass ein (statt durchzuschimmern).
+  const BW = 96, BH = 200;
+  function drawBarrel(x, gy, t) {
+    const top = gy - BH;
     ctx.save();
-    // Korpus mit Dauben
-    ctx.fillStyle = '#8a5324'; ctx.beginPath();
-    ctx.moveTo(x - w * 0.82, gy); ctx.quadraticCurveTo(x - w * 1.12, gy - h / 2, x - w * 0.82, top);
-    ctx.lineTo(x + w * 0.82, top); ctx.quadraticCurveTo(x + w * 1.12, gy - h / 2, x + w * 0.82, gy); ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = 'rgba(40,20,5,0.45)'; ctx.lineWidth = 2;
-    for (let k = -3; k <= 3; k++) { ctx.beginPath(); ctx.moveTo(x + k * w * 0.24, gy); ctx.quadraticCurveTo(x + k * w * 0.3, gy - h / 2, x + k * w * 0.24, top); ctx.stroke(); }
-    // Öffnung oben mit Zetteln
-    ctx.fillStyle = '#2b1606'; ellipse(x, top, w * 0.82, 20);
-    const slips = [[-40, 0.3], [-14, -0.4], [12, 0.2], [36, -0.25], [-26, 0.6], [24, 0.5]];
-    slips.forEach(([dx, r], k) => {
-      ctx.save(); ctx.translate(x + dx, top - 2 + Math.sin(t * 2 + k) * 1.5); ctx.rotate(r);
+    ctx.fillStyle = '#6e3f18'; ellipse(x, top, BW * 0.86, 22);                       // hinterer Rand
+    ctx.fillStyle = '#2b1606'; ellipse(x, top + 2, BW * 0.78, 17);                   // dunkles Innere
+    [[-40, 0.3], [-14, -0.4], [12, 0.2], [36, -0.25], [-26, 0.6], [24, 0.5]].forEach(([dx, r], k) => {
+      ctx.save(); ctx.translate(x + dx, top + 2 + Math.sin(t * 2 + k) * 1.5); ctx.rotate(r);
       ctx.fillStyle = '#fff8e6'; ctx.fillRect(-9, -16, 18, 22); ctx.strokeStyle = 'rgba(120,90,40,0.5)'; ctx.lineWidth = 1; ctx.strokeRect(-9, -16, 18, 22);
       ctx.restore();
     });
     ctx.restore();
   }
-  function drawBarrelFront(x, gy) {   // Vorderer Rand und Reifen über dem eingetauchten Kopf
-    const w = 96, h = 200, top = gy - h;
+  function drawBarrelFront(x, gy) {
+    const top = gy - BH, rx = BW * 0.86;
     ctx.save();
-    ctx.strokeStyle = '#6e3f18'; ctx.lineWidth = 7; ctx.beginPath(); ctx.ellipse(x, top, w * 0.82, 20, 0, 0, Math.PI); ctx.stroke();
-    ctx.fillStyle = '#8a5324'; ctx.beginPath(); ctx.ellipse(x, top + 6, w * 0.84, 18, 0, 0, Math.PI); ctx.lineTo(x - w * 0.84, top + 6); ctx.fill();
+    // Körper: oben die vordere Hälfte des Randes, dann bauchig nach unten
+    ctx.fillStyle = '#8a5324'; ctx.beginPath();
+    ctx.ellipse(x, top, rx, 22, 0, Math.PI, 0, true);
+    ctx.quadraticCurveTo(x + BW * 1.12, gy - BH / 2, x + BW * 0.82, gy);
+    ctx.lineTo(x - BW * 0.82, gy);
+    ctx.quadraticCurveTo(x - BW * 1.12, gy - BH / 2, x - rx, top);
+    ctx.closePath(); ctx.fill();
+    ctx.save(); ctx.clip();
+    ctx.strokeStyle = 'rgba(40,20,5,0.45)'; ctx.lineWidth = 2;
+    for (let k = -3; k <= 3; k++) { ctx.beginPath(); ctx.moveTo(x + k * BW * 0.24, gy); ctx.quadraticCurveTo(x + k * BW * 0.3, gy - BH / 2, x + k * BW * 0.24, top); ctx.stroke(); }
     ctx.strokeStyle = '#3e3e3e'; ctx.lineWidth = 8;
-    for (const f of [0.12, 0.5, 0.88]) {
-      const yy = top + h * f, bulge = Math.sin(f * Math.PI) * w * 0.3;
-      ctx.beginPath(); ctx.moveTo(x - w * 0.82 - bulge, yy); ctx.quadraticCurveTo(x, yy + 14, x + w * 0.82 + bulge, yy); ctx.stroke();
+    for (const f of [0.14, 0.5, 0.88]) {
+      const yy = top + BH * f, bulge = Math.sin(f * Math.PI) * BW * 0.3;
+      ctx.beginPath(); ctx.moveTo(x - rx - bulge, yy); ctx.quadraticCurveTo(x, yy + 14, x + rx + bulge, yy); ctx.stroke();
     }
-    ctx.fillStyle = '#f2c14e'; outlinedText('BIER', x, top + h * 0.33, 30, '#f2c14e');
+    ctx.restore();
+    ctx.strokeStyle = '#5a3414'; ctx.lineWidth = 6; ctx.beginPath(); ctx.ellipse(x, top, rx, 22, 0, 0, Math.PI); ctx.stroke();   // vorderer Rand
+    outlinedText('BIER', x, top + BH * 0.33, 30, '#f2c14e');
     ctx.restore();
   }
   // Giraffe im Smoking: Hals aus dem Jackett, Fliege, Zylinder mit Löchern, aus denen die Ossikone ragen
   function drawTuxGiraffe(x, base, t, dip, wiggle, slip, hatLift) {
-    const up = {x: 10 + Math.sin(t * 1.2) * 4, y: -260}, down = {x: 470 - x + wiggle, y: 690 - 200 - base + 30};
+    const up = {x: 10 + Math.sin(t * 1.2) * 4, y: -260}, down = {x: 470 - x + wiggle, y: 690 - 200 - base + 46};
     const hx = lerp(up.x, down.x, dip), hy = lerp(up.y, down.y, dip);
     ctx.save(); ctx.translate(x, base); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     // Jackett (unten), Hals in einer Kurve zum Kopf
