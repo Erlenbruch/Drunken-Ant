@@ -320,9 +320,7 @@
   #specTag { font-size: 13px; color: #fff3d6; background: rgba(43,26,14,0.7); padding: 4px 10px; border-radius: 10px; }
   #cheerBtn, #sayBtn { margin: 0; font-size: 17px; padding: 8px 16px; border-width: 3px; background: rgba(232,119,46,0.75); }
   #sayBtn { padding: 8px 12px; }
-  .cameoBtn { margin: 0; padding: 0; width: 48px; height: 48px; border-radius: 50%; border-width: 3px; overflow: hidden; background: #7a4a3a; }
-  .cameoBtn canvas { width: 100%; height: 100%; display: block; }
-  .cameoBtn.wait, #cheerBtn.wait, #sayBtn.wait { opacity: 0.45; }
+  #cheerBtn.wait, #sayBtn.wait { opacity: 0.45; }
   #sayDlg { z-index: 30; }
   #sayDlg .panel { width: 640px; }
   #sayText { width: 90%; font-size: 24px; padding: 8px 12px; border-radius: 12px; border: 3px solid #f2b33d; background: #fff3d6; color: #3b2412; font-family: inherit; }
@@ -564,7 +562,7 @@
         <div class="devBtns"><button class="small" id="awCopy">Ehrenbier-Statistik kopieren</button><button class="small" id="awReset">Statistik leeren</button></div>
         <p class="help" id="devNote">Wirkt sofort. Im Spiel öffnet F2 dieses Fenster (das Spiel pausiert solange).</p>
       </div></div></div>
-            <div class="tabpage hidden" id="tabDevice">
+      <div class="tabpage hidden" id="tabDevice">
         <div class="opts">
           <div class="lbl">Musik</div>
           <div class="choices"><label><input type="checkbox" id="optMusic">im eigenen Spiel</label><label><input type="checkbox" id="optMusicGuest">auch als Gast</label></div>
@@ -590,16 +588,6 @@
         <p class="help">„Automatisch“ zeigt scharfe Grafik und schaltet auf „Flüssig“, wenn das Handy ins Ruckeln kommt. „Flüssig“ spart Akku und läuft überall rund.</p>
       </div>
 
-      <div class="tabpage hidden" id="tabKart">
-        <div class="opts">
-          <div class="lbl">Runden</div>
-          <div class="choices">
-            <label><input type="radio" name="laps" value="3" checked>3</label>
-            <label><input type="radio" name="laps" value="5">5</label>
-            <label><input type="radio" name="laps" value="7">7</label>
-          </div>
-        </div>
-      </div>
       <button id="settingsBack">Zurück</button>
     </div>
   </div>
@@ -856,9 +844,8 @@ addEventListener('error', e => {
 });
 
 // =====================================================================
-//  DRUNKEN ANT – zwei betrunkene Ameisen, zwei Spiele:
-//  1. Volley Bier: Maßkrug-Volleyball (Anton: Pfeiltasten, Frieda: Maus)
-//  2. Kronkorken-Cup: Kart-Rennen in Bierkisten (Anton: Pfeiltasten, Frieda: WASD)
+//  DRUNKEN ANT – Volley Bier: zwei betrunkene Ameisen köpfen einen Maßkrug über eine Giraffe
+//  (Spieler 1: WASD, Spieler 2: Pfeiltasten oder Maus)
 // =====================================================================
 const canvas = document.getElementById('game');
 const mainCtx = canvas.getContext('2d', {alpha: false});
@@ -2377,7 +2364,6 @@ function startGame(beers, target, maxTouches, ceiling, ctrl2, net, sets = null, 
   const coop = false;
   seatPlayers(swap);   // nach jedem Satz wechseln die Seiten
   NET_TOP = GROUND - (net === 'giraffe' ? GIRAFFE_H : 200);
-  stopEngines();
   g = {kind: 'volley', coop, target, net, swap, stats: [newStats(), newStats()], bestRally: 0, discoOn: false, staleHint: 0, notes: [], sets: sets ? [...sets] : [0, 0], night: Math.random() < NIGHT_PCT / 100, maxTouches, ceiling, ctrl2, startBeers: beers, time: 0, deuceSaid: false,
     ernst: {mode: 'away', side: 1, x: W + 70, timer: 6}, flips: [], shot: null, puddles: [],
     players: [makePlayer(0, beers), makePlayer(1, beers)],
@@ -2461,7 +2447,6 @@ function update(dt) {
   }
   g.flips = g.flips.filter(f => f.t < FLIP.end);
   if (g.halo && (g.halo.t += dt) > 2.6) g.halo = null;
-  if (g.cameo && (g.cameo.t += dt) > 3.1) g.cameo = null;
   if (g.staleHint > 0) g.staleHint -= dt;
   if (g.net === 'giraffe' && (g.lickT > 0 || g.lick)) updateGiraffeLick(dt);
   if (g.headBonk > 0) g.headBonk -= dt;
@@ -3151,109 +3136,6 @@ function drawKnauerVision(h, t) {
   ctx.restore();
 }
 
-// =====================================================================
-//  Zuschauer-Auftritte: zwei Kneipen-Originale (frei erfunden) grüßen kurz aus der Ecke
-// =====================================================================
-const CAMEOS = {
-  toni:  {name: 'Tresen-Toni', say: TEXTS.toni},
-  doris: {name: 'Dosen-Doris', say: TEXTS.doris},
-};
-function cameoShape(pts, fill, stroke, lw = 3) {
-  ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
-  for (let k = 1; k < pts.length; k++) { const q = pts[k]; q.length === 4 ? ctx.quadraticCurveTo(q[0], q[1], q[2], q[3]) : ctx.lineTo(q[0], q[1]); }
-  ctx.closePath(); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
-}
-// Tresen-Toni: runder Kopf mit Glatze und Haarkranz, Walross-Schnauzer, rote Knollennase, Feinripp-Unterhemd, kleines Pils
-function drawToniFace(x, y, s, t) {
-  ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.rotate(Math.sin(t * 2.2) * 0.04);
-  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-  const SKIN = '#f0b892', LINE = '#6b3a22', GREY = '#d9d4cc';
-  cameoShape([[-100, 160], [-96, 96, -46, 80], [0, 92, 46, 80], [96, 96, 100, 160]], '#f6f1e6', '#8c8577');   // Unterhemd
-  ctx.strokeStyle = 'rgba(140,133,119,0.55)'; ctx.lineWidth = 2;
-  for (let k = -80; k <= 80; k += 12) { ctx.beginPath(); ctx.moveTo(k, 100); ctx.lineTo(k * 1.05, 160); ctx.stroke(); }
-  ctx.fillStyle = 'rgba(214,170,90,0.45)'; ellipse(26, 128, 12, 8, 0.3);   // Bierfleck
-  cameoShape([[-30, 56], [-34, 92], [34, 92], [30, 56]], '#dca07c');   // Hals
-  cameoShape([[0, -84], [62, -84, 70, -10], [72, 54, 0, 72], [-72, 54, -70, -10], [-62, -84, 0, -84]], SKIN, LINE);   // Kopf
-  ctx.fillStyle = 'rgba(255,255,255,0.35)'; ellipse(-16, -66, 22, 9, -0.2);   // Glanz auf der Glatze
-  ctx.fillStyle = GREY; ctx.strokeStyle = '#8c8577'; ctx.lineWidth = 2;   // Haarkranz
-  for (const sd of [-1, 1]) { cameoShape([[sd * 62, -40], [sd * 82, -20, sd * 74, 14], [sd * 66, 0], [sd * 66, -20]], GREY, '#8c8577', 2); }
-  cameoShape([[-74, -6], [-90, 0, -78, 22], [-66, 16]], SKIN, LINE, 2.5); cameoShape([[74, -6], [90, 0, 78, 22], [66, 16]], SKIN, LINE, 2.5);   // Ohren
-  ctx.fillStyle = 'rgba(230,90,80,0.35)'; circle(-40, 18, 14); circle(40, 18, 14);   // rote Bäckchen
-  ctx.strokeStyle = LINE; ctx.lineWidth = 4;   // müde Augen, halb zu
-  for (const sd of [-1, 1]) {
-    ctx.fillStyle = '#fff'; ellipse(sd * 24, -14, 12, 8); ctx.fillStyle = '#3b2412'; circle(sd * 24, -12, 4.5);
-    ctx.fillStyle = SKIN; ctx.fillRect(sd * 24 - 14, -24, 28, 9);
-    ctx.beginPath(); ctx.moveTo(sd * 24 - 13, -15); ctx.lineTo(sd * 24 + 13, -15); ctx.stroke();
-    ctx.lineWidth = 6; ctx.strokeStyle = '#a49c90'; ctx.beginPath(); ctx.moveTo(sd * 10, -32); ctx.lineTo(sd * 38, -28 - Math.sin(t * 3) * 2); ctx.stroke();
-    ctx.lineWidth = 4; ctx.strokeStyle = LINE;
-  }
-  cameoShape([[-8, -8], [-20, 18, -14, 26], [0, 36, 14, 26], [20, 18, 8, -8]], '#e2735f', LINE, 3);   // Knollennase
-  ctx.fillStyle = 'rgba(255,255,255,0.5)'; circle(6, 18, 4);
-  cameoShape([[-6, 30], [-36, 26, -50, 50], [-30, 46], [-18, 58, -4, 44], [0, 48], [4, 44], [18, 58, 30, 46], [50, 50], [36, 26, 6, 30]], GREY, '#8c8577', 2.5);   // Walross-Schnauzer
-  ctx.fillStyle = '#7a3324'; ellipse(0, 58, 12, 5 + Math.abs(Math.sin(t * 6)) * 4);   // Mund
-  // kleines Pils in der Hand
-  ctx.save(); ctx.translate(74, 118); ctx.rotate(-0.2 + Math.sin(t * 2) * 0.08);
-  cameoShape([[-14, -38], [14, -38], [10, 20], [-10, 20]], 'rgba(242,193,78,0.95)', '#7a5a10', 2.5);
-  ctx.fillStyle = '#fffaf0'; ellipse(0, -40, 16, 7);
-  ctx.restore();
-  cameoShape([[52, 140], [56, 104, 70, 100], [84, 104, 86, 130]], SKIN, LINE, 2.5);   // Hand
-  ctx.restore();
-}
-// Dosen-Doris: toupierte Löwenmähne mit dunklem Ansatz, große Kreolen, blauer Lidschatten, rote Lippen, Leo-Shirt, Bierdose
-function drawDorisFace(x, y, s, t) {
-  ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.rotate(-0.05 + Math.sin(t * 2.6) * 0.05);
-  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-  const SKIN = '#e9b48e', LINE = '#6b3a22', HAIR = '#e8c46a', ROOT = '#6e4a26';
-  cameoShape([[-104, 160], [-98, 92, -44, 80], [0, 96, 44, 80], [98, 92, 104, 160]], '#d9a34c', '#6b4a10');   // Leo-Shirt
-  ctx.fillStyle = '#5a3a14';
-  for (const [a, b] of [[-70, 120], [-40, 140], [-12, 112], [20, 136], [50, 116], [76, 142], [-84, 150], [6, 150]]) { ellipse(a, b, 7, 5, 0.4); ctx.fillStyle = '#5a3a14'; }
-  cameoShape([[-24, 56], [-28, 90], [28, 90], [24, 56]], '#d39f7c');   // Hals
-  // toupierte Mähne (hinten)
-  cameoShape([[-60, 50], [-118, 10, -96, -60], [-84, -120, -10, -118], [70, -128, 98, -66], [122, 0, 64, 54], [40, -20], [-40, -20]], HAIR, '#9c7a2c', 3);
-  cameoShape([[0, -78], [56, -78, 60, -6], [60, 52, 0, 70], [-60, 52, -60, -6], [-56, -78, 0, -78]], SKIN, LINE);   // Gesicht
-  cameoShape([[-58, -20], [-66, -92, 0, -96], [64, -96, 60, -26], [40, -60, 10, -58], [-10, -44, -58, -20]], HAIR, '#9c7a2c', 2.5);   // Pony
-  ctx.strokeStyle = ROOT; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(-20, -92); ctx.quadraticCurveTo(0, -98, 24, -92); ctx.stroke();   // Ansatz
-  for (const sd of [-1, 1]) {   // Kreolen
-    ctx.strokeStyle = '#e2b13c'; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(sd * 62, 34 + Math.sin(t * 4 + sd) * 2, 15, 0, Math.PI * 2); ctx.stroke();
-  }
-  for (const sd of [-1, 1]) {   // Augen mit blauem Lidschatten
-    ctx.fillStyle = '#5c8fd6'; ellipse(sd * 24, -18, 17, 11);
-    ctx.fillStyle = '#fff'; ellipse(sd * 24, -12, 12, 8); ctx.fillStyle = '#2f5a3a'; circle(sd * 24 + 2, -11, 5); ctx.fillStyle = '#1b1b1b'; circle(sd * 24 + 2, -11, 2.4);
-    ctx.strokeStyle = '#1b1b1b'; ctx.lineWidth = 2.5;
-    for (let k = -1; k <= 1; k++) { ctx.beginPath(); ctx.moveTo(sd * 24 + k * 6, -19); ctx.lineTo(sd * 24 + k * 8, -26); ctx.stroke(); }
-    ctx.strokeStyle = '#6e4a26'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(sd * 10, -36); ctx.quadraticCurveTo(sd * 26, -46 - Math.sin(t * 5) * 3, sd * 40, -34); ctx.stroke();
-  }
-  ctx.strokeStyle = LINE; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-2, -4); ctx.quadraticCurveTo(-10, 18, 2, 22); ctx.stroke();   // Nase
-  ctx.fillStyle = 'rgba(230,100,110,0.35)'; circle(-40, 16, 12); circle(40, 16, 12);
-  const open = 8 + Math.abs(Math.sin(t * 7)) * 10;   // ruft laut
-  cameoShape([[-22, 40], [0, 34], [22, 40], [12, 40 + open, 0, 42 + open], [-12, 40 + open, -22, 40]], '#c8323a', '#7a1a20', 3);
-  ctx.fillStyle = '#5a1015'; ellipse(0, 44 + open * 0.4, 12, open * 0.4);
-  // Bierdose
-  ctx.save(); ctx.translate(-76, 112); ctx.rotate(0.25 + Math.sin(t * 3) * 0.1);
-  ctx.fillStyle = '#c4d0d8'; ctx.fillRect(-13, -36, 26, 6);
-  cameoShape([[-14, -32], [14, -32], [14, 26], [-14, 26]], '#3a6fb0', '#1e3e66', 2.5);
-  ctx.fillStyle = '#f2c14e'; ctx.fillRect(-14, -8, 28, 10);
-  ctx.restore();
-  cameoShape([[-50, 140], [-58, 104, -76, 100], [-92, 108, -90, 132]], SKIN, LINE, 2.5);   // Hand
-  ctx.restore();
-}
-function drawCameo(c, t) {
-  const T = c.t, a = T < 0.3 ? T / 0.3 : T > 2.6 ? Math.max(0, (3.1 - T) / 0.5) : 1;
-  const x = c.x, y = 150 - (1 - Math.min(1, T / 0.35)) * 120, r = 74;
-  ctx.save(); ctx.globalAlpha = a * 0.88;
-  ctx.fillStyle = 'rgba(43,26,14,0.75)'; circle(x, y, r + 8);   // Rahmen wie ein kleines Fernsehbild
-  ctx.save(); ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.clip();
-  ctx.fillStyle = c.fig === 'toni' ? '#8a5a3a' : '#7a4a6a'; ctx.fillRect(x - r, y - r, 2 * r, 2 * r);
-  ctx.fillStyle = 'rgba(255,230,150,0.25)'; circle(x, y - 20, r * 0.8);
-  (c.fig === 'toni' ? drawToniFace : drawDorisFace)(x, y + 6, 0.52, t);
-  ctx.restore();
-  ctx.strokeStyle = '#f2b33d'; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(x, y, r + 4, 0, Math.PI * 2); ctx.stroke();
-  const left = x > W / 2, bx = left ? x - r - 18 : x + r + 18;
-  outlinedText(`„${c.say}“`, bx, y - 12, 22, '#ffe27a', left ? 'right' : 'left');
-  outlinedText(`${CAMEOS[c.fig].name} · von ${c.from}`, bx, y + 16, 14, '#fff3d6', left ? 'right' : 'left');
-  ctx.restore();
-}
-
 // Knauer-Figur: eigene Comic-Figur im Poster-Look (flächig in Dunkelblau, Rot, Beige und Hellblau).
 // Eine frei erfundene Kieler Kneipen-Ikone – heiß und schnell, normal.
 function drawKnauerFace(x, y, s, t) {
@@ -3263,16 +3145,6 @@ function drawKnauerFace(x, y, s, t) {
   const shp = (pts, fill) => { ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
     for (let k = 1; k < pts.length; k++) { const q = pts[k]; q.length === 4 ? ctx.quadraticCurveTo(q[0], q[1], q[2], q[3]) : ctx.lineTo(q[0], q[1]); }
     ctx.closePath(); ctx.fillStyle = fill; ctx.fill(); };
-  // Eigenes Bild? (data/knauer.png beim Bauen) – dann das statt der gezeichneten Figur
-  if (window.KNAUER_IMG) {
-    const im = drawKnauerFace.im || (drawKnauerFace.im = Object.assign(new Image(), {src: window.KNAUER_IMG}));
-    if (im.complete && im.naturalWidth) {
-      ctx.save(); rrect(-78, -96, 156, 196, 10); ctx.clip();
-      const k = Math.max(156 / im.naturalWidth, 196 / im.naturalHeight);
-      ctx.drawImage(im, -im.naturalWidth * k / 2, -im.naturalHeight * k / 2 + 2, im.naturalWidth * k, im.naturalHeight * k);
-      ctx.restore(); ctx.strokeStyle = NAVY; ctx.lineWidth = 6; rrect(-78, -96, 156, 196, 10); ctx.stroke(); ctx.restore(); return;
-    }
-  }
   // Poster-Karte: links rot, rechts hellblau, dunkler Rand
   ctx.save(); rrect(-78, -96, 156, 196, 10); ctx.clip();
   ctx.fillStyle = RED; ctx.fillRect(-80, -100, 80, 200); ctx.fillStyle = BLUE; ctx.fillRect(0, -100, 80, 200);
@@ -3709,7 +3581,6 @@ function drawBeerMeter(x, y, wTube, beers, t, p = null) {
 function drawHUD() {
   const t = g.time;
   if (g.halo) drawKnauerVision(g.halo, t);   // Erscheinung vor dem Spielgeschehen
-  // (Kneipen-Originale als Figuren sind vorerst raus)
   g.players.forEach((p, i) => {
     const x = i === 0 ? 22 : W - 352, y = 40, PW = 330;
     const PH = SPRINT_ON ? 98 : 82;
@@ -3869,13 +3740,7 @@ function drawMenuBar(t, d) {
   ctx.restore();
 }
 
-// (Kart-Modus ist in der Handy-Version nicht dabei)
 const approach = (v, target, step) => v < target ? Math.min(target, v + step) : Math.max(target, v - step);
-function stopEngines() {}
-function startKart() {}
-function kartEnergy() { return 0; }
-function renderKart() {}
-function updateKartGame() {}
 
 // =====================================================================
 //  MENÜ, EINGABE & HAUPTSCHLEIFE
@@ -3891,7 +3756,7 @@ function showMenu() {
   if (typeof devOpen !== 'undefined' && devOpen) toggleDev();
   seatPlayers(false);
   applyResolution(chosenRatio);
-  mode = 'menu'; stopEngines();
+  mode = 'menu';
   document.getElementById('settings').classList.add('hidden');
   document.getElementById('namesDlg').classList.add('hidden');
   document.getElementById('pauseMenu').classList.add('hidden');
@@ -3933,7 +3798,7 @@ canvas.addEventListener('mousemove', e => {
   const r = canvas.getBoundingClientRect();
   mouse.x = (e.clientX - r.left) * W / r.width;
 });
-canvas.addEventListener('mousedown', e => { mouse.fresh = true; if (e.button === 2) { mouse.right = true; mouse.throwClick = g && g.kind !== 'kart'; } else if (e.button === 0) mouse.down = true; else if (e.button === 1) { e.preventDefault(); mouse.wheel = true; } });
+canvas.addEventListener('mousedown', e => { mouse.fresh = true; if (e.button === 2) { mouse.right = true; mouse.throwClick = !!g; } else if (e.button === 0) mouse.down = true; else if (e.button === 1) { e.preventDefault(); mouse.wheel = true; } });
 addEventListener('mouseup', e => { if (e.button === 2) { if (mouse.fresh) mouse.lateRight = true; else mouse.right = false; } else if (e.button === 0) { if (mouse.fresh) mouse.lateUp = true; else mouse.down = false; } });
 addEventListener('contextmenu', e => { if (mode === 'play') e.preventDefault(); });
 // Fenster verliert den Fokus (z. B. Alt+Tab): alle gedrückten Tasten loslassen, damit nichts hängen bleibt
@@ -3941,30 +3806,16 @@ addEventListener('blur', () => { for (const k in keys) keys[k] = false; mouse.do
 canvas.addEventListener('wheel', e => { e.preventDefault(); mouse.wheel = true; }, {passive: false});
 
 const choice = name => document.querySelector(`input[name=${name}]:checked`).value;
-const GAME_TEXT = {
-  volley: {desc: 'Köpft den Maßkrug übers Netz! Jeder Kontakt und jedes Rüberspielen gibt Bier – je voller die Ameisen, desto mehr Tricks können sie.',
-    anton: 'Anton: A D laufen · W springen · S werfen',
-    keys: 'Frieda: ← → laufen · ↑ springen · ↓ werfen',
-    mouse: 'Frieda: Maus laufen · Linksklick springen · Rechtsklick werfen'},
-  kart: {desc: 'Retro-3D-Bierkistenrennen um den Kronkorken-Cup, im geteilten Bildschirm! Driften gibt Mini-Turbo, Bierkisten geben Items.',
-    anton: 'Anton (oben): W Gas · S Bremse · A D lenken · Shift links driften · Leertaste Item',
-    keys: 'Frieda (unten): ↑ Gas · ↓ Bremse · ← → lenken · Shift rechts driften · Enter Item',
-    mouse: 'Frieda (unten): Maus links/rechts lenken · Linksklick Gas · Rechtsklick + lenken driften · Mausrad Item'},
-};
 function updateGameChoice() {
-  const gm = choice('game');
-  const T = GAME_TEXT[gm];
-  const nm = txt => txt.replace('Anton', PLAYERS[0].name).replace('Frieda', PLAYERS[1].name);
   document.getElementById('helpText').innerHTML = `Spieler 1: WASD · Spieler 2: ${choice('ctrl2') === 'mouse' ? 'Maus' : 'Pfeiltasten'}<br>M = Musik · N = nächster Song · Esc = Menü`;
   document.getElementById('ctrl2Label').textContent = `${PLAYERS[1].name} spielt mit`;
 }
-document.querySelectorAll('input[name=game], input[name=ctrl2]').forEach(r => r.addEventListener('change', updateGameChoice));
+document.querySelectorAll('input[name=ctrl2]').forEach(r => r.addEventListener('change', updateGameChoice));
 
 updateGameChoice();
 
 function launchSelected() {
-  if (choice('game') === 'kart') startKart(0, +choice('laps'), choice('ctrl2'));
-  else startGame(0, +choice('target'), +choice('touches'), choice('ceiling'), choice('ctrl2'), choice('net'));
+  startGame(0, +choice('target'), +choice('touches'), choice('ceiling'), choice('ctrl2'), choice('net'));
 }
 // Beim allerersten Spielstart fragen wir kurz nach den Namen (mit gewürfelten Vorschlägen), danach nicht mehr
 let namesAsked = false;
@@ -3994,12 +3845,9 @@ document.getElementById('startBtn').onclick = () => {
   document.getElementById('namesGo').focus();
 };
 document.getElementById('againBtn').onclick = () => {
-  if (g.kind === 'kart') startKart(g.startBeers, g.laps, g.ctrl2);
-  else {
-    const pickEl = document.querySelector('input[name=nextMode]:checked');
-    if (!g.noModes && pickEl) applyMode(pickEl.value);
-    startGame(g.startBeers, g.target, g.maxTouches, g.ceiling, g.ctrl2, g.net, [g.sets[1], g.sets[0]], !g.swap);   // nächster Satz mit Seitenwechsel
-  }
+  const pickEl = document.querySelector('input[name=nextMode]:checked');
+  if (!g.noModes && pickEl) applyMode(pickEl.value);
+  startGame(g.startBeers, g.target, g.maxTouches, g.ceiling, g.ctrl2, g.net, [g.sets[1], g.sets[0]], !g.swap);   // nächster Satz mit Seitenwechsel
 };
 document.getElementById('menuBtn').onclick = showMenu;
 // Pause: Spiel steht, Hintergrund wird dunkel, kleines quadratisches Menü
@@ -4254,11 +4102,7 @@ function loop(now) {
   if (window.MOB) MOB.frameStart();
   if (mode === 'remote') { if (window.MOB) MOB.remoteFrame(now, t); }
   else if (mode === 'menu') { Music.energy = 0.3; renderMenu(t); }
-  else if (g.kind === 'kart') {
-    if (mode === 'play') updateKartGame(dt);
-    Music.energy = kartEnergy();
-    renderKart(t);
-  } else {
+  else {
     if (mode === 'play' && !devOpen) update(dt);
     Music.energy = (g.players[0].beers + g.players[1].beers) / 20;
     render(t);
@@ -4281,8 +4125,8 @@ requestAnimationFrame(loop);
 // =====================================================================
 const NET = (() => {
   const $ = id => document.getElementById(id);
-  const VER = 1, PREFIX = 'drunkenant-v1-', BUILD = '22.12. 23:17';
-  const BUILD_TS = 1797977857;   // Zeitstempel der Version (für Updates über die Laptop-Kneipe)
+  const VER = 1, PREFIX = 'drunkenant-v1-', BUILD = '22.12. 23:37';
+  const BUILD_TS = 1797979075;   // Zeitstempel der Version (für Updates über die Laptop-Kneipe)
   const SEND_MS = 1000 / 45;              // so oft geht der Spielstand raus (bei schwacher Verbindung 30/s)
   const BTN = ['l', 'r', 'j', 't', 'k'];
   const store = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem('da_' + k)); localStorage.setItem('da_' + k, JSON.stringify(v)); } catch (err) { /* egal */ } return v; };
@@ -4494,16 +4338,18 @@ const NET = (() => {
   }
   function tryCode(n) {
     if (st.role !== 'host') return;
-    const code = makeCode();
+    const code = st.fixedCode || makeCode();   // nach Neuladen: derselbe Code, damit alle von selbst zurückfinden
     let peer;
     try { peer = new Peer(PREFIX + code, peerOpts()); } catch (err) { return onlineFailed(); }
     let opened = false;
     const to = setTimeout(() => { if (!opened) { peer.destroy(); onlineFailed(); } }, 12000);
-    peer.on('open', () => { opened = true; clearTimeout(to); st.peer = peer; st.code = code; st.online = true; showCode(); });
+    peer.on('open', () => { opened = true; clearTimeout(to); st.peer = peer; st.code = code; st.online = true; st.fixedCode = null; showCode(); hostSave(); });
     peer.on('connection', conn => conn.on('open', () => { const L = makeLink(conn.peerConnection, 100); L.conn = conn; hostAccept(L); }));
     peer.on('error', err => {
       if (opened) return;
       clearTimeout(to); peer.destroy();
+      if (err && err.type === 'unavailable-id' && st.fixedCode && n < 12) { setTimeout(() => tryCode(n + 1), 2500); return; }   // alter Raum noch nicht freigegeben
+      if (err && err.type === 'unavailable-id' && st.fixedCode) { st.fixedCode = null; MOB.toast('Der alte Raum-Code war noch belegt – es gibt einen neuen.', 4000); tryCode(0); return; }
       if (err && err.type === 'unavailable-id' && n < 5) tryCode(n + 1); else onlineFailed();
     });
     peer.on('disconnected', () => { if (st.peer === peer && !peer.destroyed) setTimeout(() => { try { if (!peer.destroyed) peer.reconnect(); } catch (err) { /* egal */ } }, 4000); });
@@ -4577,7 +4423,7 @@ const NET = (() => {
       if (!mem) { mem = {id: m.id, host: false}; st.members.push(mem); if (st.phase === 'lobby') autoSeat(mem.id); }
       mem.name = cleanName(m.name); mem.on = true; if (mem.link !== L) { mem.inSeq = 0; mem.inMask = 0; } mem.link = L; L.mem = mem; mem.build = m.b || '';
       if (mem.build !== BUILD && !again) MOB.toast(`${mem.name} hat eine andere Spielversion – bitte bei allen die App schließen und neu öffnen`, 5000);
-      L.send({t: 'welcome', id: mem.id, host: MOB.myName()});
+      L.send({t: 'welcome', id: mem.id, host: MOB.myName()}); st.newLink = true;   // Neuer gleich einen ganzen Stand
       if (!again) MOB.toast(back ? `${mem.name} ist wieder da` : `${mem.name} ist da`);
       broadcastLobby();
       if (window.CUP && CUP.state) L.send({t: 'cup', cup: CUP.state, hn: performance.now()});
@@ -4637,6 +4483,7 @@ const NET = (() => {
   }
   function broadcastLobby() {
     if (st.role !== 'host') return;
+    hostSave();
     const me = memberOf(myId); if (me) me.name = MOB.myName();
     const msg = JSON.stringify(lobbyMsg());
     for (const L of links()) L.send(msg);
@@ -4654,11 +4501,10 @@ const NET = (() => {
     return {t: 'start', names: [PLAYER_ID[0].name, PLAYER_ID[1].name], cols: PLAYER_ID.map(p => [p.body, p.band]), seats: st.seats, sprint: SPRINT_ON, net: g.net,
       params: devParams(), mode};
   }
-  // Zuschauer rufen rein: eigener Spruch, zufälliges Prost oder ein Kneipen-Original erscheint kurz in der Ecke
+  // Zuschauer rufen rein: eigener Spruch oder Prost – erscheint leise im Hintergrund
   function cheer(mem, m = {}) {
     const now = performance.now();
     if (!mem || !g || mode !== 'play') return;
-    if (m.fig) return;   // Figuren-Auftritte sind vorerst raus
     if (now - (mem.cheerT || 0) < 1500) return;
     mem.cheerT = now;
     let txt = typeof m.txt === 'string' ? [...m.txt.replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e]/g, '').replace(/\s+/g, ' ').trim()].slice(0, SHOUT_MAX).join('') : '';
@@ -4677,6 +4523,7 @@ const NET = (() => {
     broadcastLobby();
   }
   function closeAll(silent) {
+    hostForget();
     for (const L of links()) { try { L.send({t: 'bye'}); } catch (err) { /* egal */ } }
     const all = st.members.map(m => m.link).concat(st.host ? [st.host] : []);
     st.role = null;
@@ -4692,7 +4539,40 @@ const NET = (() => {
   }
 
   // Gastgeber, jedes Bild: Ereignisse (Töne, Spritzer) und Spielstand verschicken
-  let evq = [], lastSnap = 0, seq = 0, lastPing = 0, lastStats = 0;
+  let evq = [], lastSnap = 0, seq = 0, lastPing = 0, lastStats = 0, keyBase = null, keyK = 0;
+  const KEY_EVERY = 12;   // jeder 12. Stand ist ein ganzer (~4× pro Sekunde)
+  // Unterschied zweier Spielstände (nur JSON-Werte): geänderte Zahlen/Texte direkt, Unterobjekte als
+  // eigener Unterschied, Listen gleicher Länge stückweise ($i), sonst ganz ersetzt ($v), Gelöschtes in $del
+  const isObj = v => v !== null && typeof v === 'object';
+  function diffObj(a, b) {
+    if (Array.isArray(b)) {
+      if (!Array.isArray(a) || a.length !== b.length) return {$v: b};
+      const o = {}; let n = 0;
+      b.forEach((v, i) => { const d = diffVal(a[i], v); if (d !== undefined) { o[i] = d; n++; } });
+      return n ? {$i: o} : undefined;
+    }
+    const o = {}; let n = 0;
+    for (const key in b) { const d = diffVal(a[key], b[key]); if (d !== undefined) { o[key] = d; n++; } }
+    const del = Object.keys(a).filter(key => !(key in b));
+    if (del.length) { o.$del = del; n++; }
+    return n ? o : undefined;
+  }
+  function diffVal(a, b) {
+    if (!isObj(b)) return a === b ? undefined : b;
+    if (!isObj(a) || Array.isArray(a) !== Array.isArray(b)) return {$v: b};
+    return diffObj(a, b);
+  }
+  function patchObj(t, d) {   // t wird verändert
+    if (d.$i) { for (const i in d.$i) t[i] = patchVal(t[i], d.$i[i]); return t; }
+    for (const key in d) { if (key === '$del') continue; t[key] = patchVal(t[key], d[key]); }
+    if (d.$del) for (const key of d.$del) delete t[key];
+    return t;
+  }
+  function patchVal(t, d) {
+    if (!isObj(d)) return d;
+    if ('$v' in d) return d.$v;
+    return patchObj(isObj(t) ? t : {}, d);
+  }
   const SKIP = new Set(['fx', 'stats', 'lip', 'tapT', 'rtrail', 'ftrail', 'trail', 'prevVx', 'sloshV', 'talk', 'lastHitX', 'lastHitT', 'carryT']);
   const repl = (k, v) => SKIP.has(k) ? undefined : typeof v === 'number' ? (Math.abs(v) >= 20 ? Math.round(v * 10) / 10 : Math.round(v * 100) / 100) : v;
   const packFx = f => { const o = {}; for (const k in f) if (k !== '_n') o[k] = typeof f[k] === 'number' ? Math.round(f[k] * 10) / 10 : f[k]; return o; };
@@ -4711,6 +4591,7 @@ const NET = (() => {
         if (g) g.banners.unshift({text: 'Weiter geht\'s!', sub: 'alle wieder da', color: '#f2c14e', t: 1.8});
       }
       if (st.phase === 'lobby') for (const L of ls) L.send('{"t":"p"}');
+      if (st.pathN % 5 === 0) hostSave();
     }
     if (!ls.length || st.phase === 'lobby' || !g) { evq = []; if (g) for (const f of g.fx) f._n = 1; return; }
     for (const f of g.fx) if (!f._n) { f._n = 1; evq.push(['f', packFx(f)]); }
@@ -4724,8 +4605,17 @@ const NET = (() => {
     if (now - lastPing < 20) for (const m of st.members) if (m.link) m.link.skipSeen = m.link.skipped || 0;
     if (now - lastSnap >= (st.weak ? 1000 / 30 : SEND_MS) - 2) {
       lastSnap = now;
-      const str = JSON.stringify({k: ++seq, ht: Math.round(now), m: mode, mt: Music.tension || 0, g}, repl);
-      for (const L of ls) L.sendFast(str);
+      // Nur Änderungen schicken: alle paar Stände ein ganzer ("Schlüsselstand", auch über den sicheren Kanal),
+      // dazwischen nur, was sich seitdem geändert hat – passt fast immer in ein einziges Funkpaket.
+      const cur = JSON.parse(JSON.stringify({m: mode, mt: Music.tension || 0, g}, repl)), k = ++seq, ht = Math.round(now);
+      if (!keyBase || k - keyK >= KEY_EVERY || st.newLink) {
+        keyBase = cur; keyK = k; st.newLink = false;
+        const str = JSON.stringify({k, ht, f: 1, d: cur});
+        for (const L of ls) { L.sendFast(str); if (!L.busy()) L.send(str); }
+      } else {
+        const str = JSON.stringify({k, ht, b: keyK, d: diffObj(keyBase, cur) || {}});
+        for (const L of ls) L.sendFast(str);
+      }
     }
     if (now - lastStats > 2000 && g.stats) { lastStats = now; const msg = JSON.stringify({t: 'stats', s: g.stats, b: g.bestRally || 0}); for (const L of ls) L.send(msg); }
   }
@@ -4757,12 +4647,12 @@ const NET = (() => {
       const fail = msg => {
         if (done) return; done = true; clearTimeout(to);
         try { peer.destroy(); } catch (err) { /* egal */ } if (st.peer === peer) st.peer = null;
-        if (retry > 0 && retry < 15 && st.role === 'client') {   // automatische Neuverbindung: weiter probieren
-          MOB.toast(`Verbinde neu … (Versuch ${retry + 1})`, 2500);
+        if (retry > 0 && retry < 45 && st.role === 'client') {   // automatische Neuverbindung: gut 2 Minuten lang weiter probieren
+          if (retry % 5 === 1) MOB.toast(`Verbinde neu … (Versuch ${retry + 1})`, 2500);
           setTimeout(() => { if (st.role === 'client' && st.code === code && !st.host) joinOnline(code, retry + 1); }, 2000);
           return;
         }
-        st.role = null; lanStop(); MOB.joinStatus(msg);
+        st.role = null; lanStop(); MOB.joinStatus(msg); if (retry > 0) rejoinSave(null);
         if (retry > 0) { MOB.leftGame(); MOB.ask('Verbindung weg', 'Der Gastgeber ist nicht mehr erreichbar. Nochmal versuchen?', 'Neu verbinden', () => { MOB.openJoin(); joinOnline(code); }); }
       };
       const to = setTimeout(() => fail('Keine Antwort. Stimmt der Code? Hat das Handy Internet?'), retry ? 9000 : 15000);
@@ -4802,7 +4692,7 @@ const NET = (() => {
     } catch (err) { MOB.joinStatus('Fehler: ' + err.message); st.role = null; }
   }
   function clientAttach(L) {
-    st.host = L; st.retry = 0; rttS.length = 0; inMask = 0;
+    st.host = L; st.retry = 0; rttS.length = 0; inMask = 0; lastK = 0; keys2.clear();
     lanStop(4000);
     setTimeout(() => checkPath(L, ''), 3000);
     L.onmsg = clientMsg;
@@ -4815,12 +4705,19 @@ const NET = (() => {
     st.pingT = setInterval(() => {
       if (st.host !== L) return clearInterval(st.pingT);
       if (!st.welcomed) hello(); else L.send({t: 'p', c: Math.round(performance.now()), r: Math.round(st.rtt || 0)});
+      if (st.code) rejoinSave(st.code);
       const quiet = performance.now() - L.last;
       if (quiet > 15000 || (quiet > 6000 && st.code)) L.close();   // mit Raum-Code lieber schnell neu verbinden
       else if (L.pc.connectionState === 'disconnected') L.wobbly = (L.wobbly || 0) + 1; else L.wobbly = 0;
       if (L.wobbly >= 5 && st.code) L.close();
     }, 1000);
   }
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible') return;
+    const L = st.host;
+    if (st.role === 'client' && L && st.code && performance.now() - L.last > 2500) L.close();   // tot? gleich neu verbinden
+    else if (st.role === 'client' && !L && st.code) joinOnline(st.code, 1);
+  });
   function clientLost(L) {
     if (st.host !== L || st.role !== 'client') return;
     const code = st.code;
@@ -4847,6 +4744,7 @@ const NET = (() => {
       return onSnap(data);
     }
     const m = JSON.parse(data);
+    if (m.f && m.k !== undefined) return onSnapObj(m);   // Schlüsselstand über den sicheren Kanal
     switch (m.t) {
       case 'welcome': if (st.welcomed) break; st.welcomed = true; st.hostName = m.host; MOB.joinStatus(''); MOB.showLobby(); break;
       case 'lobby':
@@ -4862,7 +4760,7 @@ const NET = (() => {
       case 'end': st.phase = 'end'; if (!(window.CUP && CUP.practicing)) MOB.showEnd(m.html); break;
       case 'cup': if (window.CUP) CUP.onMsg(m); break;
       case 'err': MOB.toast(m.msg); MOB.joinStatus(m.msg); break;
-      case 'bye': { const L = st.host; st.host = null; st.role = null; if (L) L.close(); MOB.restoreDev(); MOB.leftGame(); MOB.ask('Raum geschlossen', 'Der Gastgeber hat den Raum geschlossen.', 'OK', () => {}); break; }
+      case 'bye': { rejoinSave(null); const L = st.host; st.host = null; st.role = null; if (L) L.close(); MOB.restoreDev(); MOB.leftGame(); MOB.ask('Raum geschlossen', 'Der Gastgeber hat den Raum geschlossen.', 'OK', () => {}); break; }
     }
   }
   function clientStart(m) {
@@ -4874,7 +4772,7 @@ const NET = (() => {
     PLAYER_ID[0].name = m.names[0]; PLAYER_ID[1].name = m.names[1];
     SPRINT_ON = m.sprint; st.seats = m.seats; st.phase = 'game';
     NET_TOP = GROUND - (m.net === 'giraffe' ? GIRAFFE_H : 200);
-    snaps.length = 0; evIn.length = 0; cfx = []; lastK = 0; offEst = null;
+    snaps.length = 0; evIn.length = 0; cfx = []; lastK = 0; offEst = null; keys2.clear();
     MOB.hideLobby(); MOB.hideJoin();
     ['endScreen', 'pauseMenu', 'pauseStats', 'menu', 'settings', 'namesDlg'].forEach(id => $(id).classList.add('hidden'));
     mode = 'remote';
@@ -4898,8 +4796,19 @@ const NET = (() => {
     for (const s of G.shots) a.push(s.x, s.y, s.rot);
     return a;
   }
-  function onSnap(str) {
-    const s = JSON.parse(str);
+  const keys2 = new Map();   // empfangene Schlüsselstände
+  function onSnap(str) { onSnapObj(JSON.parse(str)); }
+  function onSnapObj(raw) {
+    let full;
+    if (raw.f) {
+      if (!keys2.has(raw.k)) { keys2.set(raw.k, raw.d); if (keys2.size > 4) keys2.delete(keys2.keys().next().value); }
+      full = raw.d;
+    } else {
+      const base = keys2.get(raw.b); if (!base) return;   // Schlüsselstand fehlt noch: der nächste kommt gleich
+      full = patchObj(structuredClone(base), raw.d);
+    }
+    if (raw.f && raw.k <= lastK) return;
+    const s = {k: raw.k, ht: raw.ht, m: full.m, mt: full.mt, g: raw.f ? structuredClone(full) .g : full.g};
     if (s.k <= lastK) return;
     lastK = s.k;
     const off = performance.now() - s.ht;
@@ -4965,29 +4874,41 @@ const NET = (() => {
     G.hans.x = P[8]; G.hans.y = P[9]; G.ernst.x = P[10];
     G.shots.forEach((s, k) => { s.x = P[11 + k * 3]; s.y = P[12 + k * 3]; s.rot = P[13 + k * 3]; });
   }
-  // Eigene Ameise vorausberechnen: Bei langsamer Verbindung (Ping über 40 ms) zeigt das Handy die eigene
-  // Ameise schon dort, wo sie nach den letzten eigenen Tipps gleich sein wird – sie reagiert sofort.
-  // Bei schneller Verbindung bleibt alles exakt wie beim Gastgeber (dann passt es auch zum Krug).
-  const dirHist = [];
-  let predOff = 0;
+  // Eigene Ameise ohne Verzögerung: Das Handy rechnet die eigene Ameise mit den eigenen Tipps selbst mit
+  // ("Schatten"). Angezeigt wird der Stand vom Gastgeber plus das, was der Schatten in der Zeit bewegt hat,
+  // die meine Tipps bis zum Gastgeber und zurück brauchen. Der Gastgeber bleibt der Chef: weicht etwas ab,
+  // ist es nach dieser kurzen Zeit von selbst wieder genau sein Stand.
+  let shadow = null, predX = 0, predY = 0;
+  const shHist = [];
   function predictOwn(G, now, dt) {
     const c = st.seats.indexOf(myId);
-    const dir = MOB.localDir();
-    dirHist.push([now, dir]); while (dirHist.length && dirHist[0][0] < now - 400) dirHist.shift();
-    const look = clamp((st.rtt || 0) - 40, 0, 150);   // ms Vorausschau
-    if (c < 0 || !MOB.S.predict || !look || mode !== 'remote' || !snaps.length) { predOff = 0; return; }
-    const side = G.swap ? 1 - c : c, p = G.players[side], newest = snaps[snaps.length - 1].g.players[side];
-    if (!p || !newest) return;
-    const speed = p.ko > 0 ? 0 : P_SPEED * (newest.sprint ? SPRINT_MULT : 1);
-    let ahead = 0;
-    for (let k = 0; k < dirHist.length; k++) {   // was meine Tipps der letzten W ms noch bewirken werden
-      const t0 = Math.max(dirHist[k][0], now - look), t1 = k + 1 < dirHist.length ? dirHist[k + 1][0] : now;
-      if (t1 > t0) ahead += dirHist[k][1] * speed * (t1 - t0) / 1000;
-    }
+    if (c < 0 || !MOB.S.predict || mode !== 'remote' || !snaps.length) { shadow = null; shHist.length = 0; predX = predY = 0; return; }
+    const side = G.swap ? 1 - c : c, p = G.players[side], nw = snaps[snaps.length - 1].g.players[side];
+    if (!p || !nw) return;
     const minX = side === 0 ? P_R : NET_X + NET_W / 2 + P_R, maxX = side === 0 ? NET_X - NET_W / 2 - P_R : W - P_R;
-    const want = clamp(newest.x + ahead, minX, maxX) - p.x;
-    predOff += (want - predOff) * (1 - Math.exp(-dt * 14));   // weich nachführen, keine Sprünge
-    p.x = clamp(p.x + predOff, minX, maxX);
+    if (!shadow || shadow.side !== side) { shadow = {side, x: p.x, y: p.y, vy: 0, air: 0, held: false}; shHist.length = 0; }
+    // Schatten einen Schritt weiterrechnen – mit denselben Regeln wie beim Gastgeber
+    const stun = nw.ko > 0 || snaps[snaps.length - 1].m !== 'play';
+    const dir = stun ? 0 : MOB.localDir(), jump = !stun && !!(inMask & 4);
+    const onGround = shadow.y >= GROUND - 0.5, pressed = jump && !shadow.held; shadow.held = jump;
+    if (onGround) { shadow.air = 0; if (jump) shadow.vy = -P_JUMP; }
+    else if (pressed && shadow.air < (has(nw, 'triple') ? 2 : has(nw, 'double') ? 1 : 0)) { shadow.vy = -P_JUMP * 0.8; shadow.air++; }
+    shadow.vy += P_GRAV * dt;
+    shadow.x = clamp(shadow.x + dir * P_SPEED * (nw.sprint && nw.sprint === dir ? SPRINT_MULT : 1) * dt, minX, maxX);
+    shadow.y += shadow.vy * dt; if (shadow.y > GROUND) { shadow.y = GROUND; shadow.vy = 0; }
+    shHist.push({t: now, x: shadow.x, y: shadow.y}); while (shHist.length > 2 && shHist[1].t < now - 600) shHist.shift();
+    // so lange brauchen meine Tipps, bis ich sie im Bild vom Gastgeber sehe
+    const look = clamp((st.rtt || 30) + SEND_MS * 0.6 + jitter + 12, 20, 300), tp = now - look;
+    let k = shHist.length - 1; while (k > 0 && shHist[k].t > tp) k--;
+    const h0 = shHist[k], h1 = shHist[Math.min(k + 1, shHist.length - 1)];
+    const f = h1.t > h0.t ? clamp((tp - h0.t) / (h1.t - h0.t), 0, 1) : 0;
+    const wx = shadow.x - (h0.x + (h1.x - h0.x) * f), wy = shadow.y - (h0.y + (h1.y - h0.y) * f);
+    const e = 1 - Math.exp(-dt * 60); predX += (wx - predX) * e; predY += (wy - predY) * e;   // minimal geglättet, keine Ruckler
+    p.x = clamp(p.x + predX, minX, maxX); p.y = Math.min(GROUND, p.y + predY);
+    // Schatten (mitsamt Verlauf) sanft zur angezeigten Stelle ziehen, damit er an Rändern nicht wegläuft
+    const corr = (p.x - shadow.x) * (1 - Math.exp(-dt * 4));
+    shadow.x += corr; for (const q of shHist) q.x += corr;
+    if (p.y >= GROUND - 0.5 && onGround && !jump) shadow.y = GROUND;
   }
   // Schweife (Regenbogen, Feuer, Lakritz) entstehen auf jedem Handy selbst aus den Positionen
   function buildTrails(G) {
@@ -5009,7 +4930,48 @@ const NET = (() => {
     clearInterval(st.pingT);
     st.role = null; st.phase = 'lobby';
   }
+  // Neu laden, Browser kurz zu, Handy gesperrt: Raum merken (2 Minuten "frisch"), damit es von selbst wieder reingeht
+  const REJOIN = 'da_rejoin', HOSTSESS = 'da_hostSess';
+  function rejoinSave(code) { try { if (code) localStorage.setItem(REJOIN, JSON.stringify({code, t: Date.now()})); else localStorage.removeItem(REJOIN); } catch (err) { /* egal */ } }
+  function rejoinPending() {
+    try { const r = JSON.parse(localStorage.getItem(REJOIN) || 'null'); return r && Date.now() - r.t < 10 * 60000 ? r.code : null; } catch (err) { return null; }
+  }
+  function resumeJoin() {   // beim Start: war ich gerade in einem Raum? Dann still wieder rein
+    const code = rejoinPending(); if (!code || st.role) return false;
+    MOB.toast(`Verbinde wieder mit Raum ${code} …`, 3000);
+    joinOnline(code, 1);
+    return true;
+  }
+  // Gastgeber: Raum, Leute, Plätze, Regeln und Turnier laufend merken – nach dem Neuladen geht es da weiter
+  function hostSave() {
+    if (st.role !== 'host' || !st.code) return;
+    try {
+      localStorage.setItem(HOSTSESS, JSON.stringify({code: st.code, t: Date.now(), rules: rules(), seats: st.seats,
+        members: st.members.filter(m => !m.host).map(m => ({id: m.id, name: m.name, local: m.local || undefined})),
+        cup: window.CUP ? CUP.state : null}));
+    } catch (err) { /* egal */ }
+  }
+  function hostPending() {
+    try { const h = JSON.parse(localStorage.getItem(HOSTSESS) || 'null'); return h && Date.now() - h.t < 30 * 60000 && (h.cup || h.members.some(m => !m.local)) ? h : null; } catch (err) { return null; }
+  }
+  function hostForget() { try { localStorage.removeItem(HOSTSESS); } catch (err) { /* egal */ } }
+  async function hostResume(h) {
+    await lanReady;
+    if (!lan) await lanPrep();
+    st.role = 'host'; st.phase = 'lobby'; st.seats = h.seats || [null, null];
+    st.members = [{id: myId, name: MOB.myName(), host: true, on: true, link: null}]
+      .concat(h.members.map(m => ({id: m.id, name: m.name, host: false, on: !!m.local, local: m.local, link: null})));
+    if (h.rules) for (const k of ['target', 'touches', 'net', 'ceiling', 'sprint']) if (h.rules[k] !== undefined) setRule(k, h.rules[k]);
+    if (h.cup && window.CUP) CUP.restore(h.cup);
+    st.fixedCode = h.code;
+    MOB.showLobby();
+    hostOnline();
+    renderLobby();
+    MOB.toast(`Raum ${h.code} ist wieder offen – die anderen kommen von selbst zurück`, 4000);
+    if (h.cup && window.CUP) setTimeout(() => CUP.show(), 300);   // gleich wieder den Turnierbaum zeigen
+  }
   function leave() {   // Gast verlässt den Raum
+    rejoinSave(null);
     if (st.role === 'host') return closeAll();
     leaveSilently();
     MOB.restoreDev();
@@ -5111,6 +5073,7 @@ const NET = (() => {
   return {
     st, myId, lanReady, cleanName, autoSeat, broadcastLobby, sendAll: o => { const t = JSON.stringify(o); for (const L of links()) L.send(t); }, get lan() { return lan; }, hostOpen, hostOnline, offlineAdd, offlineAnswer, offlineView, offlineIdle, joinOnline, joinOffline,
     hostStartGame, hostFrame, remoteFrame, sendInput, requestPause, sendCheer, onStart, onEnd, toLobby, closeAll, leave,
+    resumeJoin, hostPending, hostResume, hostForget, hostSave,
     rename, render: renderLobby, drawQR, encodeSdp, decodeSdp, sfxLocal, canResume,
     netInfo: () => {
       if (st.role === 'client') return st.host ? {ms: Math.round(st.rtt || 0), kind: st.host.kind, late: Math.round(jitter)} : null;
@@ -5237,7 +5200,6 @@ var MOB = (() => {
     if (g.shake > 0) ctx.translate(rand(-8, 8) * g.shake, rand(-8, 8) * g.shake);
     drawScene(t);
     if (g.halo) drawKnauerVision(g.halo, g.time);
-    if (g.cameo && CAMEOS[g.cameo.fig]) drawCameo(g.cameo, g.time);
     ctx.restore();
     drawWalls(t);
     // unterhalb der Welt: Erde als Knopf-Streifen
@@ -6151,7 +6113,14 @@ var MOB = (() => {
     fit();
     NET.lanReady.then(l => {   // erst wissen, ob wir über die Laptop-Kneipe laufen – dann ggf. direkt beitreten
       $('verTag').textContent = 'Version ' + NET.BUILD + (l ? ' · Laptop-Kneipe' : '');
-      checkHash();
+      if (location.hash) return checkHash();
+      // Neu geladen? Als Gastgeber den Raum (mit Turnier) wieder öffnen – als Gast still wieder beitreten
+      const h = NET.hostPending();
+      if (h) {
+        const names = h.members.filter(m => !m.local).map(m => m.name).slice(0, 4).join(', ');
+        ask('Raum wieder öffnen?', `Raum ${h.code}${h.cup ? ' mit der Biermeisterschaft' : ''} war eben noch offen${names ? ` (mit ${names})` : ''}. Weitermachen?`,
+          'Weitermachen', () => NET.hostResume(h), 'Nein, neu', () => NET.hostForget());
+      } else NET.resumeJoin();
     });
     $('verTag').textContent = 'Version ' + NET.BUILD;
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -6518,10 +6487,21 @@ var CUP = (() => {
     send();
     show();
   }
-  function send() { if (isHost()) NET.sendAll({t: 'cup', cup, hn: performance.now()}); }
+  function send() { if (isHost()) { NET.sendAll({t: 'cup', cup, hn: performance.now()}); NET.hostSave(); } }
+  // Nach dem Neuladen beim Gastgeber: Turnier da weitermachen, wo es war (ein halb gespieltes Spiel beginnt neu,
+  // schon gewonnene Sätze bleiben stehen)
+  function restore(state) {
+    cup = state; matchOver = false;
+    if (cup.phase === 'draw') cup.phase = 'bracket';
+    if (cup.phase === 'match') {
+      const m = cup.cur !== null ? cup.matches[cup.cur] : null;
+      if (m && !m.win) m.keepSets = true;
+      cup.phase = cup.places ? 'done' : 'bracket'; cup.cur = null;
+    }
+  }
   function startNext() {
     const m = nextMatch(); if (!m) return;
-    cup.cur = m.id; cup.phase = 'match'; matchOver = false; m.sets = [0, 0];
+    cup.cur = m.id; cup.phase = 'match'; matchOver = false; if (!m.keepSets) m.sets = [0, 0]; delete m.keepSets;
     NET.st.seats = [m.a, m.b];
     const pa = P(m.a), pb = P(m.b);
     [pa, pb].forEach((p, k) => { if (p) { PLAYER_ID[k].body = p.col[0]; PLAYER_ID[k].band = p.col[1]; } });
@@ -6877,7 +6857,7 @@ var CUP = (() => {
   $('cupClose').onclick = () => { hidePanel(); MOB.showLobby(); };
 
   return {
-    onMsg, onSetEnd, onAgain, onGameStart, beforeRemote, stopPractice, lobbyButton, show,
+    onMsg, onSetEnd, onAgain, onGameStart, beforeRemote, stopPractice, lobbyButton, show, restore,
     get practicing() { return practicing; }, get state() { return cup; }, _build: build,
   };
 })();
