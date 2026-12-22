@@ -580,8 +580,9 @@
           <div class="choices"><label><input type="checkbox" id="optVib">kurz bei jedem Tipp</label></div>
           <div class="lbl">Verbindung</div>
           <div class="choices"><label><input type="checkbox" id="optLan">direkt im WLAN (fragt nach der Kamera)</label></div>
-          <div class="lbl">Bei Verzögerung</div>
-          <div class="choices"><label><input type="checkbox" id="optPredict">eigene Ameise sofort bewegen</label></div>
+          <div class="lbl">Steuerung als Gast</div>
+          <div class="choices"><label><input type="checkbox" id="optPredict">eigene Ameise ohne Verzögerung (Vorhersage)</label></div>
+          <p class="help">Nur auf Gäste-Handys: Die eigene Ameise reagiert sofort. Der Krug kommt minimal später – beim Kopfball kann es deshalb ein paar Pixel daneben aussehen. Aus = alles exakt wie beim Gastgeber, dafür leicht verzögert.</p>
           <div class="lbl">Vollbild</div>
           <div class="choices"><label><input type="checkbox" id="optFs">automatisch</label></div>
         </div>
@@ -4125,8 +4126,8 @@ requestAnimationFrame(loop);
 // =====================================================================
 const NET = (() => {
   const $ = id => document.getElementById(id);
-  const VER = 1, PREFIX = 'drunkenant-v1-', BUILD = '22.12. 23:37';
-  const BUILD_TS = 1797979075;   // Zeitstempel der Version (für Updates über die Laptop-Kneipe)
+  const VER = 1, PREFIX = 'drunkenant-v1-', BUILD = '22.12. 23:50';
+  const BUILD_TS = 1797979817;   // Zeitstempel der Version (für Updates über die Laptop-Kneipe)
   const SEND_MS = 1000 / 45;              // so oft geht der Spielstand raus (bei schwacher Verbindung 30/s)
   const BTN = ['l', 'r', 'j', 't', 'k'];
   const store = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem('da_' + k)); localStorage.setItem('da_' + k, JSON.stringify(v)); } catch (err) { /* egal */ } return v; };
