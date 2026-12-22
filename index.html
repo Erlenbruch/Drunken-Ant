@@ -428,6 +428,9 @@
   #aiDlg .panel { width: 640px; }
   .mem .nm[data-ren] { cursor: pointer; }
   .mem .nm[data-ren]::after { content: ' ✎'; font-size: 0.7em; color: #f2b33d; }
+  .aiLevel { display: flex; gap: 10px; justify-content: center; align-items: center; margin: 4px 0 8px; font-size: 20px; color: #f2b33d; }
+  #aiDlg .aiLevel button { font-size: 20px; padding: 6px 18px; margin: 0; background: transparent; border: 3px solid #7a4a1f; color: #fff3d6; }
+  #aiDlg .aiLevel button.on { background: #e8772e; border-color: #fff3d6; }
 
 </style>
 </head>
@@ -784,6 +787,7 @@
   <div id="aiDlg" class="overlay hidden">
     <div class="panel">
       <h2>Gegen den Ameisen-Bot</h2>
+      <div class="aiLevel"><span>Botstärke:</span><button data-lvl="normal">Normal</button><button data-lvl="strong">💪 Stark</button></div>
       <p class="help">Welcher Modus?</p>
       <div class="aiModes">
         <button data-ai="normal">Standard</button>
@@ -984,7 +988,7 @@ let SPRINT_ON = true;      // Doppeltipp auf Links/Rechts = Sprint (Einstellung)
 let SPRINT_MULT = 1.4;    // so viel schneller beim Sprinten (nicht zu wild)
 let NITRO_DRAIN = 0.45;   // so viel Nitro pro Sekunde Sprint (voll = 1)
 let NITRO_REFILL = 0.12;  // so viel Nitro gibt jeder gute Ballkontakt zurück
-let GIRAFFE_LICK = 10;     // Sekunden Schlabber-Modus, nachdem die Giraffe schales Bier bekommen hat
+let GIRAFFE_LICK = 15;     // Sekunden Schlabber-Modus, nachdem die Giraffe schales Bier bekommen hat
 let LICK_CHANCE = 0.6;    // Chance, dass sie den Krug mit der Zunge auch wirklich erwischt
 let LICK_RANGE = 500;     // Sperrgebiet: Radius der orangenen Sonnenzone, in der die Giraffe schlabbern kann
 let NIGHT_PCT = 5;        // Chance in %, dass ein Satz nachts gespielt wird (wie die hohe Kneipen-Stimmung im Menü)   // so viel mehr Zack hat der Innerer Knauer
@@ -1014,7 +1018,7 @@ const PLAYER_ID = [PLAYERS[0], PLAYERS[1]];   // feste Identitäten: Spieler 1 (
 function seatPlayers(swap) { PLAYERS[0] = PLAYER_ID[swap ? 1 : 0]; PLAYERS[1] = PLAYER_ID[swap ? 0 : 1]; }   // PLAYERS[i] = wer auf Seite i steht
 const ctrlOf = i => g && g.kind === 'volley' && g.swap ? 1 - i : i;   // welche Steuerung die Ameise auf Seite i hat
 // Alle Texte (Sprüche, Namen, Ehrenbiere) kommen aus data/*.txt – siehe apply_texts.py
-const TEXTS = /*TEXTS*/{"ant": ["Heute prügeln wir uns die Latten vom Zaun!", "Zeit, den Kranplatz nachzuverdichten!", "Ich trete mir gleich die eigene Laterne aus!", "Erstmal einen in den Damm biebern!", "Ich kugel mir gleich den Arsch aus!", "Schön 10 Gimlis hinter den Bergfried schmieden!", "Erstmal einen hinter die Buche fichten!", "Achtarmig einen reinorgeln!", "Schön das Vollkornsprudel ins Feinkostgewölbe!", "Ordentlich den Propeller verbiegen!", "Mal gucken, ob der Hals dicht ist!", "Spaßgranaten in die Leber mörsern!", "Ordentlich den Helm zulöten!", "Ich orgel mir einen in die Sakristei!", "Gewaltig den Helm lackieren!", "Gemeinschaftlich die Ziege blind machen!", "Zeit, die Rüstung nachzufetten!", "Heute stellen wir uns amtlich einen rein!", "Maschinenraum fluuuten!", "Ich knet mir einen in den Turban!", "Ordentlich den Hals desinfizieren!", "Ich föhn mir einen ins Toupet!", "Einen hinter die Rüstung römern!", "Krawallbrause hinter die Fresspappe kippen!", "Ich mach mir ne Nierenspülung!", "Heute hau ich mir ordentlich die Jacke voll!", "Mal wieder Zeit, die Festplatte zu formatieren!", "Ordentlich einen reinlöten!", "Einen in den Pansen köchern!", "Mal wieder geschmeidig untern Zapfhahn legen!", "Einen in den Turbo laden!", "Ich bügel mir einen aufs Brett!", "Den Kamin voll holzen!", "Ich tu was für die Figur!", "Zeit für den wöchentlichen Ölwechsel!", "Ich sorg hydriert fürs Alter vor!", "Hopfen ist mein Lieblingsgemüse!", "Die Landwirtschaft ankurbeln!", "Ein Gläschen in Ehren kann niemand verwehren!", "Zwischen Leber und Nierchen passt immer noch ein Bierchen.", "Wo ein Wille ist, ist auch ein Bier!", "Wer kein Bier hat, hat nichts zu trinken!", "Lieber ein Bauch vom Saufen als ein Buckel vom Arbeiten!", "Durst ist schlimmer als Heimweh...", "Bier formte diesen wunderbaren Körper.", "Lieber ein kühles Blondes als gar keine Beziehung...", "Bier ist der Beweis, dass Gott uns liebt!"], "ant_drunk": ["Isch bin gar nisch betrunken!", "Wer hat das Netz verschoben?", "Ihr seid alle meine Freunde!", "Sechs Beine, null Plan!", "Die Luken sind randvoll!", "Halb Ameise, halb Bier!", "Wenn man Bier nur heiraten könnte...", "Eins geht noch!", "Ich hab noch Kapazitäten!", "Wo noch Platz ist, passt noch Bier rein!", "Spür ich schon was?", "Spür ich noch was?", "Morgen wird lustig...", "Erstmal 'n Konterbier!", "Als wäre ich noch nüchtern...", "Ich lieb dich, Maßkrug!", "Alles dreht sich huuuui!", "Prooooost!", "Wer noch gerade geht, kann kein Guter sein!", "Wer schwankt, hat mehr vom Weg!"], "hans": ["Laboe is fällich!", "Ostufer, Alter!", "Herr Fugbaum?", "Wir sind die Kneipenterroristen!", "Die Tigers könn' einpacken!", "Noch'n Lütt un Lütt?", "Watt kiekst du so?", "Ab nach Gaarden, Jungs!", "Kieler Woche is jeden Tag!", "Einmal Ostufer, immer Ostufer!", "Op de Gesundheit!"], "hans_hit": ["Ey! Wat soll dat?", "Aua, mien Flügel!", "Laboe is fällich!", "Junge, hömma!", "Du Sackgesicht!", "Brennt dir der Helm?!", "Ich glaub' es hakt!", "Für dich nur noch Dosenbier!", "Ich hab Pfand drauf!", "Du Lackmeier!", "Du Dödel!", "Jetzt geht's ab!", "Dat klären wir später, Freundchen!", "Meine Güte...", "Hast du Mauljucken?!", "Hau wech den Schiet!"], "ernst_kommt": ["Ich guck nur mal...", "Bier am helllichten Tag?!", "Hey Kumpels, darf ich auch mal?", "Früher war ich auch noch trinkfest!", "Prost, mien Jung!", "Immer ’ne Handbreit Bier im Glas!", "Wer keinen Sturm verträgt, soll im Hafen bleiben – Prost!"], "ernst_wurf": ["Mit Bier werfen?! Unerhört!", "Dat gute Bier! Tsss!", "Lecker Bierchen!", "Bier ist zum trinken da!", "Da ist Pfand drauf!", "Bier wächst nicht auf Bäumen!", "Das ist doch kein Bierpong!"], "ernst_aus": ["Tsss... Bierverschwendung!", "Das gute Bier!", "Also wirklich...", "Bier wächst nicht auf Bäumen!", "Rein in’n Kopp, dat mutt!"], "ernst_punkt": ["Ob dat regelkonform war?", "Wo ist der Schiri?", "Der ist doch noch heiß!", "Ich hab nicht mitgezählt...", "Wie stehts?"], "ernst_regel": ["Regelverstoß!", "Unerhört!", "Wenn das die Regierung sieht...", "Tja..."], "ernst_olles": ["Pfui Deibel!", "Kann man noch saufen!", "Im Trichter geht alles!", "Schmeckt das noch?", "Besser als kein Bier!"], "ernst_disco": ["Oh yeah. Genau mein Groove.", "Zu dem Song hab ich Ingeborg kennengelernt!", "Da werd' ich ganz sentimental, man.", "Wie in den 80ern!"], "ernst_lallt": ["Isch... hicks... will den Schiri!", "Prooooscht!", "Wo bin ich?", "Wer bin ich?", "Noch eins... hicks!", "Hab ich noch Durscht?", "Wo pascht nochn Bier rin?"], "gerd_start": ["Let's get funky!"], "gerd_rally": ["Far out!", "Groovy, Babys!", "Dig it!", "Outta sight!"], "gerd_punkt": ["Punkt für {name}!", "Groovy!", "Far out, Mann!", "Dig it!"], "gerd_aus": ["Uncool, Mann... Maß im Gras!"], "gerd_schal": ["Schales Bier? Her damit – ins Maul der Giraffe!"], "gerd_disco": ["ENTSCHEIDUNGSBIER – DISCO-FIEBER, BABY!"], "giraffe_burp": ["BÖÖÖÖRP!"], "toni": ["Noch eins, Chef!", "Früher war mehr Schaum!", "Dat is Volley, Junge!", "Ich hab schon bezahlt!", "Prost, ihr Ameisen!"], "doris": ["Ey! Mehr Gefühl!", "Datt wird nix!", "Hau weg den Krug!", "Ich kenn den Wirt!", "Schatzi, spring doch!"], "names": ["Fritz", "Jamal", "Henriette", "Bogdan", "Malte", "Hinnerk", "Bernd", "Sören", "Marianne", "Pablo", "Hille", "Herr Fugbaum", "Jacke", "Bolle", "Kalle", "Atze", "Hotte", "Kuddel", "Fiete", "Hein", "Klaas", "Momme", "Piet", "Jürn", "Iro", "Pogo", "Kippe", "Krümel", "Schrotti", "Pommes", "Lumpi", "Mampe", "Sid", "Schorsch", "Dosen-Dieter", "Nieten-Uwe", "Bierbart", "Zappel", "Knolle"], "awards": {"connaisseur": {"title": "Lecker Bierchen", "txt": "Schmeiß' rein!", "rare": false}, "fehlwurf": {"title": "Knapp daneben ist auch vorbei", "txt": "Hopfen ist wohl kein Zielwasser", "rare": true}, "frieden": {"title": "Friedensnobelbier", "txt": "Gandhi wäre stolz.", "rare": true}, "sniper": {"title": "Scharfschütze", "txt": "Mitleid? Nie gehört.", "rare": false}, "punchingball": {"title": "Punchingball", "txt": "Zieht Lecker Bierchen magisch an.", "rare": true}, "krugsniper": {"title": "Flaschenbier trifft Bierkrug", "txt": "Ziel verfehlt, Krug getroffen.", "rare": true}, "knopf": {"title": "Buttonsmasher", "txt": "Die Knöpfe haben dir nichts getan, man!", "rare": true}, "flummi": {"title": "Flummi des Abends", "txt": "Der Rasen braucht Urlaub.", "rare": false}, "sprungmuffel": {"title": "Sprungmuffel", "txt": "Schwerkraft ist auch eine Kraft.", "rare": false}, "vielflieger": {"title": "Überflieger", "txt": "Wer hoch fliegt, trinkt tief.", "rare": false}, "statue": {"title": "Lebende Statue", "txt": "Wo kein Wegbier ist, da auch kein Weg.", "rare": false}, "marathon": {"title": "Speedy Gonzales", "txt": "Mit einem Wegbier kommt man da nicht hin...", "rare": false}, "couch": {"title": "Goldene Couch", "txt": "Der Krug kommt schon von allein.", "rare": false}, "nitro": {"title": "Nitro-Junkie", "txt": "Tempolimit? Nur ein Vorschlag.", "rare": false}, "streichler": {"title": "Krug-Liebhaber", "txt": "Hauptsache mal angefasst.", "rare": false}, "kuschler": {"title": "Giraffen-Klopper", "txt": "Jetzt auch mit blauen Flecken.", "rare": false}, "deckenmaler": {"title": "Dachdeckermeister", "txt": "Da müssen jetzt die Handwerker ran.", "rare": true}, "bande": {"title": "Bandenspieler", "txt": "Hätte Billard spielen sollen.", "rare": false}, "kutscher": {"title": "Bierkutscher", "txt": "Moin Taxi, einmal zum Zapfhahn!", "rare": false}, "ass": {"title": "Boris-Bier-Becker", "txt": "Aufschlag, Punkt, Prost.", "rare": true}, "serie": {"title": "Serientäter", "txt": "Unaufhaltbar.", "rare": false}, "comeback": {"title": "Totgesagte trinken länger", "txt": "Promille-Comeback des Jahres!", "rare": true}, "fabrikant": {"title": "Schales Bier als Geschäftsmodell", "txt": "Das Gesundheitsamt ist informiert.", "rare": false}, "fluesterer": {"title": "Giraffenflüsterer", "txt": "Auch schales Bier macht betrunken.", "rare": true}, "bernd": {"title": "Bernd Knauers ganzer Stolz", "txt": "Heiß und schnell. Normal.", "rare": true}, "fahrdienst": {"title": "Fahrdienst", "txt": "Fährt die anderen heim.", "rare": false}, "treu": {"title": "Das Bier ist sein Freund", "txt": "Immer am Krug. Immer.", "rare": false}, "vorbei": {"title": "Am Bier vorbei", "txt": "Am Bier vorbeigeschielt", "rare": true}}}/*/TEXTS*/;
+const TEXTS = /*TEXTS*/{"ant": ["Heute prügeln wir uns die Latten vom Zaun!", "Zeit, den Kranplatz nachzuverdichten!", "Ich trete mir gleich die eigene Laterne aus!", "Erstmal einen in den Damm biebern!", "Ich kugel mir gleich den Arsch aus!", "Schön 10 Gimlis hinter den Bergfried schmieden!", "Erstmal einen hinter die Buche fichten!", "Achtarmig einen reinorgeln!", "Schön das Vollkornsprudel ins Feinkostgewölbe!", "Ordentlich den Propeller verbiegen!", "Mal gucken, ob der Hals dicht ist!", "Spaßgranaten in die Leber mörsern!", "Ordentlich den Helm zulöten!", "Ich orgel mir einen in die Sakristei!", "Gewaltig den Helm lackieren!", "Gemeinschaftlich die Ziege blind machen!", "Zeit, die Rüstung nachzufetten!", "Heute stellen wir uns amtlich einen rein!", "Maschinenraum fluuuten!", "Ich knet mir einen in den Turban!", "Ordentlich den Hals desinfizieren!", "Ich föhn mir einen ins Toupet!", "Einen hinter die Rüstung römern!", "Krawallbrause hinter die Fresspappe kippen!", "Ich mach mir ne Nierenspülung!", "Heute hau ich mir ordentlich die Jacke voll!", "Mal wieder Zeit, die Festplatte zu formatieren!", "Ordentlich einen reinlöten!", "Einen in den Pansen köchern!", "Mal wieder geschmeidig untern Zapfhahn legen!", "Einen in den Turbo laden!", "Ich bügel mir einen aufs Brett!", "Den Kamin voll holzen!", "Ich tu was für die Figur!", "Zeit für den wöchentlichen Ölwechsel!", "Ich sorg hydriert fürs Alter vor!", "Hopfen ist mein Lieblingsgemüse!", "Die Landwirtschaft ankurbeln!", "Ein Gläschen in Ehren kann niemand verwehren!", "Zwischen Leber und Nierchen passt immer noch ein Bierchen.", "Wo ein Wille ist, ist auch ein Bier!", "Wer kein Bier hat, hat nichts zu trinken!", "Lieber ein Bauch vom Saufen als ein Buckel vom Arbeiten!", "Durst ist schlimmer als Heimweh...", "Bier formte diesen wunderbaren Körper.", "Lieber ein kühles Blondes als gar keine Beziehung...", "Bier ist der Beweis, dass Gott uns liebt!"], "ant_drunk": ["Isch bin gar nisch betrunken!", "Wer hat das Netz verschoben?", "Ihr seid alle meine Freunde!", "Sechs Beine, null Plan!", "Die Luken sind randvoll!", "Halb Ameise, halb Bier!", "Wenn man Bier nur heiraten könnte...", "Eins geht noch!", "Ich hab noch Kapazitäten!", "Wo noch Platz ist, passt noch Bier rein!", "Spür ich schon was?", "Spür ich noch was?", "Morgen wird lustig...", "Erstmal 'n Konterbier!", "Als wäre ich noch nüchtern...", "Ich lieb dich, Maßkrug!", "Alles dreht sich huuuui!", "Prooooost!", "Wer noch gerade geht, kann kein Guter sein!", "Wer schwankt, hat mehr vom Weg!"], "hans": ["Laboe is fällich!", "Ostufer, Alter!", "Herr Fugbaum?", "Wir sind die Kneipenterroristen!", "Die Tigers könn' einpacken!", "Noch'n Lütt un Lütt?", "Watt kiekst du so?", "Ab nach Gaarden, Jungs!", "Kieler Woche is jeden Tag!", "Einmal Ostufer, immer Ostufer!", "Op de Gesundheit!"], "hans_hit": ["Ey! Wat soll dat?", "Aua, mien Flügel!", "Laboe is fällich!", "Junge, hömma!", "Du Sackgesicht!", "Brennt dir der Helm?!", "Ich glaub' es hakt!", "Für dich nur noch Dosenbier!", "Ich hab Pfand drauf!", "Du Lackmeier!", "Du Dödel!", "Jetzt geht's ab!", "Dat klären wir später, Freundchen!", "Meine Güte...", "Hast du Mauljucken?!", "Hau wech den Schiet!"], "ernst_kommt": ["Ich guck nur mal...", "Bier am helllichten Tag?!", "Hey Kumpels, darf ich auch mal?", "Früher war ich auch noch trinkfest!", "Prost, mien Jung!", "Immer ’ne Handbreit Bier im Glas!", "Wer keinen Sturm verträgt, soll im Hafen bleiben – Prost!"], "ernst_wurf": ["Mit Bier werfen?! Unerhört!", "Dat gute Bier! Tsss!", "Lecker Bierchen!", "Bier ist zum trinken da!", "Da ist Pfand drauf!", "Bier wächst nicht auf Bäumen!", "Das ist doch kein Bierpong!"], "ernst_aus": ["Tsss... Bierverschwendung!", "Das gute Bier!", "Also wirklich...", "Bier wächst nicht auf Bäumen!", "Rein in’n Kopp, dat mutt!"], "ernst_punkt": ["Ob dat regelkonform war?", "Wo ist der Schiri?", "Der ist doch noch heiß!", "Ich hab nicht mitgezählt...", "Wie stehts?"], "ernst_regel": ["Regelverstoß!", "Unerhört!", "Wenn das die Regierung sieht...", "Tja..."], "ernst_olles": ["Pfui Deibel!", "Kann man noch saufen!", "Im Trichter geht alles!", "Schmeckt das noch?", "Besser als kein Bier!"], "ernst_disco": ["Oh yeah. Genau mein Groove.", "Zu dem Song hab ich Ingeborg kennengelernt!", "Da werd' ich ganz sentimental, man.", "Wie in den 80ern!"], "ernst_lallt": ["Isch... hicks... will den Schiri!", "Prooooscht!", "Wo bin ich?", "Wer bin ich?", "Noch eins... hicks!", "Hab ich noch Durscht?", "Wo pascht nochn Bier rin?"], "gerd_start": ["Let's get funky!"], "gerd_rally": ["Far out!", "Groovy, Babys!", "Dig it!", "Outta sight!"], "gerd_punkt": ["Punkt für {name}!", "Groovy!", "Far out, Mann!", "Dig it!"], "gerd_aus": ["Uncool, Mann... Maß im Gras!"], "gerd_schal": ["Schales Bier? Her damit – ins Maul der Giraffe!"], "gerd_disco": ["ENTSCHEIDUNGSBIER – DISCO-FIEBER, BABY!"], "giraffe_burp": ["BÖÖÖÖRP!"], "toni": ["Noch eins, Chef!", "Früher war mehr Schaum!", "Dat is Volley, Junge!", "Ich hab schon bezahlt!", "Prost, ihr Ameisen!"], "doris": ["Ey! Mehr Gefühl!", "Datt wird nix!", "Hau weg den Krug!", "Ich kenn den Wirt!", "Schatzi, spring doch!"], "names": ["Fritz", "Jamal", "Henriette", "Bogdan", "Malte", "Hinnerk", "Bernd", "Sören", "Marianne", "Pablo", "Hille", "Herr Fugbaum", "Jacke", "Bolle", "Kalle", "Atze", "Hotte", "Kuddel", "Fiete", "Hein", "Klaas", "Momme", "Piet", "Jürn", "Iro", "Pogo", "Kippe", "Krümel", "Schrotti", "Pommes", "Lumpi", "Mampe", "Sid", "Schorsch", "Dosen-Dieter", "Nieten-Uwe", "Bierbart", "Zappel", "Knolle"], "awards": {"connaisseur": {"title": "Lecker Bierchen", "txt": "Schmeiß' rein!", "rare": false}, "fehlwurf": {"title": "Knapp daneben ist auch vorbei", "txt": "Hopfen ist wohl kein Zielwasser", "rare": true}, "frieden": {"title": "Friedensnobelbier", "txt": "Gandhi wäre stolz.", "rare": true}, "sniper": {"title": "Scharfschütze", "txt": "Mitleid? Nie gehört.", "rare": false}, "punchingball": {"title": "Punchingball", "txt": "Zieht Lecker Bierchen magisch an.", "rare": true}, "krugsniper": {"title": "Flaschenbier trifft Bierkrug", "txt": "Ziel verfehlt, Krug getroffen.", "rare": true}, "knopf": {"title": "Buttonsmasher", "txt": "Die Knöpfe haben dir nichts getan, man!", "rare": true}, "flummi": {"title": "Flummi des Abends", "txt": "Der Rasen braucht Urlaub.", "rare": false}, "sprungmuffel": {"title": "Sprungmuffel", "txt": "Schwerkraft ist auch eine Kraft.", "rare": false}, "vielflieger": {"title": "Überflieger", "txt": "Wer hoch fliegt, trinkt tief.", "rare": false}, "statue": {"title": "Lebende Statue", "txt": "Wo kein Wegbier ist, da auch kein Weg.", "rare": false}, "marathon": {"title": "Speedy Gonzales", "txt": "Mit einem Wegbier kommt man da nicht hin...", "rare": false}, "couch": {"title": "Goldene Couch", "txt": "Der Krug kommt schon von allein.", "rare": false}, "nitro": {"title": "Nitro-Junkie", "txt": "Tempolimit? Nur ein Vorschlag.", "rare": false}, "streichler": {"title": "Krug-Liebhaber", "txt": "Hauptsache mal angefasst.", "rare": false}, "kuschler": {"title": "Giraffen-Klopper", "txt": "Jetzt auch mit blauen Flecken.", "rare": false}, "deckenmaler": {"title": "Dachdeckermeister", "txt": "Da müssen jetzt die Handwerker ran.", "rare": true}, "bande": {"title": "Bandenspieler", "txt": "Hätte Billard spielen sollen.", "rare": false}, "kutscher": {"title": "Bierkutscher", "txt": "Moin Taxi, einmal zum Zapfhahn!", "rare": false}, "ass": {"title": "Boris-Bier-Becker", "txt": "Aufschlag, Punkt, Prost.", "rare": true}, "serie": {"title": "Serientäter", "txt": "Unaufhaltbar.", "rare": false}, "comeback": {"title": "Totgesagte trinken länger", "txt": "Promille-Comeback des Jahres!", "rare": true}, "fabrikant": {"title": "Schales Bier als Geschäftsmodell", "txt": "Das Gesundheitsamt ist informiert.", "rare": false}, "fluesterer": {"title": "Giraffenflüsterer", "txt": "Auch schales Bier macht betrunken.", "rare": true}, "bernd": {"title": "Bernd Knauers ganzer Stolz", "txt": "Heiß und schnell. Normal.", "rare": true}, "fahrdienst": {"title": "Fahrdienst", "txt": "Fährt die anderen heim.", "rare": false}, "treu": {"title": "Das Bier ist sein Freund", "txt": "Immer am Krug. Immer.", "rare": false}, "vorbei": {"title": "Am Bier vorbei", "txt": "Am Bier vorbeigeschielt", "rare": true}, "prolet": {"title": "Kneipenprolet", "txt": "Erst das Bierchen an die Birne, dann der Punkt.", "rare": true}}}/*/TEXTS*/;
 const NAME_POOL = TEXTS.names;
 const rollNames = () => {   // zwei verschiedene Namen würfeln
   const rnd = arr => arr[Math.floor(Math.random() * arr.length)], a = rnd(NAME_POOL);
@@ -2214,7 +2218,7 @@ const STAT_ROWS = [
   ['throws', 'Lecker Bierchen geworfen'], ['throwHits', 'Bierchen-Volltreffer'], ['mugHits', 'Bierchen traf den Krug'],
   ['knauer', 'Innerer Knauer gezündet'], ['stale', 'Schales Bier verursacht'], ['fed', 'Giraffe gefüttert'],
   ['beers', 'Bier getrunken', v => fmtNum(v, 2) + ' L'], ['keys', 'Tasten gedrückt']];
-const EXTRA_STATS = ['netHits', 'ceil', 'wall', 'carry', 'ko', 'aces', 'air', 'still', 'streak', 'behind', 'knPts', 'nearMiss'];   // nur für die Ehrenbiere
+const EXTRA_STATS = ['netHits', 'ceil', 'wall', 'carry', 'ko', 'aces', 'air', 'still', 'streak', 'behind', 'knPts', 'nearMiss', 'proletPts'];   // nur für die Ehrenbiere
 const newStats = () => Object.fromEntries([...STAT_ROWS.map(r => r[0]), ...EXTRA_STATS].map(k => [k, 0]));
 let MATCH = {stats: [newStats(), newStats()], sets: 0, bestRally: 0};
 const stat = (i, key, v = 1) => { if (g && g.stats) g.stats[i][key] += v; };
@@ -2284,6 +2288,7 @@ function computeAwards(stats, score = [0, 0]) {
   if (w !== null && v(w, 'behind') >= 5) add(16, w, 'comeback', `gewonnen nach ${v(w, 'behind')} Punkten Rückstand`);
   if ((i = best('stale')) !== null && v(i, 'stale') >= 2) add(v(i, 'stale') * 3, i, 'fabrikant', `${v(i, 'stale')}× das Bier schal gemacht`);
   if ((i = best('fed')) !== null && v(i, 'fed') >= 2) add(v(i, 'fed') * 4, i, 'fluesterer', `${v(i, 'fed')}× der Giraffe schales Bier eingeflößt`);
+  if ((i = best('proletPts')) !== null && v(i, 'proletPts') >= 3) add(v(i, 'proletPts') * 4, i, 'prolet', `${v(i, 'proletPts')} Punkte, weil der Gegner gerade ein Bierchen abgekriegt hat`);
   if ((i = best('knPts')) !== null && v(i, 'knPts') >= 3) add(v(i, 'knPts') * 4, i, 'bernd', `${v(i, 'knPts')} Punkte mit dem Inneren Knauer`);
   if ((i = best('beers')) !== null && v(i, 'beers') > 0 && v(1 - i, 'beers') < 0.6 * v(i, 'beers')) add(4, 1 - i, 'fahrdienst', `nur ${fmtNum(v(1 - i, 'beers'), 2)} L getrunken`);
   if ((i = best('touches')) !== null && v(i, 'touches') > 0) add(2, i, 'treu', `${v(i, 'touches')} Ballkontakte`);
@@ -2331,6 +2336,7 @@ const AWARD_ICONS = {
   bernd: '<path d="M-10 16 v-14 q0-6 6-6 h12 q6 0 6 6 v14z" fill="#f0b892" stroke="#6b3a22" stroke-width="2"/><path d="M-12-8 q-2-12 6-14 q-2 6 4 6 q0-8 6-10 q-2 8 6 10 q4 4 2 8" fill="#e8772e" stroke="#c4462a" stroke-width="1.5"/>',
   durst: '<rect x="-12" y="-8" width="20" height="24" rx="3" fill="#f2c14e" stroke="#7a5a10" stroke-width="2"/><path d="M8-4 q8 0 8 8 q0 8-8 8" fill="none" stroke="#7a5a10" stroke-width="3"/><circle cx="-8" cy="-10" r="5" fill="#fff"/><circle cx="-1" cy="-12" r="6" fill="#fff"/><circle cx="6" cy="-10" r="5" fill="#fff"/>',
   fahrdienst: '<circle r="15" fill="none" stroke="#3b2412" stroke-width="4"/><circle r="4" fill="#3b2412"/><path d="M-15 0 h11 M4 0 h11 M0 4 v11" stroke="#3b2412" stroke-width="4"/>',
+  prolet: '<path d="M-16 6 q-4-14 8-18 l10-4" fill="none" stroke="#7a3e12" stroke-width="2" stroke-dasharray="3 2"/><rect x="-22" y="0" width="8" height="16" rx="2" fill="#4f7a2a"/><rect x="-20" y="-6" width="4" height="7" fill="#4f7a2a"/><ellipse cx="10" cy="8" rx="8" ry="6" fill="#3b2412"/><circle cx="10" cy="-4" r="6" fill="#3b2412"/><path d="M4-12 l3 3 M16-12 l-3 3" stroke="#3b2412" stroke-width="2"/><path d="M5-16 l-3-4 M15-16 l3-4 M10-17 v-5" stroke="#f2c14e" stroke-width="2" stroke-linecap="round"/>',
   vorbei: '<rect x="6" y="0" width="14" height="16" rx="3" fill="#f2c14e" stroke="#7a5a10" stroke-width="2"/><ellipse cx="-8" cy="-10" rx="7" ry="5" fill="#3b2412"/><circle cx="0" cy="-14" r="4.5" fill="#3b2412"/><path d="M-12-6 l-3 5 M-6-6 l0 6" stroke="#3b2412" stroke-width="2"/><path d="M-22 14 q8-34 30-28" fill="none" stroke="#7a3e12" stroke-width="2" stroke-dasharray="3 2"/>',
   treu: '<path d="M0 16 l-16-16 q-6-8 0-14 q8-6 16 4 q8-10 16-4 q6 6 0 14z" fill="#c4462a" stroke="#7a2a1a" stroke-width="2"/>',
 };
@@ -2393,7 +2399,7 @@ function startGame(beers, target, maxTouches, ceiling, ctrl2, net, sets = null, 
 // Neuer Aufschlag: Gerd schenkt den Maßkrug voll, dann schwebt er auf der Seite des Aufschlägers
 function resetBall() {
   g.ball = {x: SERVE_X[g.server], y: SERVE_Y, vx: 0, vy: 0, rot: 0, spin: 0, held: true, filling: g.net === 'giraffe' ? POUR_G : POUR, trail: 0, rainbow: false, rtrail: [], hot: false, ftrail: []};
-  g.touches = 0; g.lastTouch = -1; g.rally = 0; g.rallyT = [0, 0];
+  g.touches = 0; g.lastTouch = -1; g.rally = 0; g.rallyT = [0, 0]; g.serving = true; g.koHit = null;
   for (const p of g.players) p.dribble = 0;
   if (g.net === 'giraffe' && (g.forceShot || Math.random() < SHOT_PCT / 100)) {   // die Giraffe gönnt sich erst einen Kurzen
     g.forceShot = false; g.shot = {t: 0, said: false}; g.ball.filling = POUR_G + SHOT_TIME; sfx('clink');
@@ -2600,6 +2606,7 @@ function updateShots(dt) {
     // Treffer: die andere Ameise ist kurz k.o. (und kriegt einen Schluck ab)
     if (target.koImmune <= 0 && Math.hypot(s.x - target.x, s.y - (target.y - 50)) < P_R + 12) {
       target.ko = KO_TIME; target.koImmune = KO_TIME + 1.2; s.dead = true; stat(s.owner, 'throwHits'); stat(1 - s.owner, 'ko');
+      g.koHit = {by: s.owner, t: g.time};   // fällt jetzt gleich der Punkt, war es ein Kneipenprolet-Punkt
       target.beers = Math.min(10, target.beers + SIP); checkUnlocks(target, 1 - s.owner);
       pop('Uff... lecker!', target.x, target.y - 140, '#f7a6c0', 20); spill(s.x, s.y, 10); sfx('bonk');
       ernstGrumbles(pick(TEXTS.ernst_wurf));
@@ -2679,6 +2686,7 @@ function updateBall(dt, live) {
     g.staleCrossed = true;
     pop(`${PLAYERS[side].name}: Du darfst auch – ab zur Giraffe!`, b.x, 220, '#c9e07a', 17);
   }
+  if (b.side !== undefined && side !== b.side) g.serving = false;   // Aufschlag ist drüben
   b.side = side;
 
   // Seitenwände
@@ -2827,7 +2835,7 @@ function giraffeGulp() {
   const b = g.ball;
   stat(g.staleBy, 'fed');
   // Ballwechsel wird wiederholt: niemand kriegt den Punkt, der bisherige Aufschläger schlägt nochmal auf
-  g.touches = 0; g.lastTouch = -1; g.rally = 0; g.staleHint = 0;
+  g.touches = 0; g.lastTouch = -1; g.rally = 0; g.staleHint = 0; g.serving = true; g.koHit = null;
   b.held = true; b.vx = b.vy = b.spin = 0; b.hot = false; b.rainbow = false;
   b.gulp = {t: 0, x0: b.x, y0: b.y, burped: false};
   b.filling = POUR_G - (PG.down + PG.pull);   // danach geht's direkt am Zapfhahn weiter
@@ -2901,6 +2909,7 @@ function touchBall(i, byBurp) {
 
   if (g.lastTouch === i) g.touches++;
   else {
+    if (g.lastTouch !== -1) g.serving = false;
     if (g.lastTouch !== -1) {   // Pass über das Netz
       g.rally++; g.bestRally = Math.max(g.bestRally, g.rally);
       if (g.rally % 10 === 0) gerdSays(pick(TEXTS.gerd_rally));
@@ -2908,9 +2917,10 @@ function touchBall(i, byBurp) {
     g.touches = 1;
   }
   g.lastTouch = i;
-  if (g.maxTouches > 0 && g.touches > g.maxTouches) {   // ein Schlag zu viel: das Bier wird grün und schal
+  const lim = touchLimit();
+  if (lim > 0 && g.touches > lim) {   // ein Schlag zu viel (beim Aufschlag schon beim zweiten): das Bier wird grün und schal
     g.ball.stale = true; g.staleBy = i; g.staleCrossed = false; stat(i, 'stale');
-    pop('Zu oft berührt! Das Bier wird schal...', p.x, p.y - 160, '#9bd14a', 20); sfx('drop');
+    pop(g.serving ? 'Aufschlag zweimal berührt! Das Bier wird schal...' : 'Zu oft berührt! Das Bier wird schal...', p.x, p.y - 160, '#9bd14a', 20); sfx('drop');
     if (g.net === 'giraffe') { gerdSays(pick(TEXTS.gerd_schal)); g.staleHint = 3; }
     else gerdSays(g.coop ? 'Igitt! Nicht mehr anfassen!' : `${PLAYERS[1 - i].name}: Finger weg vom schalen Bier!`);
     ernstGrumbles(pick(TEXTS.ernst_olles));
@@ -2966,11 +2976,15 @@ function loseLife(why) {
   g.pause = 1.6;
 }
 
+// Beim Aufschlag darf der Krug nur einmal berührt werden, danach gilt die eingestellte Zahl
+function touchLimit() { return g.serving && !g.coop ? 1 : g.maxTouches; }
 function point(winner, why) {
   if (g.pause > 0) return;
   if (g.discoOn) g.deciderPts = (g.deciderPts || 0) + 1;
   if (g.rallyT && g.rallyT[1 - winner] === 0 && g.server === winner && !g.ball.stale) stat(winner, 'aces');   // Gegner hat den Krug nie berührt
   if (g.ball.hot && g.ball.hotBy === winner) stat(winner, 'knPts');   // Punkt mit dem Inneren Knauer
+  if (g.koHit && g.koHit.by === winner && g.time - g.koHit.t < KO_TIME + 1.6) { stat(winner, 'proletPts'); pop('Kneipenprolet!', g.players[1 - winner].x, g.players[1 - winner].y - 170, '#f7a6c0', 22); }
+  g.koHit = null;
   g.score[winner]++; g.server = winner; stat(winner, 'points');
   if (g.stats) {
     g.streak = g.streak || [0, 0]; g.streak[winner]++; g.streak[1 - winner] = 0;
@@ -3561,11 +3575,12 @@ function drawScene(t) {
   }
 
   // Berührungen: Punkte unter der Seite (bei unendlich keine Anzeige)
-  if (g.maxTouches > 0 && g.lastTouch >= 0 && g.pause <= 0) {
+  const tl = touchLimit();
+  if (tl > 0 && g.lastTouch >= 0 && g.pause <= 0) {
     const sxp = g.lastTouch === 0 ? NET_X / 2 : NET_X * 1.5;
-    for (let i = 0; i < g.maxTouches; i++) {
+    for (let i = 0; i < tl; i++) {
       ctx.fillStyle = i < g.touches ? '#f2c14e' : 'rgba(255,255,255,0.25)';
-      circle(sxp - (g.maxTouches - 1) * 11 + i * 22, GROUND + 42, 7);
+      circle(sxp - (tl - 1) * 11 + i * 22, GROUND + 42, 7);
     }
   }
 
@@ -4244,8 +4259,8 @@ requestAnimationFrame(loop);
 // =====================================================================
 const NET = (() => {
   const $ = id => document.getElementById(id);
-  const VER = 1, PREFIX = 'drunkenant-v1-', BUILD = '22.12. 12:38';
-  const BUILD_TS = 1797939489;   // Zeitstempel der Version (für Updates über die Laptop-Kneipe)
+  const VER = 1, PREFIX = 'drunkenant-v1-', BUILD = '22.12. 13:11';
+  const BUILD_TS = 1797941519;   // Zeitstempel der Version (für Updates über die Laptop-Kneipe)
   const SEND_MS = 1000 / 45;              // so oft geht der Spielstand raus (bei schwacher Verbindung 30/s)
   const BTN = ['l', 'r', 'j', 't', 'k'];
   const store = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem('da_' + k)); localStorage.setItem('da_' + k, JSON.stringify(v)); } catch (err) { /* egal */ } return v; };
@@ -5652,7 +5667,7 @@ var MOB = (() => {
   const coreStart = $('startBtn').onclick;
   $('startBtn').onclick = () => {   // Lokaler Multiplayer: immer erst Namen, Tasten und Modus zeigen
     if (NET.active()) NET.leave(); AI.on = false; namesAsked = false;
-    if (PLAYER_ID[1].name === 'Ameisen-Bot') PLAYER_ID[1].name = pick(NAME_POOL);
+    if (PLAYER_ID[1].name === 'Ameisen-Bot' || PLAYER_ID[1].name === 'Starker Bot') PLAYER_ID[1].name = pick(NAME_POOL);
     if (coarse) {   // Handy: beide spielen per Touch auf ihrer Bildschirmhälfte
       $('kh0').innerHTML = 'Linke Hälfte: <kbd>◀</kbd><kbd>▶</kbd> laufen · <kbd>SPRUNG</kbd> · <kbd>🍺</kbd> Lecker Bierchen · <kbd>⚡</kbd> Inneren Knauer zünden';
       $('kh1').innerHTML = 'Rechte Hälfte: genauso, gespiegelt';
@@ -5661,18 +5676,22 @@ var MOB = (() => {
   };
   // Einzelspieler: du gegen die Computer-Ameise (sie steuert Ameise 2 mit denselben Knöpfen wie ein Mensch)
   function startPractice() {   // Turnier: üben gegen den Ameisomat, solange man nicht dran ist (bleibt im Raum)
-    AI.on = true; AI.reset();
+    AI.on = true; AI.reset(); AI.strong = false;
     PLAYER_ID[0].name = myName; PLAYER_ID[1].name = 'Ameisen-Bot';
     namesAsked = true; launchSelected();
   }
   // Gegen den Ameisen-Bot: vorher kurz den Modus wählen (Standard oder einer der Zufallsmodi)
+  let aiLevel = store.get('aiLevel', 'normal');   // Botstärke: normal oder stark (wird gemerkt)
+  const syncAiLevel = () => document.querySelectorAll('[data-lvl]').forEach(b => b.classList.toggle('on', b.dataset.lvl === aiLevel));
+  document.querySelectorAll('[data-lvl]').forEach(b => b.onclick = () => { aiLevel = b.dataset.lvl; store.set('aiLevel', aiLevel); syncAiLevel(); });
+  syncAiLevel();
   $('soloBtn').onclick = () => { menuEl.classList.add('hidden'); $('aiDlg').classList.remove('hidden'); };
   $('aiBack').onclick = () => { $('aiDlg').classList.add('hidden'); menuEl.classList.remove('hidden'); };
   document.querySelectorAll('[data-ai]').forEach(b => b.onclick = () => {
     $('aiDlg').classList.add('hidden');
     if (NET.active()) NET.leave();
-    AI.on = true; AI.reset();
-    PLAYER_ID[0].name = myName; PLAYER_ID[1].name = 'Ameisen-Bot';
+    AI.on = true; AI.reset(); AI.strong = aiLevel === 'strong';
+    PLAYER_ID[0].name = myName; PLAYER_ID[1].name = AI.strong ? 'Starker Bot' : 'Ameisen-Bot';
     modeEnd(); if (b.dataset.ai !== 'normal') applyMode(b.dataset.ai);
     namesAsked = true; startGame.keepMode = true; launchSelected(); startGame.keepMode = false;
   });
@@ -5754,7 +5773,7 @@ var MOB = (() => {
       if (feed) pool = opts.filter(o => o.head < BALL_R + 40);   // olles Bier: ab in die Giraffe
       else pool = opts.filter(o => o.over);
       if (!pool.length) {   // geht nicht direkt: hochspielen (Kontakt mittig, leicht Richtung Netz) – oder es trotzdem irgendwie versuchen
-        const lastTry = !feed && g.maxTouches > 0 && g.lastTouch === side && g.touches >= g.maxTouches;
+        const lastTry = !feed && touchLimit() > 0 && g.lastTouch === side && g.touches >= touchLimit();
         const near = opts.filter(o => Math.abs(o.off - toNet * 6) <= 6 && !o.rf);
         if (lastTry || !near.length) {
           const any = opts.filter(o => o.land !== null).sort((a, z) => (z.land - NET_X) * toNet - (a.land - NET_X) * toNet);
@@ -5764,7 +5783,8 @@ var MOB = (() => {
       }
       // Mensch, kein Roboter: ein bisschen dahin, wo der Gegner nicht steht – aber vor allem irgendwie rüber.
       const opp = g.players[1 - side].x;
-      pool.forEach(o => { o.score = (feed ? -o.head : Math.min(1, Math.abs(o.land - opp) / 400) * 0.6) + rand(0, 1) + (o.rf ? this.jumpy : 0) - Math.abs(o.off) / 200; });
+      const aim = this.strong ? 2.4 : 0.6, luck = this.strong ? 0.3 : 1;   // stark: spielt gezielter dahin, wo der Gegner nicht steht
+      pool.forEach(o => { o.score = (feed ? -o.head : Math.min(1, Math.abs(o.land - opp) / 400) * aim) + rand(0, luck) + (o.rf ? this.jumpy : 0) - Math.abs(o.off) / 200; });
       pool.sort((a, z) => z.score - a.score);
       return pool[0];
     },
@@ -5785,7 +5805,8 @@ var MOB = (() => {
       return opts[0] || {px: b.x - (side === 0 ? 1 : -1) * 30};
     },
     // Menschliche Ungenauigkeit: meist ein paar Pixel daneben, manchmal deutlich
-    miss() { const r = Math.random(); return r < 0.6 ? rand(-7, 7) : r < 0.88 ? rand(-18, 18) : rand(-34, 34); },
+    miss() { const r = Math.random(); if (this.strong) return r < 0.8 ? rand(-4, 4) : r < 0.97 ? rand(-10, 10) : rand(-22, 22);
+      return r < 0.6 ? rand(-7, 7) : r < 0.88 ? rand(-18, 18) : rand(-34, 34); },
     tick(now) {
       if (!this.on || !g || mode !== 'play') { for (const b in this.keys) if (this.keys[b]) this.press(b, false); return; }   // abgeschaltet: nichts gedrückt lassen
       const side = g.swap ? 1 - this.ctrl : this.ctrl, p = g.players[side], b = g.ball;
@@ -5793,7 +5814,8 @@ var MOB = (() => {
       const home = side === 0 ? W * 0.27 : W * 0.73, mineSide = (b.x < NET_X ? 0 : 1) === side;
       const allowed = !b.stale || g.staleBy === side || g.staleCrossed;   // olles Bier vom Gegner nicht anfassen!
       const feed = b.stale && allowed && g.net === 'giraffe';
-      if (this.jumpy === undefined) this.jumpy = rand(0.25, 0.55);   // wie gern diese Ameise springt
+      if (this.jumpy === undefined) this.jumpy = rand(0.25, 0.55);
+      if (this.strong) this.jumpy = 0.75;   // stark: schlägt öfter im Sprung (härter und steiler)   // wie gern diese Ameise springt
       let target = home, tol = 26;
       if (b.held || b.tip || b.gulp || b.filling > 0) {   // Krug ist nicht im Spiel
         this.goal = null; this.key = '';
@@ -5817,7 +5839,8 @@ var MOB = (() => {
         if (replan) {
           if (key !== this.key) {
             const fromOpp = g.lastTouch !== side;
-            this.react = now + (fromOpp ? rand(140, 320) + (Math.random() < 0.1 ? rand(150, 350) : 0) : rand(40, 110));   // Reaktionszeit (ab und zu verpennt)
+            this.react = now + (this.strong ? (fromOpp ? rand(90, 190) + (Math.random() < 0.03 ? rand(100, 250) : 0) : rand(30, 70))   // stark: wacher
+              : (fromOpp ? rand(140, 320) + (Math.random() < 0.1 ? rand(150, 350) : 0) : rand(40, 110)));   // Reaktionszeit (ab und zu verpennt)
           }
           this.key = key; this.goal = null;
         }
@@ -5840,7 +5863,16 @@ var MOB = (() => {
       const d = target - p.x, frame = P_SPEED * Math.min(0.05, (now - this.lastNow) / 1000) * 1.3;
       this.lastNow = now;
       if (this.moving && (Math.abs(d) < Math.max(3, frame) || Math.sign(d) !== this.moving)) this.moving = 0;
-      if (!this.moving && Math.abs(d) > tol) this.moving = Math.sign(d);
+      if (!this.moving && Math.abs(d) > tol) {
+        this.moving = Math.sign(d);
+        // stark: bei weiten Wegen doppelt antippen (Sprint) – so wie ein geübter Mensch
+        if (this.strong && Math.abs(d) > 170 && p.nitro > 0.35 && this.goal && !this.goal.home) { this.tap = {dir: this.moving, t: now}; }
+      }
+      if (this.tap) {   // Tippen – kurz loslassen – wieder drücken
+        const dt2 = now - this.tap.t;
+        if (dt2 > 45 && dt2 < 95) { this.press('l', false); this.press('r', false); return; }
+        if (dt2 >= 95 || this.moving !== this.tap.dir) this.tap = null;
+      }
       this.press('l', this.moving < 0); this.press('r', this.moving > 0);
       // Springen: geplante Sprünge, Aufschlag – und ab und zu ein kleiner Freudenhüpfer, wenn der Ball drüben ist
       if (!mineSide && !b.held && !this.moving && now > this.hopAt && p.y >= GROUND - 1) {
@@ -5856,7 +5888,7 @@ var MOB = (() => {
           this.press('t', true);
           if (this.burst > 0) { this.burst--; this.throwAt = now + rand(50, 300); }
           else if (Math.random() < 0.2) { this.burst = Math.random() < 0.5 ? 1 : 2; this.throwAt = now + rand(50, 300); }
-          else this.throwAt = now + rand(7000, 15000);
+          else this.throwAt = now + (this.strong ? rand(5000, 10000) : rand(7000, 15000));
         }
       }
       // Knauer: irgendwann, wenn er bereit ist
@@ -6236,7 +6268,7 @@ var LOCAL = (() => {
         if (m.local.startsWith('bot')) {   // Bot im Raum: eine eigene Computer-Ameise steuert diesen Platz
           if (c < 0) continue;
           let B = bots[c];
-          if (!B) { B = bots[c] = Object.create(MOB.AI); B.ctrl = c; B.keys = {}; B.on = true; B.reset(); B.jumpy = rand(0.25, 0.55); }
+          if (!B) { B = bots[c] = Object.create(MOB.AI); B.ctrl = c; B.keys = {}; B.on = true; B.strong = false; B.reset(); B.jumpy = rand(0.25, 0.55); }
           B.tick(performance.now()); used.add(c);
           continue;
         }
