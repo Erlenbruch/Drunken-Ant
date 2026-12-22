@@ -431,6 +431,9 @@
   .aiLevel { display: flex; gap: 10px; justify-content: center; align-items: center; margin: 4px 0 8px; font-size: 20px; color: #f2b33d; }
   #aiDlg .aiLevel button { font-size: 20px; padding: 6px 18px; margin: 0; background: transparent; border: 3px solid #7a4a1f; color: #fff3d6; }
   #aiDlg .aiLevel button.on { background: #e8772e; border-color: #fff3d6; }
+  .sayRow { display: flex; align-items: center; gap: 10px; justify-content: center; }
+  #sayCount { font-size: 20px; color: #d9c7a5; min-width: 56px; text-align: right; font-variant-numeric: tabular-nums; }
+  #sayCount.low { color: #ff9a3c; }
 
 </style>
 </head>
@@ -761,7 +764,7 @@
   <div id="sayDlg" class="overlay hidden">
     <div class="panel">
       <h2>Spruch reinrufen</h2>
-      <input id="sayText" type="text" maxlength="40" autocomplete="off" placeholder="z. B. Hau rein, Sören!">
+      <div class="sayRow"><input id="sayText" type="text" maxlength="15" autocomplete="off" placeholder="z. B. Prost!"><span id="sayCount">15/15</span></div>
       <div id="sayChips"></div>
       <div class="mini"><button id="sayGo">Rufen</button><button class="small" id="sayBack">Abbrechen</button></div>
     </div>
@@ -838,7 +841,7 @@
 <div id="touch" class="hidden"></div>
 <button id="pauseBtn" class="hidden" aria-label="Pause">Ⅱ</button>
 <div id="netInfo" class="hidden"></div>
-<div id="specBar" class="hidden"><div class="sbGrp"><span id="specTag">Zuschauer</span><button id="sayBtn" aria-label="Spruch schreiben">💬</button><button id="cheerBtn">🍻 Prost!</button></div><div class="sbGrp"><button class="cameoBtn" id="toniBtn" aria-label="Tresen-Toni"><canvas width="96" height="96"></canvas></button><button class="cameoBtn" id="dorisBtn" aria-label="Dosen-Doris"><canvas width="96" height="96"></canvas></button></div></div>
+<div id="specBar" class="hidden"><div class="sbGrp"><span id="specTag">Zuschauer</span><button id="sayBtn" aria-label="Spruch schreiben">💬</button><button id="cheerBtn">🍻 Prost!</button></div></div>
 <div id="toast" class="hidden"></div>
 <div id="rotateHint"><div class="phoneIcon"></div><p>Bitte quer halten</p></div>
 <div id="safeProbe"></div>
@@ -2477,6 +2480,7 @@ function update(dt) {
   for (const wv of g.waves) { wv.t -= dt; wv.r = lerp(wv.max, 10, wv.t / 0.45); }
   g.waves = g.waves.filter(wv => wv.t > 0);
   for (const p of g.pops) { p.t -= dt; p.y -= 30 * dt; }
+  if (g.shouts) { for (const s of g.shouts) s.t += dt; g.shouts = g.shouts.filter(s => s.t < SHOUT_T); }
   g.pops = g.pops.filter(p => p.t > 0);
   if (g.banners.length && (g.banners[0].t -= dt) <= 0) g.banners.shift();
   for (const k of ['gerdSay', 'ernstSay']) if (g[k] && (g[k].t -= dt) <= 0) g[k] = null;
@@ -3382,6 +3386,23 @@ function drawCeiling(t) {
   }
 }
 
+// Zurufe der Zuschauer: leise im Hintergrund am Himmel, steigen langsam auf und verblassen
+const SHOUT_T = 4.5, SHOUT_MAX = 15;   // Zuruf: so lange sichtbar, so viele Zeichen
+function addShout(from, txt) {
+  g.shouts = (g.shouts || []).slice(-5);
+  g.shouts.push({from, txt, t: 0, x: rand(260, W - 260), y: rand(150, 290)});
+}
+function drawShouts() {
+  if (!g.shouts || !g.shouts.length) return;
+  ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  for (const s of g.shouts) {
+    const a = Math.min(1, s.t / 0.5) * Math.min(1, (SHOUT_T - s.t) / 1.2) * 0.6, y = s.y - s.t * 12;
+    ctx.globalAlpha = a; ctx.fillStyle = '#fff3d6';
+    ctx.font = `30px ${FONT}`; ctx.fillText(s.txt, s.x, y);
+    ctx.globalAlpha = a * 0.8; ctx.font = `15px ${FONT}`; ctx.fillText(s.from, s.x, y + 24);
+  }
+  ctx.restore();
+}
 function drawScene(t) {
   const b = g.ball, disco = !!g.discoOn;
   drawSunset(false);
@@ -3397,6 +3418,7 @@ function drawScene(t) {
     ctx.quadraticCurveTo(x + 4, GROUND - hgt * 0.6, x + 10, GROUND); ctx.fill();
   }
   if (disco) drawDisco(t);
+  drawShouts();
   if (g.ceiling !== 'open') drawCeiling(t);
   // Boden
   ctx.fillStyle = '#7d9a3a'; ctx.fillRect(0, GROUND, W, H - GROUND);
@@ -3687,7 +3709,7 @@ function drawBeerMeter(x, y, wTube, beers, t, p = null) {
 function drawHUD() {
   const t = g.time;
   if (g.halo) drawKnauerVision(g.halo, t);   // Erscheinung vor dem Spielgeschehen
-  if (g.cameo && CAMEOS[g.cameo.fig]) drawCameo(g.cameo, t);
+  // (Kneipen-Originale als Figuren sind vorerst raus)
   g.players.forEach((p, i) => {
     const x = i === 0 ? 22 : W - 352, y = 40, PW = 330;
     const PH = SPRINT_ON ? 98 : 82;
@@ -4259,8 +4281,8 @@ requestAnimationFrame(loop);
 // =====================================================================
 const NET = (() => {
   const $ = id => document.getElementById(id);
-  const VER = 1, PREFIX = 'drunkenant-v1-', BUILD = '22.12. 22:10';
-  const BUILD_TS = 1797973827;   // Zeitstempel der Version (für Updates über die Laptop-Kneipe)
+  const VER = 1, PREFIX = 'drunkenant-v1-', BUILD = '22.12. 23:17';
+  const BUILD_TS = 1797977857;   // Zeitstempel der Version (für Updates über die Laptop-Kneipe)
   const SEND_MS = 1000 / 45;              // so oft geht der Spielstand raus (bei schwacher Verbindung 30/s)
   const BTN = ['l', 'r', 'j', 't', 'k'];
   const store = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem('da_' + k)); localStorage.setItem('da_' + k, JSON.stringify(v)); } catch (err) { /* egal */ } return v; };
@@ -4636,20 +4658,12 @@ const NET = (() => {
   function cheer(mem, m = {}) {
     const now = performance.now();
     if (!mem || !g || mode !== 'play') return;
-    if (m.fig) {
-      if (!CAMEOS[m.fig] || now - (mem.figT || 0) < 4000 || (g.cameo && g.cameo.t < 2.2)) return;
-      mem.figT = now;
-      const name = String(mem.name || '').slice(0, 16);
-      g.cameo = {fig: m.fig, from: name, say: pick(CAMEOS[m.fig].say), t: 0, x: g.ball && g.ball.x < NET_X ? W - 170 : 170};
-      sfx('clink');
-      return;
-    }
+    if (m.fig) return;   // Figuren-Auftritte sind vorerst raus
     if (now - (mem.cheerT || 0) < 1500) return;
     mem.cheerT = now;
-    let txt = typeof m.txt === 'string' ? m.txt.replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e]/g, '').replace(/\s+/g, ' ').trim().slice(0, 40) : '';
-    if (!txt) txt = pick(['Prost!', 'Hau rein!', 'Weiter so!', 'Auf die Ameisen!', 'Hicks!', 'Olé olé!', 'Schön einschenken!']);
-    pop(`${mem.name}: ${txt}`, rand(300, W - 300), rand(170, 320), '#ffe27a', txt.length > 24 ? 18 : 21);
-    sfx('clink');
+    let txt = typeof m.txt === 'string' ? [...m.txt.replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e]/g, '').replace(/\s+/g, ' ').trim()].slice(0, SHOUT_MAX).join('') : '';
+    if (!txt) txt = 'Prost!';
+    addShout(String(mem.name || '').slice(0, 16), txt);   // leise im Hintergrund, kein Knall
   }
   function toLobby() {   // Gastgeber: zurück in die Lobby (neue Paarung)
     st.phase = 'lobby';
@@ -5593,27 +5607,19 @@ var MOB = (() => {
     if (NET.role === 'client' && NET.myCtrl() < 0) ask('Raum verlassen?', 'Du schaust gerade zu. Du kannst später wieder beitreten.', 'Verlassen', () => { NET.leave(); leftGame(); });
     else NET.requestPause(true);
   });
-  // Zuschauer: Prost, eigener Spruch, zwei Kneipen-Originale (kurze Sperre gegen Dauerfeuer)
+  // Zuschauer: Prost oder eigener Zuruf (max. 15 Zeichen, kurze Sperre gegen Dauerfeuer)
   const cool = (el, ms) => { el.classList.add('wait'); setTimeout(() => el.classList.remove('wait'), ms); };
   $('cheerBtn').addEventListener('click', () => { if ($('cheerBtn').classList.contains('wait')) return; NET.sendCheer(); cool($('cheerBtn'), 1500); });
-  for (const [id, fig] of [['toniBtn', 'toni'], ['dorisBtn', 'doris']]) {
-    const el = $(id);
-    try {   // Gesicht einmal ins Knopf-Bildchen malen
-      const keep = ctx; ctx = el.querySelector('canvas').getContext('2d');
-      ctx.fillStyle = fig === 'toni' ? '#8a5a3a' : '#7a4a6a'; ctx.fillRect(0, 0, 96, 96);
-      (fig === 'toni' ? drawToniFace : drawDorisFace)(48, 54, 0.36, 0.3); ctx = keep;
-    } catch (err) { ctx = mainCtx; }
-    el.addEventListener('click', () => { if (el.classList.contains('wait')) return; NET.sendCheer({fig}); cool(el, 4000); });
-  }
   const SAYS = 'da_says';
   function sayChips() {
     let list = []; try { list = JSON.parse(localStorage.getItem(SAYS) || '[]'); } catch (err) { list = []; }
-    if (!list.length) list = ['Hau rein!', 'Tor! Äh… Punkt!', 'Mehr Gefühl!', 'Prost, ihr Pfeifen!'];
+    list = list.map(t => [...String(t)].slice(0, SHOUT_MAX).join('')).filter(Boolean);
+    if (!list.length) list = ['Hau rein!', 'Mehr Gefühl!', 'Weiter so!', 'Hicks!'];
     const box = $('sayChips'); box.innerHTML = '';
     list.slice(0, 6).forEach(t => { const b = document.createElement('button'); b.className = 'small'; b.textContent = t; b.onclick = () => sendSay(t); box.appendChild(b); });
   }
   function sendSay(t) {
-    t = String(t || '').trim().slice(0, 40);
+    t = [...String(t || '').trim()].slice(0, SHOUT_MAX).join('');
     $('sayDlg').classList.add('hidden'); $('sayText').blur();
     if (!t) return;
     NET.sendCheer({txt: t}); cool($('sayBtn'), 1500);
@@ -5622,7 +5628,9 @@ var MOB = (() => {
       list.unshift(t); localStorage.setItem(SAYS, JSON.stringify(list.slice(0, 6)));
     } catch (err) { /* egal */ }
   }
-  $('sayBtn').addEventListener('click', () => { sayChips(); $('sayText').value = ''; $('sayDlg').classList.remove('hidden'); setTimeout(() => $('sayText').focus(), 50); });
+  const sayCount = () => { const n = [...$('sayText').value].length; $('sayCount').textContent = `${SHOUT_MAX - n}/${SHOUT_MAX}`; $('sayCount').classList.toggle('low', SHOUT_MAX - n <= 3); };
+  $('sayText').addEventListener('input', () => { const v = [...$('sayText').value]; if (v.length > SHOUT_MAX) $('sayText').value = v.slice(0, SHOUT_MAX).join(''); sayCount(); });
+  $('sayBtn').addEventListener('click', () => { sayChips(); $('sayText').value = ''; sayCount(); $('sayDlg').classList.remove('hidden'); setTimeout(() => $('sayText').focus(), 50); });
   $('sayGo').onclick = () => sendSay($('sayText').value);
   $('sayBack').onclick = () => { $('sayDlg').classList.add('hidden'); $('sayText').blur(); };
   $('sayText').addEventListener('keydown', e => { if (e.key === 'Enter') sendSay($('sayText').value); if (e.key === 'Escape') $('sayBack').click(); });
