@@ -4140,8 +4140,8 @@ requestAnimationFrame(loop);
 // =====================================================================
 const NET = (() => {
   const $ = id => document.getElementById(id);
-  const VER = 1, PREFIX = 'drunkenant-v1-', BUILD = '23.12. 01:18';
-  const BUILD_TS = 1797985106;   // Zeitstempel der Version (für Updates über die Laptop-Kneipe)
+  const VER = 1, PREFIX = 'drunkenant-v1-', BUILD = '23.12. 22:41';
+  const BUILD_TS = 1798062085;   // Zeitstempel der Version (für Updates über die Laptop-Kneipe)
   const SEND_MS = 1000 / 45;              // so oft geht der Spielstand raus (bei schwacher Verbindung 30/s)
   const BTN = ['l', 'r', 'j', 't', 'k'];
   const store = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem('da_' + k)); localStorage.setItem('da_' + k, JSON.stringify(v)); } catch (err) { /* egal */ } return v; };
@@ -4161,6 +4161,7 @@ const NET = (() => {
     stats: null, best: 0, rules: null, hostName: '',
   };
   const links = () => st.members.filter(m => m.link && m.link.open).map(m => m.link);
+  const gameLinks = () => st.members.filter(m => m.link && m.link.open && !inDuelId(m.id)).map(m => m.link);
 
   // ------------------------------------------------------------ Verbindung (zwei Datenkanäle)
   // r = zuverlässig (Lobby, Knöpfe, Ereignisse), u = schnell (Spielstand, darf mal verloren gehen)
@@ -4422,10 +4423,12 @@ const NET = (() => {
       const m = JSON.parse(data);
       if (m.t === 'k') L.sendFast(`{"t":"K","c":${+m.c || 0}}`);   // Ping-Echo sofort zurück
       else if (m.t === 'in') hostMsg(L, data);
+      else if (m.t === 'rl') forward(L, m, true);
     };
     L.onclose = () => hostLost(L);
   }
   const memberOf = id => st.members.find(m => m.id === id);
+  const seatsNow = () => st.duel ? st.duel.seats : st.seats;   // im Handy-Duell zählen die Duell-Plätze
   function hostMsg(L, data) {
     const m = JSON.parse(data);
     if (m.t === 'hello') {
@@ -4442,6 +4445,7 @@ const NET = (() => {
       if (!again) MOB.toast(back ? `${mem.name} ist wieder da` : `${mem.name} ist da`);
       broadcastLobby();
       if (window.CUP && CUP.state) L.send({t: 'cup', cup: CUP.state, hn: performance.now()});
+      if (inDuelId(mem.id) && window.CUP) { CUP.duelResend(mem.id); duelPeerNote(mem.id, true); return; }
       if (st.phase !== 'lobby' && g) { L.send(startMsg()); if (st.phase === 'end') L.send({t: 'end', html: $('endContent').innerHTML}); }
       // war wegen ihm pausiert? Dann geht's nach kurzer Ansage von selbst weiter
       // (war wegen ihm pausiert, geht es im Lebenszeichen-Takt von selbst weiter)
@@ -4451,6 +4455,8 @@ const NET = (() => {
     const mem = L.mem; if (!mem) return;
     const c = st.seats.indexOf(mem.id);
     switch (m.t) {
+      case 'rl': forward(L, m, false); break;
+      case 'duelRes': if (window.CUP) CUP.duelResult(mem.id, m); break;
       case 'in': {
         if (m.s !== undefined) {   // neue Form: alle Knöpfe auf einmal
           if (m.s <= (mem.inSeq || 0)) break;
@@ -4467,7 +4473,34 @@ const NET = (() => {
       case 'p': if (m.c) L.send({t: 'q', c: m.c}); if (m.r) { const prev = mem.rtt; mem.rtt = m.r; if (st.phase === 'lobby' && (!prev || Math.abs(prev - m.r) > 15)) renderLobby(); } break;
     }
   }
+  // Handy-Duell: Nachrichten zwischen den beiden Handys laufen über den Gastgeber (der kennt beide schon)
+  function forward(L, m, fast) {
+    const from = L.mem, to = memberOf(m.to);
+    if (!from || !to || !to.link || !to.link.open || !st.duelOf || st.duelOf[from.id] === undefined || st.duelOf[from.id] !== st.duelOf[to.id]) return;
+    const str = `{"t":"rl","fr":${JSON.stringify(from.id)},"d":${JSON.stringify(m.d)}}`;
+    if (fast) to.link.sendFast(str); else to.link.send(str);
+    if (m.d && m.d.t === 'over') hostDuelEnd(st.duelOf[from.id]);   // Duell ist durch: ab jetzt wieder normale Gäste
+  }
+  function hostDuel(mid, info) {   // Gastgeber setzt ein Handy-Duell an (A rechnet, B schaut und steuert)
+    st.duelOf = st.duelOf || {};
+    for (const id of info.seats) st.duelOf[id] = mid;
+    for (const [id, role] of [[info.a, 'host'], [info.b, 'guest']]) {
+      const mem = memberOf(id); if (mem && mem.link) mem.link.send({t: 'duel', ...info, mid, role, peer: role === 'host' ? info.b : info.a});
+    }
+  }
+  function hostDuelEnd(mid) {
+    if (!st.duelOf) return;
+    for (const id in st.duelOf) if (st.duelOf[id] === mid) { delete st.duelOf[id]; const mem = memberOf(id); if (mem && mem.link) mem.link.send({t: 'duelEnd', mid}); }
+  }
+  // Ergebnis steht fest: noch Zeit für den Endbildschirm lassen, dann sicher zurück zum Turnierbaum
+  function hostDuelDecided(mid) { setTimeout(() => hostDuelEnd(mid), 45000); }
+  const inDuelId = id => !!(st.duelOf && st.duelOf[id] !== undefined);
+  function duelPeerNote(id, on) {   // Gegenüber im Handy-Duell Bescheid geben, dass jemand weg/wieder da ist
+    if (!inDuelId(id)) return;
+    for (const m of st.members) if (m.id !== id && st.duelOf[m.id] === st.duelOf[id] && m.link) m.link.send({t: 'duelPeer', on});
+  }
   function hostLost(L) {
+    if (L.mem) duelPeerNote(L.mem.id, false);
     const mem = L.mem; if (!mem || mem.link !== L) return;
     mem.link = null; mem.on = false;
     MOB.toast(`${mem.name} ist weg`);
@@ -4593,7 +4626,7 @@ const NET = (() => {
   const packFx = f => { const o = {}; for (const k in f) if (k !== '_n') o[k] = typeof f[k] === 'number' ? Math.round(f[k] * 10) / 10 : f[k]; return o; };
   function hostFrame(now) {
     if (st.role !== 'host') return;
-    const ls = links();
+    const ls = gameLinks();
     if (now - lastPing > 1000) {   // Lebenszeichen + wer nicht mehr antwortet, fliegt raus
       lastPing = now;
       for (const m of st.members) if (m.link && m.link.open && now - m.link.last > 15000) m.link.close();
@@ -4609,6 +4642,13 @@ const NET = (() => {
       if (st.pathN % 5 === 0) hostSave();
     }
     if (!ls.length || st.phase === 'lobby' || !g) { evq = []; if (g) for (const f of g.fx) f._n = 1; return; }
+    if (now - lastPing < 20) st.weak = st.members.some(m => m.link && m.link.open && ((m.rtt || 0) > 90 || (m.link.skipped || 0) > (m.link.skipSeen || 0) + 5));
+    if (now - lastPing < 20) for (const m of st.members) if (m.link) m.link.skipSeen = m.link.skipped || 0;
+    stream(ls, now);
+    if (now - lastStats > 2000 && g.stats) { lastStats = now; const msg = JSON.stringify({t: 'stats', s: g.stats, b: g.bestRally || 0}); for (const L of ls) L.send(msg); }
+  }
+  // Spielstand + Ereignisse an eine Liste von Verbindungen (Gastgeber an alle, Duell-Handy an sein Gegenüber)
+  function stream(ls, now) {
     for (const f of g.fx) if (!f._n) { f._n = 1; evq.push(['f', packFx(f)]); }
     if (evq.length) {
       const ht = Math.round(now), all = JSON.stringify({t: 'ev', ht, l: evq}), snd = evq.filter(e => e[0] === 's');
@@ -4616,8 +4656,6 @@ const NET = (() => {
       evq = [];
       for (const L of ls) { if (!L.busy()) L.send(all); else if (lite) L.send(lite); }
     }
-    if (now - lastPing < 20) st.weak = st.members.some(m => m.link && m.link.open && ((m.rtt || 0) > 90 || (m.link.skipped || 0) > (m.link.skipSeen || 0) + 5));
-    if (now - lastPing < 20) for (const m of st.members) if (m.link) m.link.skipSeen = m.link.skipped || 0;
     if (now - lastSnap >= (st.weak ? 1000 / 30 : SEND_MS) - 2) {
       lastSnap = now;
       // Nur Änderungen schicken: alle paar Stände ein ganzer ("Schlüsselstand", auch über den sicheren Kanal),
@@ -4632,15 +4670,127 @@ const NET = (() => {
         for (const L of ls) L.sendFast(str);
       }
     }
-    if (now - lastStats > 2000 && g.stats) { lastStats = now; const msg = JSON.stringify({t: 'stats', s: g.stats, b: g.bestRally || 0}); for (const L of ls) L.send(msg); }
   }
   // Töne gehen als Ereignis an alle Handys
   const sfxLocal = sfx;
   sfx = function (name) {
-    if (st.role === 'client') return;   // Gäste spielen nur, was der Gastgeber schickt
+    if (st.role === 'client' && !duelHost()) return;   // Gäste spielen nur, was der Gastgeber schickt
     sfxLocal(name);
-    if (st.role === 'host' && st.phase !== 'lobby') evq.push(['s', name]);
+    if ((st.role === 'host' && st.phase !== 'lobby') || duelHost()) evq.push(['s', name]);
   };
+
+  // ------------------------------------------------------------ Handy-Duell (Turnier, gleichzeitig)
+  // Ein Handy (A) rechnet das Spiel wie ein kleiner Gastgeber, das andere (B) schaut zu und steuert.
+  // Alles läuft über den Gastgeber weiter, der beide Handys sowieso schon verbunden hat.
+  const duelHost = () => !!(st.duel && st.duel.role === 'host');
+  function relay(str, fast) {   // str = fertiges JSON fürs Gegenüber
+    const L = st.host; if (!L || !st.duel) return;
+    const out = `{"t":"rl","to":${JSON.stringify(st.duel.peer)},"d":${str}}`;
+    if (fast) L.sendFast(out); else L.send(out);
+  }
+  const peerLink = {send: s => relay(typeof s === 'string' ? s : JSON.stringify(s), false), sendFast: s => relay(s, true), busy: () => !st.host || st.host.busy()};
+  const duelStartMsg = () => JSON.stringify({t: 'start', names: [PLAYER_ID[0].name, PLAYER_ID[1].name], cols: PLAYER_ID.map(p => [p.body, p.band]),
+    seats: st.duel.seats, sprint: SPRINT_ON, net: g ? g.net : 'giraffe', params: devParams(), mode});
+  function duelBegin(m) {
+    if (st.duel && st.duel.mid === m.mid) {   // schon dabei (z. B. nach kurzem Abriss): nur wieder abgleichen
+      st.duel.peer = m.peer; st.duel.peerOn = true;
+      if (duelHost()) duelResync(); else relay('{"t":"hi"}', false);
+      return;
+    }
+    if (window.CUP) CUP.stopPractice();
+    st.duel = {mid: m.mid, role: m.role, peer: m.peer, seats: m.seats, names: m.names, cols: m.cols, rules: m.rules, params: m.params, label: m.label, wins: {}, peerOn: true};
+    st.duel.wins[m.seats[0]] = m.sets ? m.sets[0] : 0; st.duel.wins[m.seats[1]] = m.sets ? m.sets[1] : 0;
+    if (window.CUP) CUP.hideForDuel();
+    MOB.toast(`📱 ${m.label}: ${m.names[0]} gegen ${m.names[1]} – auf euren Handys!`, 3500);
+    if (m.role === 'host') duelStartSet();
+    else { snaps.length = 0; evIn.length = 0; cfx = []; lastK = 0; offEst = null; keys2.clear(); relay('{"t":"hi"}', false); }
+  }
+  function duelStartSet() {   // A: ersten Satz starten (weitere Sätze kommen über "Nächster Satz")
+    const d = st.duel;
+    modeEnd(); MOB.saveDev();
+    d.cols.forEach((c, k) => { PLAYER_ID[k].body = c[0]; PLAYER_ID[k].band = c[1]; });
+    PLAYER_ID[0].name = d.names[0]; PLAYER_ID[1].name = d.names[1];
+    if (typeof DEV_PARAMS !== 'undefined' && d.params) DEV_PARAMS.forEach(p => { if (typeof d.params[p.k] === 'number') p.set(d.params[p.k]); });
+    SPRINT_ON = d.rules.sprint !== false;
+    MOB.hideLobby(); MOB.hideJoin();
+    ['endScreen', 'pauseMenu', 'pauseStats', 'menu', 'settings', 'namesDlg'].forEach(id => $(id).classList.add('hidden'));
+    keyBase = null; evq = [];
+    startGame(0, d.rules.target || 11, d.rules.touches, d.rules.ceiling, 'keys', 'giraffe');
+  }
+  function duelOnStart() {   // A: jeder Satz geht ans Gegenüber
+    MOB.setTouch('one', st.duel.seats.indexOf(myId));
+    keyBase = null;
+    relay(duelStartMsg(), false);
+  }
+  function duelResync() {   // A: Gegenüber ist (wieder) da – Startinfo, ganzer Stand, ggf. Endbildschirm
+    if (!g) return;
+    keyBase = null;
+    relay(duelStartMsg(), false);
+    if (mode === 'end') relay(JSON.stringify({t: 'end', html: $('endContent').innerHTML}), false);
+  }
+  function duelFrame(now) {   // A: Spielstand ans Gegenüber
+    if (!duelHost() || !g || !st.host) return;
+    if (mode === 'play' || mode === 'pause' || mode === 'end') stream([peerLink], now);
+    if (now - lastStats > 2000 && g.stats) { lastStats = now; relay(JSON.stringify({t: 'stats', s: g.stats, b: g.bestRally || 0}), false); }
+    // Gegenüber weg? Pausieren, bis es wieder da ist
+    if (!st.duel.peerOn && mode === 'play') { pauseGame(); st.duel.autoPaused = true; MOB.toast('Warte auf dein Gegenüber …', 3000); }
+    else if (st.duel.peerOn && st.duel.autoPaused && mode === 'pause') { st.duel.autoPaused = false; resumeGame(); }
+  }
+  function duelPeer(on) {
+    if (!st.duel) return;
+    st.duel.peerOn = !!on;
+    if (!on && !duelHost()) MOB.toast('Dein Gegenüber ist kurz weg …', 3000);
+  }
+  function duelMsg(d, fr) {
+    if (!st.duel || fr !== st.duel.peer || !d) return;
+    if (d.k !== undefined) { if (!duelHost()) onSnapObj(d); return; }   // Spielstand (nur beim zuschauenden Handy)
+    switch (d.t) {
+      case 'hi': if (duelHost()) duelResync(); break;
+      case 'in': {   // A: Knöpfe vom Gegenüber
+        if (!duelHost() || d.s <= (st.duel.inSeq || 0)) break;
+        st.duel.inSeq = d.s;
+        const c = st.duel.seats.indexOf(st.duel.peer), prev = st.duel.inMask || 0; st.duel.inMask = d.m;
+        if (c >= 0 && mode === 'play') BTN.forEach((b, k) => { const on = !!(d.m & (1 << k)); if (on !== !!(prev & (1 << k))) MOB.vkey(MOB.KEYMAP[c][b], on); });
+        break;
+      }
+      case 'pause': if (duelHost() && mode === 'play') { pauseGame(); MOB.toast(`${PLAYER_ID[st.duel.seats.indexOf(st.duel.peer)].name} hat pausiert`); } break;
+      case 'resume': if (duelHost() && mode === 'pause') resumeGame(); break;
+      case 'start': if (!duelHost()) { st.phase = 'game'; snaps.length = 0; evIn.length = 0; cfx = []; lastK = 0; offEst = null; keys2.clear(); clientStart(d); } break;
+      case 'ev': if (!duelHost()) for (const e of d.l) evIn.push([d.ht, e]); break;
+      case 'stats': st.stats = d.s; st.best = d.b; break;
+      case 'end': if (!duelHost()) { st.phase = 'end'; MOB.showEnd(d.html); } break;
+      case 'over': if (!duelHost()) duelFinish(); break;
+    }
+  }
+  function duelOnEnd() {   // A: Satz vorbei – Ergebnis an den Gastgeber, Endbildschirm ans Gegenüber
+    const d = st.duel, w = g.score[0] > g.score[1] ? 0 : 1, k = g.swap ? 1 - w : w, winId = d.seats[k];
+    d.wins[winId] = (d.wins[winId] || 0) + 1;
+    const over = d.wins[winId] >= 2;
+    d.over = over;
+    if (st.host) st.host.send({t: 'duelRes', mid: d.mid, win: winId, sets: [d.wins[d.seats[0]], d.wins[d.seats[1]]], over});
+    const el = document.createElement('div'); el.className = 'cupLine';
+    el.innerHTML = over ? `🏆 <b>${esc(d.names[k])}</b> gewinnt ${esc(d.label)} ${d.wins[winId]}:${d.wins[d.seats[1 - k]]}!`
+      : `${esc(d.label)}: Sätze ${esc(d.names[0])} ${d.wins[d.seats[0]]} : ${d.wins[d.seats[1]]} ${esc(d.names[1])}`;
+    const ec = $('endContent'); ec.insertBefore(el, ec.children[2] || null);
+    $('modePick').classList.add('hidden'); $('menuBtn').classList.add('hidden');
+    $('againBtn').textContent = over ? 'Zum Turnierbaum' : 'Nächster Satz';
+    relay(JSON.stringify({t: 'end', html: $('endContent').innerHTML}), false);
+  }
+  function duelAgain() {   // A: Knopf im Endbildschirm
+    if (!duelHost()) return false;
+    if (!st.duel.over) return false;   // nächster Satz: läuft ganz normal (mit Seitenwechsel)
+    relay(JSON.stringify({t: 'over'}), false);
+    duelFinish();
+    return true;
+  }
+  function duelFinish() {   // beide: zurück zum Turnierbaum
+    st.duel = null; st.phase = 'lobby';
+    for (const k in keys) keys[k] = false;
+    modeEnd(); MOB.restoreDev();
+    ['endScreen', 'pauseMenu', 'pauseStats'].forEach(id => $(id).classList.add('hidden'));
+    mode = 'menu'; MOB.setTouch(null);
+    if (window.CUP) CUP.show(); else MOB.showLobby();
+  }
 
   // ------------------------------------------------------------ Gast
   async function joinOnline(code, retry = 0) {
@@ -4754,44 +4904,50 @@ const NET = (() => {
       if (data.charCodeAt(2) === 116) {   // '{"t":...' = Echo oder Steuerung
         const m = JSON.parse(data);
         if (m.t === 'K') { rttS.push(performance.now() - m.c); if (rttS.length > 30) rttS.shift(); const so = rttS.slice().sort((a, b) => a - b); st.rtt = so[Math.floor(so.length / 2)]; }
+        else if (m.t === 'rl') duelMsg(m.d, m.fr);
         return;
       }
+      if (st.duel) return;   // im Handy-Duell zählt nur der Stand vom Gegenüber
       return onSnap(data);
     }
     const m = JSON.parse(data);
-    if (m.f && m.k !== undefined) return onSnapObj(m);   // Schlüsselstand über den sicheren Kanal
+    if (m.f && m.k !== undefined) { if (!st.duel) onSnapObj(m); return; }   // Schlüsselstand über den sicheren Kanal
     switch (m.t) {
+      case 'rl': duelMsg(m.d, m.fr); break;
+      case 'duel': duelBegin(m); break;
+      case 'duelPeer': duelPeer(m.on); break;
+      case 'duelEnd': if (st.duel && st.duel.mid === m.mid) duelFinish(); break;
       case 'welcome': if (st.welcomed) break; st.welcomed = true; st.hostName = m.host; MOB.joinStatus(''); MOB.showLobby(); break;
       case 'lobby':
         st.members = m.members; st.seats = m.seats; st.rules = m.rules; st.hostName = m.host;
-        if (m.phase === 'lobby' && st.phase !== 'lobby' && !(window.CUP && CUP.practicing)) { st.phase = 'lobby'; MOB.leftGame(true); MOB.showLobby(); }
-        st.phase = m.phase;
+        if (m.phase === 'lobby' && st.phase !== 'lobby' && !(window.CUP && CUP.practicing) && !st.duel) { st.phase = 'lobby'; MOB.leftGame(true); MOB.showLobby(); }
+        if (!st.duel) st.phase = m.phase;
         renderLobby();
         break;
-      case 'start': clientStart(m); break;
-      case 'ev': for (const e of m.l) evIn.push([m.ht, e]); break;
+      case 'start': if (!st.duel) clientStart(m); break;
+      case 'ev': if (!st.duel) for (const e of m.l) evIn.push([m.ht, e]); break;
       case 'stats': st.stats = m.s; st.best = m.b; break;
       case 'q': if (!rttS.length) { const r = performance.now() - m.c; st.rtt = st.rtt ? st.rtt * 0.7 + r * 0.3 : r; } break;
-      case 'end': st.phase = 'end'; if (!(window.CUP && CUP.practicing)) MOB.showEnd(m.html); break;
+      case 'end': if (st.duel) break; st.phase = 'end'; if (!(window.CUP && CUP.practicing)) MOB.showEnd(m.html); break;
       case 'cup': if (window.CUP) CUP.onMsg(m); break;
       case 'err': MOB.toast(m.msg); MOB.joinStatus(m.msg); break;
       case 'bye': { rejoinSave(null); const L = st.host; st.host = null; st.role = null; if (L) L.close(); MOB.restoreDev(); MOB.leftGame(); MOB.ask('Raum geschlossen', 'Der Gastgeber hat den Raum geschlossen.', 'OK', () => {}); break; }
     }
   }
   function clientStart(m) {
-    if (window.CUP && !CUP.beforeRemote(m.seats.indexOf(myId) >= 0)) { st.seats = m.seats; st.phase = 'game'; return; }   // übt gerade weiter
+    if (window.CUP && !CUP.beforeRemote(m.seats.indexOf(myId) >= 0)) { if (!st.duel) st.seats = m.seats; st.phase = 'game'; return; }   // übt gerade weiter
     modeEnd();
     MOB.saveDev();
     if (m.cols) m.cols.forEach((c, k) => { PLAYER_ID[k].body = c[0]; PLAYER_ID[k].band = c[1]; });
     if (typeof DEV_PARAMS !== 'undefined') DEV_PARAMS.forEach(p => { if (typeof m.params[p.k] === 'number') p.set(m.params[p.k]); });
     PLAYER_ID[0].name = m.names[0]; PLAYER_ID[1].name = m.names[1];
-    SPRINT_ON = m.sprint; st.seats = m.seats; st.phase = 'game';
+    SPRINT_ON = m.sprint; if (!st.duel) st.seats = m.seats; st.phase = 'game';
     NET_TOP = GROUND - (m.net === 'giraffe' ? GIRAFFE_H : 200);
     snaps.length = 0; evIn.length = 0; cfx = []; lastK = 0; offEst = null; keys2.clear();
     MOB.hideLobby(); MOB.hideJoin();
     ['endScreen', 'pauseMenu', 'pauseStats', 'menu', 'settings', 'namesDlg'].forEach(id => $(id).classList.add('hidden'));
     mode = 'remote';
-    const c = st.seats.indexOf(myId);
+    const c = seatsNow().indexOf(myId);
     MOB.setTouch(c >= 0 ? 'one' : null, c);
     MOB.applyAudio();
   }
@@ -4897,7 +5053,7 @@ const NET = (() => {
   let shadow = null, predX = 0, predY = 0;
   const shHist = [];
   function predictOwn(G, now, dt) {
-    const c = st.seats.indexOf(myId);
+    const c = seatsNow().indexOf(myId);
     if (c < 0 || !MOB.S.predict || mode !== 'remote' || !snaps.length) { shadow = null; shHist.length = 0; predX = predY = 0; return; }
     const side = G.swap ? 1 - c : c, p = G.players[side], nw = snaps[snaps.length - 1].g.players[side];
     if (!p || !nw) return;
@@ -4999,6 +5155,7 @@ const NET = (() => {
     const bit = 1 << BTN.indexOf(b);
     inMask = d ? inMask | bit : inMask & ~bit;
     const msg = `{"t":"in","s":${++inSeq},"m":${inMask}}`;
+    if (st.duel && st.duel.role === 'guest') { relay(msg, true); relay(msg, false); return; }
     if (st.host) { st.host.sendFast(msg); st.host.send(msg); }
   }
   // Funk wach halten: Handys schalten das WLAN sonst zwischen zwei Paketen in den Stromsparmodus,
@@ -5009,7 +5166,8 @@ const NET = (() => {
     L.sendFast(`{"t":"k","c":${Math.round(performance.now())}}`);
   }, 50);
   function requestPause(on) {
-    if (st.role === 'client') { if (st.host) st.host.send({t: on ? 'pause' : 'resume'}); }
+    if (st.duel && st.duel.role === 'guest') return relay(JSON.stringify({t: on ? 'pause' : 'resume'}), false);
+    if (st.role === 'client' && !duelHost()) { if (st.host) st.host.send({t: on ? 'pause' : 'resume'}); }
     else if (on && mode === 'play') pauseGame();
     else if (!on && mode === 'pause') { if (st.role !== 'host' || canResume()) resumeGame(); else MOB.toast('Es fehlt noch jemand. In der Lobby neu wählen?'); }
   }
@@ -5022,7 +5180,7 @@ const NET = (() => {
     lanStop(2000);
     st.phase = 'game';
     const msg = JSON.stringify(startMsg());
-    for (const L of links()) L.send(msg);
+    for (const L of gameLinks()) L.send(msg);
     broadcastLobby();
     const c = st.seats.indexOf(myId);
     MOB.setTouch(c >= 0 ? 'one' : null, c);
@@ -5031,7 +5189,7 @@ const NET = (() => {
     if (st.role !== 'host') return;
     st.phase = 'end';
     const msg = JSON.stringify({t: 'end', html: $('endContent').innerHTML});
-    for (const L of links()) L.send(msg);
+    for (const L of gameLinks()) L.send(msg);
     broadcastLobby();
   }
   function rename() {
@@ -5090,6 +5248,7 @@ const NET = (() => {
     st, myId, lanReady, cleanName, autoSeat, broadcastLobby, sendAll: o => { const t = JSON.stringify(o); for (const L of links()) L.send(t); }, get lan() { return lan; }, hostOpen, hostOnline, offlineAdd, offlineAnswer, offlineView, offlineIdle, joinOnline, joinOffline,
     hostStartGame, hostFrame, remoteFrame, sendInput, requestPause, sendCheer, onStart, onEnd, toLobby, closeAll, leave,
     resumeJoin, hostPending, hostResume, hostForget, hostSave,
+    devParams, hostDuel, hostDuelEnd, hostDuelDecided, inDuelId, duelHost, duelOnStart, duelOnEnd, duelAgain, duelFrame, get duel() { return st.duel; },
     rename, render: renderLobby, drawQR, encodeSdp, decodeSdp, sfxLocal, canResume,
     netInfo: () => {
       if (st.role === 'client') return st.host ? {ms: Math.round(st.rtt || 0), kind: st.host.kind, late: Math.round(jitter)} : null;
@@ -5103,7 +5262,7 @@ const NET = (() => {
     get role() { return st.role; }, get phase() { return st.phase; },
     active: () => !!st.role,
     stats: () => st.stats, best: () => st.best,
-    myCtrl: () => st.seats.indexOf(myId),
+    myCtrl: () => seatsNow().indexOf(myId),
     cancelOffer: () => { for (const p of st.pending.values()) try { p.pc.close(); } catch (err) { /* egal */ } st.pending.clear(); offlineIdle(); },
     offerCode: () => st.offerCode, answerCode: () => st.answerCode,
   };
@@ -5344,6 +5503,7 @@ var MOB = (() => {
       }
     }
     if (NET.role === 'host') NET.hostFrame(now);
+    else if (NET.duelHost()) NET.duelFrame(now);
     if (touchMode && mode === 'play' && now - touchStateT > 120) { touchStateT = now; updateTouchState(); }
     if (now - netInfoT > 1000) {   // kleine Verbindungsanzeige neben der Pause-Taste
       netInfoT = now;
@@ -6020,6 +6180,7 @@ var MOB = (() => {
   function onStart() {
     $('pauseHelp').textContent = coarse ? '' : 'Esc = weiter';
     if (window.CUP) CUP.onGameStart();
+    if (NET.duelHost()) { AI.on = false; return NET.duelOnStart(); }   // Handy-Duell: dieses Handy rechnet
     if (NET.role === 'host') { AI.on = false; return NET.onStart(); }
     if (AI.on) { AI.reset(); setTouch(coarse ? 'one' : null, 0); return; }   // gegen die Computer-Ameise
     setTouch(coarse ? 'split' : null);   // ein Handy, zwei Spieler
@@ -6056,6 +6217,7 @@ var MOB = (() => {
     $('againBtn').classList.remove('hidden'); $('menuBtn').classList.remove('hidden'); $('endWait').classList.add('hidden');
     if (host && window.CUP) CUP.onSetEnd();
     if (host) NET.onEnd();
+    if (NET.duelHost()) NET.duelOnEnd();
   }
   function showEnd(html) {   // Gast: Endbildschirm vom Gastgeber
     releaseAll(); $('sayDlg').classList.add('hidden'); syncPad(null, true); $('padBtn').classList.add('hidden');
@@ -6090,7 +6252,7 @@ var MOB = (() => {
     showMenu();
   };
   const coreAgain = $('againBtn').onclick;
-  $('againBtn').onclick = () => { goFullscreen(); if (window.CUP && CUP.onAgain()) return; coreAgain(); };
+  $('againBtn').onclick = () => { goFullscreen(); if (NET.duelAgain()) return; if (window.CUP && CUP.onAgain()) return; coreAgain(); };
   function leftGame(toLobby) {   // zurück aus dem Spiel (Gast) – ins Menü oder in die Lobby
     releaseAll(); setTouch(null);
     ['endScreen', 'pauseMenu', 'pauseStats'].forEach(id => $(id).classList.add('hidden'));
@@ -6322,6 +6484,18 @@ var LOCAL = (() => {
     for (const c of [0, 1]) if (!used.has(c)) { release(c); if (bots[c]) { for (const b in bots[c].keys) bots[c].press(b, false); delete bots[c]; } }
   }
 
+  // Lokaler Mehrspieler: im Namen-Fenster zeigen, welche Controller erkannt sind und wie sie belegt sind
+  // (Browser melden einen Controller erst, wenn einmal eine Taste gedrückt wurde)
+  setInterval(() => {
+    const el = document.getElementById('khMore'), dlg = document.getElementById('namesDlg');
+    if (!el || !dlg || dlg.classList.contains('hidden')) return;
+    readPads();
+    const n = Object.keys(pads).length;
+    el.innerHTML = 'Sprint: Laufrichtung zweimal schnell drücken und halten<br>' + (n
+      ? `🎮 ${n} Controller erkannt: Controller 1 spielt links${n > 1 ? ', Controller 2 rechts' : ''} · <kbd>A</kbd>/<kbd>✕</kbd> springen · <kbd>X</kbd>/<kbd>B</kbd> Lecker Bierchen · <kbd>Y</kbd>/<kbd>LB</kbd>/<kbd>RB</kbd> Innerer Knauer · <kbd>LT</kbd>/<kbd>RT</kbd> Sprint · <kbd>Start</kbd> Pause`
+      : '🎮 Xbox- oder PlayStation-Controller anschließen und einmal eine Taste drücken – dann spielt er mit');
+  }, 500);
+
   // ------------------------------------------------------------ Lobby: Spieler an diesem Gerät hinzufügen
   function add(dev, name) {
     if (NET.role !== 'host' || NET.st.members.some(m => m.local === dev)) return;
@@ -6476,7 +6650,24 @@ var CUP = (() => {
     }
   }
   const playable = m => !m.win && m.a && m.b && m.a !== 'BYE' && m.b !== 'BYE';
-  const nextMatch = () => cup.matches.filter(playable).sort((x, y) => x.ord - y.ord)[0] || null;
+  const live = () => cup.live || (cup.live = []);
+  // wer gerade spielt (am Laptop oder in einem Handy-Duell), kann nicht gleichzeitig ein anderes Spiel haben
+  const busyIds = () => { const ids = new Set(); for (const mid of live().concat(cup.cur !== null && cup.cur !== undefined ? [cup.cur] : [])) { const m = cup.matches[mid]; if (m) { ids.add(m.a); ids.add(m.b); } } return ids; };
+  const free = m => playable(m) && !live().includes(m.id) && cup.cur !== m.id && !busyIds().has(m.a) && !busyIds().has(m.b);
+  const nextMatch = () => cup.matches.filter(free).sort((x, y) => x.ord - y.ord)[0] || null;
+  const memOf = id => NET.st.members.find(x => x.id === id);
+  const isOnline = id => { const m = memOf(id); return !!(m && (m.on || m.local)); };
+  const onPhone = id => { const m = memOf(id); return !!(m && !m.host && !m.local && m.on && m.link); };   // eigenes Handy im Raum
+  const needsLaptop = m => !onPhone(m.a) || !onPhone(m.b);   // jemand spielt am Laptop selbst (Tastatur, Controller, Bot)
+  // Spiele, die jetzt gleichzeitig starten können: alle freien, deren Leute da sind – aber höchstens eins braucht den Laptop
+  function simulBatch() {
+    const cand = cup.matches.filter(m => free(m) && isOnline(m.a) && isOnline(m.b)).sort((x, y) => x.ord - y.ord);
+    const used = new Set(), out = [];
+    for (const m of cand) { if (used.has(m.a) || used.has(m.b)) continue; used.add(m.a); used.add(m.b); out.push(m); }
+    const lap = out.filter(needsLaptop);
+    if (lap.length > 1) { const keep = lap[Math.floor(Math.random() * lap.length)]; return out.filter(m => !needsLaptop(m) || m === keep); }
+    return out;
+  }
   const allDone = () => cup.matches.every(m => m.win);
   // Platzierungen am Ende
   function places() {
@@ -6519,7 +6710,7 @@ var CUP = (() => {
     const cols = shuffle(ANT_COLS.slice());
     const players = ids.map((id, k) => ({id, name: (NET.st.members.find(m => m.id === id) || {}).name || 'Ameise', col: cols[k % cols.length]}));
     const b = build(players);
-    cup = {phase: 'draw', players, matches: b.matches, rounds: b.rounds, draws: b.draws, cur: null, cerAt: performance.now(), year: new Date().getFullYear()};
+    cup = {phase: 'draw', players, matches: b.matches, rounds: b.rounds, draws: b.draws, cur: null, live: [], cerAt: performance.now(), year: new Date().getFullYear()};
     flow();
     send();
     show();
@@ -6529,6 +6720,7 @@ var CUP = (() => {
   // schon gewonnene Sätze bleiben stehen)
   function restore(state) {
     cup = state; matchOver = false;
+    for (const mid of live()) { const m = cup.matches[mid]; if (m && m.duel) NET.hostDuel(mid, duelInfo(m)); }   // Handy-Duelle laufen weiter
     if (cup.phase === 'draw') cup.phase = 'bracket';
     if (cup.phase === 'match') {
       const m = cup.cur !== null ? cup.matches[cup.cur] : null;
@@ -6536,8 +6728,8 @@ var CUP = (() => {
       cup.phase = cup.places ? 'done' : 'bracket'; cup.cur = null;
     }
   }
-  function startNext() {
-    const m = nextMatch(); if (!m) return;
+  function startNext(pick) {
+    const m = pick && pick.id !== undefined ? pick : nextMatch(); if (!m) return;
     cup.cur = m.id; cup.phase = 'match'; matchOver = false; if (!m.keepSets) m.sets = [0, 0]; delete m.keepSets;
     NET.st.seats = [m.a, m.b];
     const pa = P(m.a), pb = P(m.b);
@@ -6553,10 +6745,49 @@ var CUP = (() => {
   function resolve(m, k, kampflos) {
     m.win = k ? m.b : m.a; m.lose = k ? m.a : m.b; if (kampflos) m.kampflos = true;
     flow();
-    if (allDone() || !nextMatch()) { cup.phase = 'done'; cup.places = places(); }
+    if (allDone()) { cup.phase = 'done'; cup.places = places(); }
     else cup.phase = 'bracket';
-    cup.cur = null;
+    if (cup.cur === m.id) cup.cur = null;
   }
+  // ------------------------------------------------------------ Gleichzeitig: ein Spiel am Laptop, die anderen auf den Handys
+  function startSimul() {
+    const batch = simulBatch(); if (batch.length < 2) return startNext();
+    // Welches Spiel auf den großen Bildschirm kommt, wird ausgelost (außer jemand spielt direkt am Laptop)
+    const lap = batch.filter(needsLaptop);
+    const onScreen = lap.length ? lap[0] : batch[Math.floor(Math.random() * batch.length)];
+    for (const m of batch) if (m !== onScreen) startDuel(m);
+    startNext(onScreen);
+  }
+  function startDuel(m) {
+    if (!m.keepSets) m.sets = [0, 0]; delete m.keepSets;
+    if (!live().includes(m.id)) live().push(m.id);
+    const a = Math.random() < 0.5 ? m.a : m.b;   // welches Handy rechnet: ausgelost
+    m.duel = {a, b: a === m.a ? m.b : m.a};
+    NET.hostDuel(m.id, duelInfo(m));
+  }
+  function duelInfo(m) {
+    return {seats: [m.a, m.b], a: m.duel.a, b: m.duel.b, names: [nameOf(m.a), nameOf(m.b)], cols: [P(m.a).col, P(m.b).col], label: m.label, sets: m.sets,
+      rules: {target: 11, touches: +choice('touches'), ceiling: choice('ceiling'), sprint: SPRINT_ON}, params: NET.devParams()};
+  }
+  function duelResend(id) {   // jemand aus einem Handy-Duell ist (wieder) da
+    const m = live().map(mid => cup.matches[mid]).find(x => x && (x.a === id || x.b === id));
+    if (m && m.duel) NET.hostDuel(m.id, duelInfo(m));
+  }
+  function duelResult(fromId, r) {   // Ergebnis eines Satzes aus einem Handy-Duell (vom rechnenden Handy)
+    const m = cup && cup.matches[r.mid];
+    if (!m || !live().includes(m.id) || !m.duel || m.duel.a !== fromId) return;
+    m.sets = [r.sets[0] | 0, r.sets[1] | 0];
+    const k = r.win === m.a ? 0 : 1;
+    if (r.over || m.sets[k] >= 2) {
+      cup.live = live().filter(x => x !== m.id); NET.hostDuelDecided(m.id); delete m.duel;
+      resolve(m, k);
+      if (cup.cur !== null && cup.cur !== undefined && cup.phase !== 'done') cup.phase = 'match';   // Laptop-Spiel läuft noch
+      MOB.toast(`📱 ${nameOf(k ? m.b : m.a)} gewinnt ${m.label} ${m.sets[k]}:${m.sets[1 - k]}`, 4000);
+    } else MOB.toast(`📱 ${m.label}: Sätze ${nameOf(m.a)} ${m.sets[0]} : ${m.sets[1]} ${nameOf(m.b)}`, 3000);
+    send();
+    if (!$('cupPanel').classList.contains('hidden')) show();
+  }
+  function hideForDuel() { hideAll(); $('lobby').classList.add('hidden'); }
   // Nach jedem Satz eines Turnierspiels (beim Gastgeber, kurz bevor der Endbildschirm an alle geht)
   function onSetEnd() {
     if (!cup || cup.phase !== 'match' || !g || g.cupMatch !== cup.cur) return;
@@ -6578,15 +6809,17 @@ var CUP = (() => {
   function onAgain() {
     if (!isHost() || !cup || !matchOver) return false;
     matchOver = false;
-    cup.phase = cup.places ? 'done' : 'bracket';
+    cup.phase = cup.places && !live().length ? 'done' : 'bracket';
     restoreColors();
     NET.toLobby();
     send(); show();
     return true;
   }
-  function onGameStart() {   // jeder Satz eines Turnierspiels: Standard-Einstellungen, keine Zufallsmodi
+  function onGameStart() {   // jeder Satz eines Turnierspiels: Standard-Einstellungen, keine Zufallsmodi, Aufschlag ausgelost
     if (!g) return;
-    if (isHost() && cup && cup.phase === 'match' && cup.cur !== null) { g.cupMatch = cup.cur; g.noModes = true; }
+    const serveRandom = () => { if (g.coop) return; g.server = Math.random() < 0.5 ? 0 : 1; if (g.ball && g.ball.held) g.ball.x = SERVE_X[g.server]; };
+    if (isHost() && cup && cup.phase === 'match' && cup.cur !== null) { g.cupMatch = cup.cur; g.noModes = true; serveRandom(); }
+    else if (NET.duelHost()) { g.noModes = true; serveRandom(); }
   }
   const DEF_COLS = PLAYER_ID.map(p => [p.body, p.band]);
   function restoreColors() { PLAYER_ID.forEach((p, k) => { p.body = DEF_COLS[k][0]; p.band = DEF_COLS[k][1]; }); }
@@ -6598,6 +6831,7 @@ var CUP = (() => {
   function onMsg(m) {
     const was = cup && cup.phase;
     cup = m.cup;
+    if (NET.duel) return;   // gerade im Handy-Duell: Turnierbaum erst danach
     if (!cup) { hideAll(); NET.render(); return; }
     if (cup.phase === 'draw' && was !== 'draw') cerT0 = performance.now() - Math.max(0, (m.hn || 0) - cup.cerAt);
     if (practicing) {
@@ -6629,7 +6863,8 @@ var CUP = (() => {
   function pairHtml(m, big) {
     const nm = id => `<span class="pn${m.win && m.win === id ? ' w' : ''}${id === 'BYE' ? ' bye' : ''}">${colDot(id)}${esc(nameOf(id))}</span>`;
     const sets = s => m.win && !m.bye ? `<b class="ps">${s}</b>` : '';
-    return `<div class="bm${big ? ' big' : ''}${cup.cur === m.id ? ' cur' : ''}${m.win ? ' done' : ''}${m.bye ? ' isbye' : ''}">
+    const lv = live().includes(m.id);
+    return `<div class="bm${big ? ' big' : ''}${cup.cur === m.id || lv ? ' cur' : ''}${m.win ? ' done' : ''}${m.bye ? ' isbye' : ''}">${lv ? '<i class="kl">📱 läuft</i>' : ''}
       <div class="bp">${nm(m.a)}${sets(m.sets[0])}</div><div class="bp">${nm(m.b)}${sets(m.sets[1])}</div>${m.kampflos ? '<i class="kl">kampflos</i>' : ''}</div>`;
   }
   // Kleine Ameise in den Turnierfarben (Körper + Stirnband) neben dem Namen
@@ -6665,10 +6900,16 @@ var CUP = (() => {
     const A = $('cupActions'), host = isHost(), nm = nextMatch(), me = NET.myId;
     let h = '';
     if (cup.phase === 'done') h = host ? '<button id="cupEnd">Zurück in die Lobby</button>' : '<p class="help">Prost auf den Biermeister! Der Gastgeber macht weiter.</p>';
-    else if (nm) {
+    if (live().length && cup.phase !== 'done') h += `<p class="help">📱 Auf den Handys: ${live().map(mid => cup.matches[mid]).map(m => `${esc(nameOf(m.a))} ${m.sets[0]} : ${m.sets[1]} ${esc(nameOf(m.b))}`).join(' · ')}</p>`;
+    if (cup.phase === 'done') {} else if (nm) {
       const online = id => { const m = NET.st.members.find(x => x.id === id); return m && (m.on || m.local); };
       if (host) {
         h = `<button id="cupNext">▶ ${esc(nm.label)}: ${esc(nameOf(nm.a))} gegen ${esc(nameOf(nm.b))}</button>`;
+        const sb = simulBatch();
+        if (sb.length >= 2) h += `<button id="cupSimul">⚡ Gleichzeitig: ${sb.length} Spiele – eins hier auf dem Bildschirm, ${sb.length - 1} auf den Handys</button>
+          <p class="help">${sb.map(m => `${esc(nameOf(m.a))} – ${esc(nameOf(m.b))}`).join(' · ')}. ${sb.some(needsLaptop)
+            ? `${esc(sb.filter(needsLaptop).map(m => nameOf(onPhone(m.a) ? m.b : m.a))[0])} spielt hier am Laptop – dieses Spiel kommt auf den großen Bildschirm, die anderen auf die Handys.`
+            : 'Welches Spiel auf den großen Bildschirm kommt, wird ausgelost.'}</p>`;
         const gone = [nm.a, nm.b].filter(id => !online(id));
         if (gone.length === 1) { const stay = nm.a === gone[0] ? nm.b : nm.a; h += `<button class="small" id="cupForfeit" data-w="${esc(stay)}">${esc(nameOf(gone[0]))} ist weg – ${esc(nameOf(stay))} kommt kampflos weiter</button>`; }
       } else if (nm.a === me || nm.b === me) h = `<p class="cupMe">🍺 Gleich bist du dran: ${esc(nm.label)} gegen ${esc(nameOf(nm.a === me ? nm.b : nm.a))}!</p>`;
@@ -6679,7 +6920,7 @@ var CUP = (() => {
     else if (!host) h += '<div class="mini"><button class="small" id="cupLobby">Schließen</button></div>';
     A.innerHTML = h;
     const on = (id, f) => { const el = $(id); if (el) el.onclick = f; };
-    on('cupNext', startNext); on('cupQuit', quit); on('cupLobby', () => { hidePanel(); MOB.showLobby(); });
+    on('cupNext', () => startNext()); on('cupSimul', startSimul); on('cupQuit', quit); on('cupLobby', () => { hidePanel(); MOB.showLobby(); });
     on('cupEnd', () => { cup = null; restoreColors(); NET.sendAll({t: 'cup', cup: null}); hideAll(); MOB.showLobby(); });
     on('cupForfeit', e => forfeit(e.currentTarget.dataset.w));
     A.querySelectorAll('[data-practice]').forEach(b => b.onclick = () => practice(b.dataset.practice));
@@ -6895,6 +7136,7 @@ var CUP = (() => {
 
   return {
     onMsg, onSetEnd, onAgain, onGameStart, beforeRemote, stopPractice, lobbyButton, show, restore,
+    duelResult, duelResend, hideForDuel,
     get practicing() { return practicing; }, get state() { return cup; }, _build: build,
   };
 })();
