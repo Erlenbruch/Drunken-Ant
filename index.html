@@ -443,6 +443,26 @@
   #padView .pvScore { font-size: 54px; margin-top: 2px; color: #ffe27a; font-variant-numeric: tabular-nums; }
   #padView p { font-size: 15px; color: #a08a6a; margin-top: 8px; line-height: 1.4; }
   body.padmode #wrap canvas { visibility: hidden; }
+  /* Controller-Abzeichen: Farbe + Zeichen im Kreis */
+  .cbadge { display: inline-flex; align-items: center; justify-content: center; width: 1.25em; height: 1.25em; border-radius: 50%; font-size: 0.8em;
+    margin: 0 6px; vertical-align: middle; border: 2px solid rgba(255,243,214,0.85); box-shadow: 0 1px 3px rgba(0,0,0,0.5); line-height: 1; font-family: sans-serif; }
+  .cbadge.big { width: 1.9em; height: 1.9em; font-size: 1.1em; }
+  #ctrlBadge { position: fixed; z-index: 13; width: 48px; height: 48px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    font: bold 26px sans-serif; border: 3px solid #fff3d6; box-shadow: 0 2px 8px rgba(0,0,0,0.6); pointer-events: none; }
+  #ctrlBadge.hidden { display: none; }
+  .cupAdd { display: flex; gap: 8px; justify-content: center; align-items: center; margin: 4px 0; }
+  .cupAdd input { width: 180px; font-size: 18px; padding: 6px 10px; }
+  .cupFmt { display: flex; gap: 14px; justify-content: center; margin: 6px 0 2px; font-size: 18px; }
+  .devPick { display: flex; gap: 18px; justify-content: center; flex-wrap: wrap; margin: 4px 0 8px; font-size: 17px; }
+  .devPick select { font-size: 16px; padding: 4px 6px; margin-left: 6px; border-radius: 8px; }
+  .rrwrap { display: flex; gap: 22px; align-items: flex-start; justify-content: center; max-height: 430px; overflow-y: auto; }
+  .rrleft { display: flex; flex-direction: column; gap: 10px; align-items: center; }
+  .rrt { border-collapse: collapse; font-size: 17px; }
+  .rrt th { font-size: 13px; color: #f2b33d; font-weight: normal; padding: 2px 8px; }
+  .rrt td { padding: 3px 8px; border-top: 1px solid rgba(242,179,61,0.25); }
+  .rrt tr.top td { color: #ffe27a; }
+  .rrrounds { display: grid; grid-template-columns: repeat(2, minmax(220px, 1fr)); gap: 10px 14px; }
+  .rrd .rl { font-size: 14px; } .rrd .rest { color: #a08a6a; } .rrd .bm { margin-bottom: 6px; min-width: 200px; }
 
 </style>
 </head>
@@ -816,8 +836,10 @@
   <div id="cupSetup" class="overlay hidden">
     <div class="panel cset">
       <h2>🏆 Die Biermeisterschaft</h2>
-      <p class="help">Wer spielt mit? Jede Paarung: Best of 3, jeder Satz bis 11. Die Giraffe lost aus.</p>
+      <p class="help">Wer spielt mit? Jedes Spiel: ein Satz bis 11. Die Giraffe lost aus. Welches Handy wen steuert, wählst du vor jedem Spiel.</p>
       <div id="cupWho"></div>
+      <div class="cupAdd"><input id="cupAddName" type="text" maxlength="16" autocomplete="off" placeholder="Name"><button class="small" id="cupAddBtn">+ Mitspieler ohne Handy</button></div>
+      <div class="cupFmt"><label><input type="radio" name="cupFmt" value="rr">Jeder gegen jeden + Finale</label><label><input type="radio" name="cupFmt" value="ko" checked>K.-o.-System</label></div>
       <p class="help" id="cupN"></p>
       <div class="mini"><button id="cupGo">Auslosung starten</button><button class="small" id="cupBack">Abbrechen</button></div>
     </div>
@@ -844,6 +866,7 @@
 <div id="padView" class="hidden"><div class="pvTag">🎮 Controller-Modus</div><div class="pvName"></div><div class="pvScore"></div>
   <p>Das Spiel läuft auf dem großen Bildschirm.<br>Tippe oben auf 🎮, um es hier wieder zu sehen.</p></div>
 <div id="netInfo" class="hidden"></div>
+<div id="ctrlBadge" class="hidden" aria-label="Dein Controller"></div>
 <div id="specBar" class="hidden"><div class="sbGrp"><span id="specTag">Zuschauer</span><button id="sayBtn" aria-label="Spruch schreiben">💬</button><button id="cheerBtn">🍻 Prost!</button></div></div>
 <div id="toast" class="hidden"></div>
 <div id="rotateHint"><div class="phoneIcon"></div><p>Bitte quer halten</p></div>
@@ -4140,8 +4163,8 @@ requestAnimationFrame(loop);
 // =====================================================================
 const NET = (() => {
   const $ = id => document.getElementById(id);
-  const VER = 1, PREFIX = 'drunkenant-v1-', BUILD = '23.12. 23:38';
-  const BUILD_TS = 1798065509;   // Zeitstempel der Version (für Updates über die Laptop-Kneipe)
+  const VER = 1, PREFIX = 'drunkenant-v1-', BUILD = '24.12. 00:28';
+  const BUILD_TS = 1798068487;   // Zeitstempel der Version (für Updates über die Laptop-Kneipe)
   const SEND_MS = 1000 / 45;              // so oft geht der Spielstand raus (bei schwacher Verbindung 30/s)
   const BTN = ['l', 'r', 'j', 't', 'k'];
   const store = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem('da_' + k)); localStorage.setItem('da_' + k, JSON.stringify(v)); } catch (err) { /* egal */ } return v; };
@@ -4385,7 +4408,7 @@ const NET = (() => {
     drawQR($('roomQR'), `${baseUrl()}#r=${st.code}`);
     const addr = lan && lanUrl();
     $('lanAddr').classList.toggle('hidden', !addr);
-    if (addr) $('lanAddr').innerHTML = `Ohne QR: im Handy-Browser <b>${esc(addr.replace(/\/$/, ''))}</b> öffnen,<br>auf „Beitreten“ tippen und <b>${esc(st.code)}</b> eingeben.`;
+    if (addr) $('lanAddr').innerHTML = `📱 <b>Handys: diesen QR-Code scannen</b> – nicht den GitHub-Link (der kennt diesen Raum nicht).<br>Ohne QR: im Handy-Browser <b>${esc(addr.replace(/\/$/, ''))}</b> öffnen, „Beitreten“, Code <b>${esc(st.code)}</b>.`;
     ['goOffline', 'goOffline2'].forEach(id => $(id).classList.toggle('hidden', !!lan));
   }
   // Ohne Internet: Angebot als QR zeigen, Antwort scannen
@@ -4429,6 +4452,20 @@ const NET = (() => {
     L.onclose = () => hostLost(L);
   }
   const memberOf = id => st.members.find(m => m.id === id);
+  // Controller-Abzeichen: jedes Gerät im Raum bekommt eine Farbe mit Zeichen – so weiß man, welches Handy wen steuert
+  const CTRL = [['#e53935', '★', '🔴'], ['#1e88e5', '▲', '🔵'], ['#43a047', '●', '🟢'], ['#fdd835', '■', '🟡'], ['#8e24aa', '♦', '🟣'],
+    ['#fb8c00', '♥', '🟠'], ['#00acc1', '✚', '🩵'], ['#d81b60', '☾', '🩷'], ['#6d4c41', '✿', '🟤'], ['#eeeeee', '♣', '⚪']];
+  function giveCid(mem) {
+    if (mem.host || mem.cid !== undefined) return;
+    const used = new Set(st.members.map(m => m.cid));
+    let k = 0; while (used.has(k)) k++;
+    mem.cid = k;
+  }
+  const cidOf = id => { const m = memberOf(id); return m && m.cid !== undefined ? m.cid : null; };
+  const ctrlOf = k => CTRL[k % CTRL.length];
+  const badge = (id, big) => { const k = cidOf(id); if (k === null) return ''; const [c, sym] = ctrlOf(k);
+    return `<span class="cbadge${big ? ' big' : ''}" style="background:${c};color:${k === 3 || k === 9 ? '#222' : '#fff'}">${sym}</span>`; };
+  const badgeTxt = id => { const k = cidOf(id); if (k === null) return ''; const [, sym, emo] = ctrlOf(k); return `${emo}${sym}`; };
   const seatsNow = () => st.duel ? st.duel.seats : st.seats;   // im Handy-Duell zählen die Duell-Plätze
   function hostMsg(L, data) {
     const m = JSON.parse(data);
@@ -4440,6 +4477,7 @@ const NET = (() => {
       if (mem && mem.link && mem.link !== L) { const old = mem.link; mem.link = null; old.close(); }
       const back = !!mem;
       if (!mem) { mem = {id: m.id, host: false}; st.members.push(mem); if (st.phase === 'lobby') autoSeat(mem.id); }
+      giveCid(mem);
       mem.name = cleanName(m.name); mem.on = true; if (mem.link !== L) { mem.inSeq = 0; mem.inMask = 0; } mem.link = L; L.mem = mem; mem.build = m.b || '';
       if (mem.build !== BUILD && !again) MOB.toast(`${mem.name} hat eine andere Spielversion – bitte bei allen die App schließen und neu öffnen`, 5000);
       L.send({t: 'welcome', id: mem.id, host: MOB.myName()}); st.newLink = true;   // Neuer gleich einen ganzen Stand
@@ -4528,7 +4566,7 @@ const NET = (() => {
   }
   function lobbyMsg() {
     return {t: 'lobby', phase: st.phase, seats: st.seats, rules: rules(), host: MOB.myName(),
-      members: st.members.map(m => ({id: m.id, name: m.name, host: m.host, on: m.host || m.on, local: m.local || undefined}))};
+      members: st.members.map(m => { giveCid(m); return {id: m.id, name: m.name, host: m.host, on: m.host || m.on, local: m.local || undefined, cid: m.cid}; })};
   }
   function broadcastLobby() {
     if (st.role !== 'host') return;
@@ -4541,7 +4579,7 @@ const NET = (() => {
   function hostStartGame(o = {}) {
     const [a, b] = st.seats.map(memberOf);
     if (!a || !b || a === b) return;
-    PLAYER_ID[0].name = a.name; PLAYER_ID[1].name = b.name;
+    PLAYER_ID[0].name = o.names ? o.names[0] : a.name; PLAYER_ID[1].name = o.names ? o.names[1] : b.name;
     MOB.hideLobby();
     startGame(0, o.target || +choice('target'), +choice('touches'), choice('ceiling'), 'keys', 'giraffe');
   }
@@ -4699,7 +4737,7 @@ const NET = (() => {
       return;
     }
     if (window.CUP) CUP.stopPractice();
-    st.duel = {mid: m.mid, role: m.role, peer: m.peer, seats: m.seats, names: m.names, cols: m.cols, rules: m.rules, params: m.params, label: m.label, wins: {}, peerOn: true};
+    st.duel = {mid: m.mid, role: m.role, peer: m.peer, seats: m.seats, names: m.names, cols: m.cols, rules: m.rules, params: m.params, label: m.label, toWin: m.toWin || 1, wins: {}, peerOn: true};
     st.duel.wins[m.seats[0]] = m.sets ? m.sets[0] : 0; st.duel.wins[m.seats[1]] = m.sets ? m.sets[1] : 0;
     if (window.CUP) CUP.hideForDuel();
     MOB.toast(`📱 ${m.label}: ${m.names[0]} gegen ${m.names[1]} – auf euren Handys!`, 3500);
@@ -4766,9 +4804,10 @@ const NET = (() => {
   function duelOnEnd() {   // A: Satz vorbei – Ergebnis an den Gastgeber, Endbildschirm ans Gegenüber
     const d = st.duel, w = g.score[0] > g.score[1] ? 0 : 1, k = g.swap ? 1 - w : w, winId = d.seats[k];
     d.wins[winId] = (d.wins[winId] || 0) + 1;
-    const over = d.wins[winId] >= 2;
+    const over = d.wins[winId] >= (d.toWin || 1);
     d.over = over;
-    if (st.host) st.host.send({t: 'duelRes', mid: d.mid, win: winId, sets: [d.wins[d.seats[0]], d.wins[d.seats[1]]], over});
+    const sc = g.swap ? [g.score[1], g.score[0]] : [g.score[0], g.score[1]];   // Punkte von Platz 0 / Platz 1
+    if (st.host) st.host.send({t: 'duelRes', mid: d.mid, k, sc, sets: [d.wins[d.seats[0]], d.wins[d.seats[1]]], over});
     const el = document.createElement('div'); el.className = 'cupLine';
     el.innerHTML = over ? `🏆 <b>${esc(d.names[k])}</b> gewinnt ${esc(d.label)} ${d.wins[winId]}:${d.wins[d.seats[1 - k]]}!`
       : `${esc(d.label)}: Sätze ${esc(d.names[0])} ${d.wins[d.seats[0]]} : ${d.wins[d.seats[1]]} ${esc(d.names[1])}`;
@@ -4924,6 +4963,7 @@ const NET = (() => {
       case 'welcome': if (st.welcomed) break; st.welcomed = true; st.hostName = m.host; MOB.joinStatus(''); MOB.showLobby(); break;
       case 'lobby':
         st.members = m.members; st.seats = m.seats; st.rules = m.rules; st.hostName = m.host;
+        MOB.showBadge(cidOf(myId) === null ? null : ctrlOf(cidOf(myId)));
         if (m.phase === 'lobby' && st.phase !== 'lobby' && !(window.CUP && CUP.practicing) && !st.duel) { st.phase = 'lobby'; MOB.leftGame(true); MOB.showLobby(); }
         if (!st.duel) st.phase = m.phase;
         renderLobby();
@@ -4954,6 +4994,7 @@ const NET = (() => {
     const c = seatsNow().indexOf(myId);
     MOB.setTouch(c >= 0 ? 'one' : null, c);
     MOB.applyAudio();
+    if (c >= 0 && m.names[c] && m.names[c] !== MOB.myName()) MOB.toast(`🎮 Dein Handy steuert ${m.names[c]}`, 3500);   // Turnier: Handy als Controller für jemand anderen
   }
 
   // Spielstand empfangen und weich zwischen zwei Ständen überblenden
@@ -5210,7 +5251,7 @@ const NET = (() => {
     if (!host) {
       connView('cGuest');
       const c = st.seats.indexOf(myId);
-      $('guestRole').textContent = c === 0 ? 'Du spielst links!' : c === 1 ? 'Du spielst rechts!' : 'Du schaust zu';
+      $('guestRole').innerHTML = (cidOf(myId) !== null ? `Dein Controller: ${badge(myId, true)}<br>` : '') + (c === 0 ? 'Du spielst links!' : c === 1 ? 'Du spielst rechts!' : 'Du schaust zu');
       const pk = st.host && st.host.kind;
       $('guestInfo').textContent = (pk ? (pk === 'lan' ? 'Verbindung: direkt im WLAN ✓ ' : pk === 'net' ? 'Verbindung: übers Internet. ' : 'Verbindung: über einen Umweg – im selben WLAN wäre es stabiler. ') : '') + (c >= 0 ? 'Gleich geht\'s los – der Gastgeber pfeift an.' : 'Der Gastgeber wählt, wer die Ameisen steuert. Zuschauen und anfeuern geht immer.');
     }
@@ -5220,7 +5261,7 @@ const NET = (() => {
       const c = st.seats.indexOf(m.id), ro = host ? '' : ' ro';
       const seat = (k, label) => `<button class="seat${c === k ? ' on' + (k < 0 ? 'S' : k) : ''}${ro}" data-id="${esc(m.id)}" data-c="${k}">${label}</button>`;
       const ren = m.id === myId || (host && m.local) ? ` data-ren="${esc(m.id)}"` : '';
-      return `<div class="mem${m.on ? '' : ' off'}${m.id === myId ? ' me' : ''}"><span class="nm"${ren}>${esc(m.name)}<span class="tag">${m.host ? 'Gastgeber' : ''}${m.local ? esc(window.LOCAL ? LOCAL.devLabel(m.local) : '') + (host ? '' : ' am Gastgeber-Gerät') : ''}${m.id === myId ? ' (du)' : ''}${m.on ? '' : ' – weg'}${m.link && m.link.kind ? ' ' + PATH_TXT[m.link.kind] : ''}${m.on && m.rtt ? ` · ${m.rtt} ms` : ''}${host && !m.host && !m.local && m.on && m.build !== BUILD ? ' · andere Version!' : ''}</span></span>`
+      return `<div class="mem${m.on ? '' : ' off'}${m.id === myId ? ' me' : ''}"><span class="nm"${ren}>${badge(m.id)}${esc(m.name)}<span class="tag">${m.host ? 'Gastgeber' : ''}${m.local ? esc(window.LOCAL ? LOCAL.devLabel(m.local) : '') + (host ? '' : ' am Gastgeber-Gerät') : ''}${m.id === myId ? ' (du)' : ''}${m.on ? '' : ' – weg'}${m.link && m.link.kind ? ' ' + PATH_TXT[m.link.kind] : ''}${m.on && m.rtt ? ` · ${m.rtt} ms` : ''}${host && !m.host && !m.local && m.on && m.build !== BUILD ? ' · andere Version!' : ''}</span></span>`
         + seat(0, 'Links') + seat(1, 'Rechts') + seat(-1, 'Zuschauen') + (m.local && host ? `<button class="seat xloc" data-del="${esc(m.id)}" aria-label="Entfernen">✕</button>` : '') + '</div>';
     }).join('') + (ms.length < 2 ? '<p class="help">Noch niemand da. Lass deine Freunde beitreten!</p>' : '');
     if (window.LOCAL) LOCAL.lobbyBar(host);
@@ -5252,7 +5293,7 @@ const NET = (() => {
     st, myId, lanReady, cleanName, autoSeat, broadcastLobby, sendAll: o => { const t = JSON.stringify(o); for (const L of links()) L.send(t); }, get lan() { return lan; }, hostOpen, hostOnline, offlineAdd, offlineAnswer, offlineView, offlineIdle, joinOnline, joinOffline,
     hostStartGame, hostFrame, remoteFrame, sendInput, requestPause, sendCheer, onStart, onEnd, toLobby, closeAll, leave,
     resumeJoin, hostPending, hostResume, hostForget, hostSave,
-    devParams, hostDuel, hostDuelEnd, hostDuelDecided, inDuelId, duelHost, duelOnStart, duelOnEnd, duelAgain, duelFrame, get duel() { return st.duel; },
+    badge, badgeTxt, cidOf, devParams, hostDuel, hostDuelEnd, hostDuelDecided, inDuelId, duelHost, duelOnStart, duelOnEnd, duelAgain, duelFrame, get duel() { return st.duel; },
     rename, render: renderLobby, drawQR, encodeSdp, decodeSdp, sfxLocal, canResume,
     netInfo: () => {
       if (st.role === 'client') return st.host ? {ms: Math.round(st.rtt || 0), kind: st.host.kind, late: Math.round(jitter)} : null;
@@ -5511,6 +5552,7 @@ var MOB = (() => {
     if (touchMode && mode === 'play' && now - touchStateT > 120) { touchStateT = now; updateTouchState(); }
     if (now - netInfoT > 1000) {   // kleine Verbindungsanzeige neben der Pause-Taste
       netInfoT = now;
+      if (myBadge && NET.role !== 'client') showBadge(null); else if (myBadge) showBadge(myBadge);
       const n = NET.netInfo(), el = $('netInfo'), show = n && n.ms && (mode === 'play' || mode === 'remote' || mode === 'pause');
       el.classList.toggle('hidden', !show);
       if (show) { el.textContent = `${n.ms} ms`; el.className = n.ms < 70 && n.kind !== 'relay' ? 'ok' : n.ms < 150 ? 'mid' : 'bad'; }
@@ -5622,6 +5664,16 @@ var MOB = (() => {
     }
   }
   $('padBtn').addEventListener('click', () => { padMode = !padMode; store.set('padMode', padMode); syncPad(g, false); toast(padMode ? 'Controller-Modus an – schau auf den großen Bildschirm' : 'Controller-Modus aus', 2000); });
+  // Gast: eigenes Controller-Abzeichen oben rechts (Farbe + Zeichen) – so weiß jeder, welches Handy wen steuert
+  let myBadge = null;
+  function showBadge(c) {
+    myBadge = c;
+    const el = $('ctrlBadge');
+    el.classList.toggle('hidden', !c || NET.role !== 'client');
+    if (!c) return;
+    el.textContent = c[1]; el.style.background = c[0]; el.style.color = c[0] === '#fdd835' || c[0] === '#eeeeee' ? '#222' : '#fff';
+    el.style.right = ((view.sr || 0) + 10) + 'px'; el.style.top = ((view.st || 0) + 10) + 'px';
+  }
   function setTouch(m, ctrl = -1) {
     touchMode = m; myCtrl = ctrl;
     releaseAll();
@@ -6339,7 +6391,7 @@ var MOB = (() => {
   }
 
   return {
-    syncLanOpt, localDir, fit, quality: () => q, cachedSunset, frameStart, frameEnd, remoteFrame: (now, t) => NET.remoteFrame(now, t), padOn, syncPad,
+    syncLanOpt, localDir, fit, quality: () => q, cachedSunset, frameStart, frameEnd, remoteFrame: (now, t) => NET.remoteFrame(now, t), padOn, syncPad, showBadge,
     touchCtrl, setTouch, updateTouchState, vkey, KEYMAP, toast, ask, myName: () => myName, setMyName, syncMusicBtn,
     showLobby, hideLobby, openJoin, hideJoin, joinStatus, joinAnswerShown, applyAudio,
     onStart, onPause, onEnd, showEnd, remotePause, leftGame, beforeMenu, saveDev, restoreDev, init,
@@ -6572,7 +6624,8 @@ var LOCAL = (() => {
 <script>
 // =====================================================================
 //  DIE BIERMEISTERSCHAFT – Turnier mit allen im Raum
-//  K.-o.-System mit Freilosen, jede Paarung „Best of 3“ bis 11, Spiel um Platz 3 (und ab genug Leuten um Platz 5).
+//  Zwei Formen: K.-o. mit Freilosen (Spiel um Platz 3/5) oder „Jeder gegen jeden + Finale“ (gut bei ungerader Zahl).
+//  Jede Paarung: ein Satz bis 11. Vor jedem Spiel wählt der Gastgeber, welches Gerät (Handy, Controller …) wen steuert.
 //  Die Giraffe im Smoking lost die Paarungen aus einem großen Bierfass neben dem Tresen aus.
 //  Wer gerade nicht dran ist, kann auf dem eigenen Handy gegen den Ameisomat üben.
 // =====================================================================
@@ -6588,6 +6641,9 @@ var CUP = (() => {
   const isHost = () => NET.role === 'host';
   const P = id => cup && cup.players.find(p => p.id === id);
   const nameOf = id => id === 'BYE' ? 'Freilos' : (P(id) ? P(id).name : '…');
+  const toWin = () => (cup && cup.toWin) || 2;
+  let extras = [], fmtTouched = false;   // Mitspieler ohne eigenes Handy (nur im Setup)
+  const devPick = {};                    // Gastgeber: gewählte Geräte je Spiel
 
   // ------------------------------------------------------------ Turnierbaum bauen
   function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
@@ -6637,6 +6693,39 @@ var CUP = (() => {
     }
     return {matches: M, rounds: main.map(rd => rd.map(m => m.id)), draws: main[0].map(m => m.id)};
   }
+  // Jeder gegen jeden (Rundenplan nach dem Kreis-Verfahren; bei ungerader Zahl hat pro Runde einer Pause),
+  // danach Finale Platz 1 gegen 2 und (ab 4 Leuten) Spiel um Platz 3 – nach der Tabelle
+  function buildRR(players) {
+    const M = [], ids = shuffle(players.map(p => p.id));
+    const mk = o => { const m = {id: M.length, a: null, b: null, from: [null, null], sets: [0, 0], win: null, lose: null, ...o}; M.push(m); return m; };
+    const L = ids.length % 2 ? ids.concat(['BYE']) : ids.slice(), n = L.length, rounds = [], rest = [];
+    for (let r = 0; r < n - 1; r++) {
+      const rd = [];
+      for (let i = 0; i < n / 2; i++) {
+        const a = L[i], b = L[n - 1 - i];
+        if (a === 'BYE' || b === 'BYE') { rest[r] = a === 'BYE' ? b : a; continue; }
+        rd.push(mk({kind: 'rr', r, ord: r * 10 + i, label: `Runde ${r + 1}`, a: r % 2 ? b : a, b: r % 2 ? a : b}).id);
+      }
+      rounds.push(rd);
+      L.splice(1, 0, L.pop());   // alle außer dem ersten rücken eins weiter
+    }
+    if (ids.length >= 3) mk({kind: 'rrf', label: 'Finale', ord: 9999, from: [{table: 1}, {table: 2}]});
+    if (ids.length >= 4) mk({kind: 'p3', label: 'Spiel um Platz 3', ord: 9000, from: [{table: 3}, {table: 4}]});
+    return {matches: M, rounds, rest, draws: rounds[0] || []};
+  }
+  const rrDone = () => cup.matches.filter(m => m.kind === 'rr').every(m => m.win);
+  // Tabelle: Siege, dann Punktdifferenz, dann erzielte Punkte
+  function table() {
+    const T = cup.players.map(p => ({id: p.id, sp: 0, w: 0, pf: 0, pa: 0}));
+    const row = id => T.find(t => t.id === id);
+    for (const m of cup.matches.filter(x => x.kind === 'rr' && x.win)) {
+      const A = row(m.a), B = row(m.b), pts = m.pts || [0, 0];
+      if (!A || !B) continue;
+      A.sp++; B.sp++; row(m.win).w++;
+      A.pf += pts[0]; A.pa += pts[1]; B.pf += pts[1]; B.pa += pts[0];
+    }
+    return T.sort((x, y) => y.w - x.w || (y.pf - y.pa) - (x.pf - x.pa) || y.pf - x.pf || (x.id < y.id ? -1 : 1));
+  }
   // Ergebnisse weiterreichen: Sieger/Verlierer in die nächsten Spiele, Freilose automatisch durchwinken
   function flow() {
     let changed = true;
@@ -6645,6 +6734,12 @@ var CUP = (() => {
       for (const m of cup.matches) {
         m.from.forEach((f, s) => {
           if (!f) return;
+          if (f.table) {   // nach der Tabelle (Jeder gegen jeden)
+            if (!rrDone()) return;
+            const t = table()[f.table - 1], key = s ? 'b' : 'a';
+            if (t && m[key] !== t.id) { m[key] = t.id; changed = true; }
+            return;
+          }
           const src = cup.matches[f.m], v = f.take === 'win' ? src.win : src.lose;
           const key = s ? 'b' : 'a';
           if (v && m[key] !== v) { m[key] = v; changed = true; }
@@ -6660,14 +6755,42 @@ var CUP = (() => {
   const free = m => playable(m) && !live().includes(m.id) && cup.cur !== m.id && !busyIds().has(m.a) && !busyIds().has(m.b);
   const nextMatch = () => cup.matches.filter(free).sort((x, y) => x.ord - y.ord)[0] || null;
   const memOf = id => NET.st.members.find(x => x.id === id);
-  const isOnline = id => { const m = memOf(id); return !!(m && (m.on || m.local)); };
-  const onPhone = id => { const m = memOf(id); return !!(m && !m.host && !m.local && m.on && m.link); };   // eigenes Handy im Raum
-  const needsLaptop = m => !onPhone(m.a) || !onPhone(m.b);   // jemand spielt am Laptop selbst (Tastatur, Controller, Bot)
+  const devOnline = id => { const m = memOf(id); return !!(m && !m.host && (m.on || m.local)); };
+  const onPhone = id => { const m = memOf(id); return !!(m && !m.host && !m.local && m.on && m.link); };   // Handy im Raum
+  // Geräte, die gerade ein Spiel steuern (am Laptop oder im Handy-Duell)
+  const busyDevs = () => { const s = new Set(); for (const mid of live().concat(cup.cur !== null && cup.cur !== undefined ? [cup.cur] : [])) { const m = cup.matches[mid]; if (m && m.dev) m.dev.forEach(d => s.add(d)); } return s; };
+  const devList = () => NET.st.members.filter(m => devOnline(m.id));
+  // Vorschlag: das eigene Handy, sonst das erste freie Gerät
+  function defaultDevs(m, used = new Set()) {
+    const busy = busyDevs(), out = [];
+    for (const pid of [m.a, m.b]) {
+      const own = P(pid) && P(pid).dev;
+      const ok = d => d && devOnline(d) && !busy.has(d) && !used.has(d) && !out.includes(d);
+      const othersOwn = new Set([m.a, m.b].filter(x => x !== pid).map(x => P(x) && P(x).dev));
+      const d = ok(own) ? own : (devList().map(x => x.id).find(x => ok(x) && !othersOwn.has(x)) || devList().map(x => x.id).find(ok));
+      if (!d) return null;
+      out.push(d);
+    }
+    return out;
+  }
+  function devsFor(m) {   // gewählte Geräte (falls noch gültig), sonst Vorschlag
+    const p = devPick[m.id], busy = busyDevs();
+    if (p && p[0] !== p[1] && p.every(d => devOnline(d) && !busy.has(d))) return p;
+    return defaultDevs(m);
+  }
+  const isOnline = pid => !!defaultDevs({a: pid, b: pid, id: -1}) || devOnline(P(pid) && P(pid).dev);
+  const needsLaptop = m => { const d = m._dev || devsFor(m); return !d || !onPhone(d[0]) || !onPhone(d[1]); };   // Tastatur, Controller oder Bot am Laptop
   // Spiele, die jetzt gleichzeitig starten können: alle freien, deren Leute da sind – aber höchstens eins braucht den Laptop
   function simulBatch() {
-    const cand = cup.matches.filter(m => free(m) && isOnline(m.a) && isOnline(m.b)).sort((x, y) => x.ord - y.ord);
-    const used = new Set(), out = [];
-    for (const m of cand) { if (used.has(m.a) || used.has(m.b)) continue; used.add(m.a); used.add(m.b); out.push(m); }
+    const cand = cup.matches.filter(free).sort((x, y) => x.ord - y.ord);
+    const used = new Set(), usedDev = new Set(), out = [];
+    for (const m of cand) {
+      if (used.has(m.a) || used.has(m.b)) continue;
+      let d = out.length ? null : devsFor(m);
+      if (!d || d.some(x => usedDev.has(x))) d = defaultDevs(m, usedDev);
+      if (!d) continue;
+      m._dev = d; used.add(m.a); used.add(m.b); d.forEach(x => usedDev.add(x)); out.push(m);
+    }
     const lap = out.filter(needsLaptop);
     if (lap.length > 1) { const keep = lap[Math.floor(Math.random() * lap.length)]; return out.filter(m => !needsLaptop(m) || m === keep); }
     return out;
@@ -6676,6 +6799,13 @@ var CUP = (() => {
   // Platzierungen am Ende
   function places() {
     const out = {}, put = (id, p) => { if (id && id !== 'BYE' && !out[id]) out[id] = p; };
+    if (cup.format === 'rr') {
+      const fin = cup.matches.find(m => m.kind === 'rrf'), p3 = cup.matches.find(m => m.kind === 'p3');
+      if (fin) { put(fin.win, 1); put(fin.lose, 2); }
+      if (p3) { put(p3.win, 3); put(p3.lose, 4); }
+      table().forEach(t => put(t.id, Object.keys(out).length + 1));
+      return out;
+    }
     const fin = cup.matches.find(m => m.ord === 9999);
     put(fin.win, 1); put(fin.lose, 2);
     const p3 = cup.matches.find(m => m.kind === 'p3');
@@ -6699,22 +6829,37 @@ var CUP = (() => {
   // ------------------------------------------------------------ Gastgeber: Turnier starten, Spiele ansetzen
   function openSetup() {
     if (!isHost()) return;
-    const list = NET.st.members.filter(m => m.on || m.local);
-    $('cupWho').innerHTML = list.map(m => {
-      const on = !m.host || MOB.coarse;   // der Laptop selbst ist meistens nur Bildschirm
-      return `<label class="cupWho"><input type="checkbox" data-id="${esc(m.id)}"${on ? ' checked' : ''}>${esc(m.name)}${m.local ? ` <span class="tag">${esc(LOCAL.devLabel(m.local))}</span>` : m.host ? ' <span class="tag">dieses Gerät</span>' : ''}</label>`;
-    }).join('');
-    const upd = () => { const n = $('cupWho').querySelectorAll('input:checked').length; $('cupGo').disabled = n < 2 || n > 16; $('cupN').textContent = n < 2 ? 'Mindestens 2 Leute.' : n > 16 ? 'Höchstens 16 Leute.' : `${n} Teilnehmer`; };
-    $('cupWho').onchange = upd; upd();
+    const list = NET.st.members.filter(m => (m.on || m.local) && !m.host);   // der Laptop ist Gastgeber und Bildschirm
+    $('cupWho').innerHTML = list.map(m => `<label class="cupWho"><input type="checkbox" data-id="${esc(m.id)}" checked>${NET.badge(m.id)}${esc(m.name)}${m.local ? ` <span class="tag">${esc(LOCAL.devLabel(m.local))}</span>` : ''}</label>`).join('')
+      + extras.map((x, k) => `<label class="cupWho"><input type="checkbox" data-x="${k}" checked>${esc(x)} <span class="tag">ohne Handy</span></label>`).join('');
+    const upd = () => {
+      const n = $('cupWho').querySelectorAll('input:checked').length;
+      $('cupGo').disabled = n < 2 || n > 16;
+      if (!fmtTouched) { const v = n % 2 && n >= 3 && n <= 9 ? 'rr' : 'ko'; document.querySelectorAll('input[name=cupFmt]').forEach(r => r.checked = r.value === v); }
+      const f = (document.querySelector('input[name=cupFmt]:checked') || {}).value;
+      const rrN = n * (n - 1) / 2 + (n >= 3 ? 1 : 0) + (n >= 4 ? 1 : 0);
+      let S = 1; while (S < n) S *= 2;
+      $('cupN').textContent = n < 2 ? 'Mindestens 2 Leute.' : n > 16 ? 'Höchstens 16 Leute.'
+        : f === 'rr' ? `${n} Teilnehmer · ${rrN} Spiele: jeder spielt ${n - 1}×${n % 2 ? ', pro Runde hat einer Pause' : ''}, dann Finale${n >= 4 ? ' und Spiel um Platz 3' : ''}`
+        : `${n} Teilnehmer · K.-o.${S - n ? ` · ${S - n} Freilos${S - n > 1 ? 'e' : ''} in Runde 1` : ''}`;
+    };
+    $('cupWho').onchange = upd;
+    document.querySelectorAll('input[name=cupFmt]').forEach(r => r.onchange = () => { fmtTouched = true; upd(); });
+    $('cupAddBtn').onclick = () => { const v = NET.cleanName($('cupAddName').value); if (!v) return; extras.push(v); $('cupAddName').value = ''; openSetup(); };
+    $('cupAddName').onkeydown = e => { if (e.key === 'Enter') $('cupAddBtn').click(); };
+    upd();
     $('cupSetup').classList.remove('hidden');
   }
   function begin() {
-    const ids = Array.from($('cupWho').querySelectorAll('input:checked')).map(el => el.dataset.id);
+    const els = Array.from($('cupWho').querySelectorAll('input:checked'));
     $('cupSetup').classList.add('hidden');
     const cols = shuffle(ANT_COLS.slice());
-    const players = ids.map((id, k) => ({id, name: (NET.st.members.find(m => m.id === id) || {}).name || 'Ameise', col: cols[k % cols.length]}));
-    const b = build(players);
-    cup = {phase: 'draw', players, matches: b.matches, rounds: b.rounds, draws: b.draws, cur: null, live: [], cerAt: performance.now(), year: new Date().getFullYear()};
+    const players = els.map((el, k) => el.dataset.id
+      ? {id: el.dataset.id, name: (NET.st.members.find(m => m.id === el.dataset.id) || {}).name || 'Ameise', col: cols[k % cols.length], dev: el.dataset.id}
+      : {id: 'X-' + Math.random().toString(36).slice(2, 8), name: extras[+el.dataset.x], col: cols[k % cols.length], dev: null});
+    const format = (document.querySelector('input[name=cupFmt]:checked') || {}).value === 'rr' ? 'rr' : 'ko';
+    const b = format === 'rr' ? buildRR(players) : build(players);
+    cup = {phase: 'draw', format, toWin: 1, players, matches: b.matches, rounds: b.rounds, rest: b.rest || null, draws: b.draws, cur: null, live: [], cerAt: performance.now(), year: new Date().getFullYear()};
     flow();
     send();
     show();
@@ -6734,12 +6879,15 @@ var CUP = (() => {
   }
   function startNext(pick) {
     const m = pick && pick.id !== undefined ? pick : nextMatch(); if (!m) return;
+    const devs = m._dev || devsFor(m); delete m._dev;
+    if (!devs) { MOB.toast('Es fehlt ein freies Gerät (Handy oder Controller) für dieses Spiel.', 3500); return; }
     cup.cur = m.id; cup.phase = 'match'; matchOver = false; if (!m.keepSets) m.sets = [0, 0]; delete m.keepSets;
-    NET.st.seats = [m.a, m.b];
+    m.dev = devs;
+    NET.st.seats = devs.slice();
     const pa = P(m.a), pb = P(m.b);
     [pa, pb].forEach((p, k) => { if (p) { PLAYER_ID[k].body = p.col[0]; PLAYER_ID[k].band = p.col[1]; } });
     send(); hidePanel();
-    NET.hostStartGame({target: 11});
+    NET.hostStartGame({target: 11, names: [nameOf(m.a), nameOf(m.b)]});
   }
   function forfeit(winId) {
     const m = nextMatch(); if (!m) return;
@@ -6763,26 +6911,30 @@ var CUP = (() => {
     startNext(onScreen);
   }
   function startDuel(m) {
+    const devs = m._dev || devsFor(m); delete m._dev;
+    if (!devs) return;
     if (!m.keepSets) m.sets = [0, 0]; delete m.keepSets;
     if (!live().includes(m.id)) live().push(m.id);
-    const a = Math.random() < 0.5 ? m.a : m.b;   // welches Handy rechnet: ausgelost
-    m.duel = {a, b: a === m.a ? m.b : m.a};
+    m.dev = devs;
+    const a = devs[Math.random() < 0.5 ? 0 : 1];   // welches Handy rechnet: ausgelost
+    m.duel = {a, b: a === devs[0] ? devs[1] : devs[0]};
     NET.hostDuel(m.id, duelInfo(m));
   }
   function duelInfo(m) {
-    return {seats: [m.a, m.b], a: m.duel.a, b: m.duel.b, names: [nameOf(m.a), nameOf(m.b)], cols: [P(m.a).col, P(m.b).col], label: m.label, sets: m.sets,
+    return {seats: m.dev.slice(), a: m.duel.a, b: m.duel.b, names: [nameOf(m.a), nameOf(m.b)], cols: [P(m.a).col, P(m.b).col], label: m.label, sets: m.sets, toWin: toWin(),
       rules: {target: 11, touches: +choice('touches'), ceiling: choice('ceiling'), sprint: SPRINT_ON}, params: NET.devParams()};
   }
-  function duelResend(id) {   // jemand aus einem Handy-Duell ist (wieder) da
-    const m = live().map(mid => cup.matches[mid]).find(x => x && (x.a === id || x.b === id));
+  function duelResend(id) {   // ein Gerät aus einem Handy-Duell ist (wieder) da
+    const m = live().map(mid => cup.matches[mid]).find(x => x && x.dev && x.dev.includes(id));
     if (m && m.duel) NET.hostDuel(m.id, duelInfo(m));
   }
   function duelResult(fromId, r) {   // Ergebnis eines Satzes aus einem Handy-Duell (vom rechnenden Handy)
     const m = cup && cup.matches[r.mid];
     if (!m || !live().includes(m.id) || !m.duel || m.duel.a !== fromId) return;
     m.sets = [r.sets[0] | 0, r.sets[1] | 0];
-    const k = r.win === m.a ? 0 : 1;
-    if (r.over || m.sets[k] >= 2) {
+    if (r.sc) m.pts = [r.sc[0] | 0, r.sc[1] | 0];
+    const k = r.k === 1 ? 1 : 0;
+    if (r.over || m.sets[k] >= toWin()) {
       cup.live = live().filter(x => x !== m.id); NET.hostDuelDecided(m.id); delete m.duel;
       resolve(m, k);
       if (cup.cur !== null && cup.cur !== undefined && cup.phase !== 'done') cup.phase = 'match';   // Laptop-Spiel läuft noch
@@ -6798,10 +6950,12 @@ var CUP = (() => {
     const m = cup.matches[cup.cur];
     const w = g.score[0] > g.score[1] ? 0 : 1, k = g.swap ? 1 - w : w;   // k = 0: Spieler a, 1: Spieler b
     m.sets[k]++;
+    const sc = g.swap ? [g.score[1], g.score[0]] : [g.score[0], g.score[1]];
+    m.pts = [(m.pts ? m.pts[0] : 0) + sc[0], (m.pts ? m.pts[1] : 0) + sc[1]];
     const el = document.createElement('div'); el.className = 'cupLine';
-    if (m.sets[k] >= 2) {
+    if (m.sets[k] >= toWin()) {
       matchOver = true;
-      el.innerHTML = `🏆 <b>${esc(nameOf(k ? m.b : m.a))}</b> gewinnt ${esc(m.label)} ${m.sets[k]}:${m.sets[1 - k]}!`;
+      el.innerHTML = toWin() === 1 ? `🏆 <b>${esc(nameOf(k ? m.b : m.a))}</b> gewinnt ${esc(m.label)}!` : `🏆 <b>${esc(nameOf(k ? m.b : m.a))}</b> gewinnt ${esc(m.label)} ${m.sets[k]}:${m.sets[1 - k]}!`;
       resolve(m, k); cup.phase = 'match';   // Turnierbaum erst nach dem Endbildschirm
       $('againBtn').textContent = 'Zum Turnierbaum';
     } else el.innerHTML = `${esc(m.label)}: Sätze ${esc(nameOf(m.a))} ${m.sets[0]} : ${m.sets[1]} ${esc(nameOf(m.b))}`;
@@ -6865,11 +7019,12 @@ var CUP = (() => {
     $('cupPanel').classList.remove('hidden');
   }
   function pairHtml(m, big) {
-    const nm = id => `<span class="pn${m.win && m.win === id ? ' w' : ''}${id === 'BYE' ? ' bye' : ''}">${colDot(id)}${esc(nameOf(id))}</span>`;
-    const sets = s => m.win && !m.bye ? `<b class="ps">${s}</b>` : '';
+    const showDev = m.dev && !m.win && (cup.cur === m.id || live().includes(m.id));
+    const nm = (id, k) => `<span class="pn${m.win && m.win === id ? ' w' : ''}${id === 'BYE' ? ' bye' : ''}">${colDot(id)}${esc(nameOf(id))}${showDev ? NET.badge(m.dev[k]) : ''}</span>`;
+    const sets = (s, k) => m.win && !m.bye ? `<b class="ps">${toWin() === 1 && m.pts ? m.pts[k] : s}</b>` : '';
     const lv = live().includes(m.id);
     return `<div class="bm${big ? ' big' : ''}${cup.cur === m.id || lv ? ' cur' : ''}${m.win ? ' done' : ''}${m.bye ? ' isbye' : ''}">${lv ? '<i class="kl">📱 läuft</i>' : ''}
-      <div class="bp">${nm(m.a)}${sets(m.sets[0])}</div><div class="bp">${nm(m.b)}${sets(m.sets[1])}</div>${m.kampflos ? '<i class="kl">kampflos</i>' : ''}</div>`;
+      <div class="bp">${nm(m.a, 0)}${sets(m.sets[0], 0)}</div><div class="bp">${nm(m.b, 1)}${sets(m.sets[1], 1)}</div>${m.kampflos ? '<i class="kl">kampflos</i>' : ''}</div>`;
   }
   // Kleine Ameise in den Turnierfarben (Körper + Stirnband) neben dem Namen
   const colDot = id => { const p = P(id); if (!p) return '';
@@ -6879,7 +7034,16 @@ var CUP = (() => {
       <ellipse cx="9" cy="14" rx="8.5" ry="7" fill="${b}"/><ellipse cx="21" cy="15" rx="5" ry="4" fill="${b}"/>
       <circle cx="31" cy="11" r="6.5" fill="${b}"/><path d="M25.5 8.5 q5.5-3 11.5 0" stroke="${band}" stroke-width="3" fill="none"/>
       <circle cx="34" cy="11" r="2.2" fill="#fff"/><circle cx="34.6" cy="11.2" r="1.1" fill="#111"/></svg>`; };
+  function rrHtml() {
+    const T = table(), fin = cup.matches.filter(m => m.kind === 'rrf' || m.kind === 'p3').sort((a, b) => b.ord - a.ord);
+    const tab = `<table class="rrt"><tr><th></th><th>Ameise</th><th>Sp.</th><th>Siege</th><th>Punkte</th></tr>${T.map((t, k) =>
+      `<tr${k < 2 && cup.players.length >= 3 ? ' class="top"' : ''}><td>${k + 1}.</td><td>${colDot(t.id)}${esc(nameOf(t.id))}</td><td>${t.sp}</td><td><b>${t.w}</b></td><td>${t.pf}:${t.pa}</td></tr>`).join('')}</table>`;
+    const rds = cup.rounds.map((rd, r) => `<div class="rrd"><div class="rl">Runde ${r + 1}${cup.rest && cup.rest[r] ? ` <span class="rest">· Pause: ${esc(nameOf(cup.rest[r]))}</span>` : ''}</div>${rd.map(id => pairHtml(cup.matches[id])).join('')}</div>`).join('');
+    const fx = fin.map(m => `<div class="exm"><div class="rl">${esc(m.label)}</div>${pairHtml(m, m.kind === 'rrf')}</div>`).join('');
+    return `<div class="rrwrap"><div class="rrleft">${tab}${fx}</div><div class="rrrounds">${rds}</div></div>`;
+  }
   function bracketHtml() {
+    if (cup.format === 'rr') return rrHtml();
     const extra = cup.matches.filter(m => m.kind !== 'main').sort((a, b) => b.ord - a.ord);
     const ex = extra.length ? `<div class="extra">${extra.map(m => `<div class="exm"><div class="rl">${esc(m.label)}</div>${pairHtml(m)}</div>`).join('')}</div>` : '';
     const cols = cup.rounds.map((rd, r) => {
@@ -6906,9 +7070,13 @@ var CUP = (() => {
     if (cup.phase === 'done') h = host ? '<button id="cupEnd">Zurück in die Lobby</button>' : '<p class="help">Prost auf den Biermeister! Der Gastgeber macht weiter.</p>';
     if (live().length && cup.phase !== 'done') h += `<p class="help">📱 Auf den Handys: ${live().map(mid => cup.matches[mid]).map(m => `${esc(nameOf(m.a))} ${m.sets[0]} : ${m.sets[1]} ${esc(nameOf(m.b))}`).join(' · ')}</p>`;
     if (cup.phase === 'done') {} else if (nm) {
-      const online = id => { const m = NET.st.members.find(x => x.id === id); return m && (m.on || m.local); };
+      const online = id => { const d = P(id) && P(id).dev; if (!d) return true; const m = NET.st.members.find(x => x.id === d); return !!(m && (m.on || m.local)); };   // eigenes Handy weg?
       if (host) {
-        h = `<button id="cupNext">▶ ${esc(nm.label)}: ${esc(nameOf(nm.a))} gegen ${esc(nameOf(nm.b))}</button>`;
+        const dv = devsFor(nm) || [null, null];
+        devPick[nm.id] = dv;
+        const opts = cur => devList().map(m => `<option value="${esc(m.id)}"${m.id === cur ? ' selected' : ''}>${esc(NET.badgeTxt(m.id))} ${esc(m.name)}${m.local ? ' (am Laptop)' : ''}</option>`).join('');
+        h = `<div class="devPick">${[nm.a, nm.b].map((pid, k) => `<label>${colDot(pid)}<b>${esc(nameOf(pid))}</b> spielt mit <select data-dev="${k}">${dv[k] ? '' : '<option value="">– kein Gerät frei –</option>'}${opts(dv[k])}</select></label>`).join('')}</div>`
+          + `<button id="cupNext">▶ ${esc(nm.label)}: ${esc(nameOf(nm.a))} gegen ${esc(nameOf(nm.b))}</button>`;
         const sb = simulBatch();
         if (sb.length >= 2) h += `<button id="cupSimul">⚡ Gleichzeitig: ${sb.length} Spiele – eins hier auf dem Bildschirm, ${sb.length - 1} auf den Handys</button>
           <p class="help">${sb.map(m => `${esc(nameOf(m.a))} – ${esc(nameOf(m.b))}`).join(' · ')}. ${sb.some(needsLaptop)
@@ -6924,7 +7092,14 @@ var CUP = (() => {
     else if (!host) h += '<div class="mini"><button class="small" id="cupLobby">Schließen</button></div>';
     A.innerHTML = h;
     const on = (id, f) => { const el = $(id); if (el) el.onclick = f; };
-    on('cupNext', () => startNext()); on('cupSimul', startSimul); on('cupQuit', quit); on('cupLobby', () => { hidePanel(); MOB.showLobby(); });
+    on('cupNext', () => startNext()); on('cupSimul', startSimul); on('cupQuit', quit);
+    A.querySelectorAll('select[data-dev]').forEach(sel => sel.onchange = () => {   // anderes Gerät gewählt
+      const m = nextMatch(); if (!m) return;
+      const p = (devPick[m.id] || [null, null]).slice(), k = +sel.dataset.dev;
+      p[k] = sel.value;
+      if (p[0] === p[1]) p[1 - k] = (defaultDevs(m, new Set([sel.value])) || [null, null])[1 - k];   // nicht beide mit demselben Gerät
+      devPick[m.id] = p; actions();
+    }); on('cupLobby', () => { hidePanel(); MOB.showLobby(); });
     on('cupEnd', () => { cup = null; restoreColors(); NET.sendAll({t: 'cup', cup: null}); hideAll(); MOB.showLobby(); });
     on('cupForfeit', e => forfeit(e.currentTarget.dataset.w));
     A.querySelectorAll('[data-practice]').forEach(b => b.onclick = () => practice(b.dataset.practice));
