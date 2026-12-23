@@ -432,6 +432,17 @@
   .sayRow { display: flex; align-items: center; gap: 10px; justify-content: center; }
   #sayCount { font-size: 20px; color: #d9c7a5; min-width: 56px; text-align: right; font-variant-numeric: tabular-nums; }
   #sayCount.low { color: #ff9a3c; }
+  /* Controller-Modus: nur noch die Knöpfe, das Spiel selbst wird auf dem Handy nicht gemalt */
+  #padBtn { position: fixed; z-index: 12; margin: 0; padding: 0; width: 44px; height: 44px; font-size: 20px; line-height: 1;
+    border-width: 3px; border-radius: 50%; background: rgba(43,26,14,0.55); border-color: rgba(255,243,214,0.6); }
+  #padBtn.on { background: #e8772e; border-color: #fff3d6; }
+  #padView { position: fixed; inset: 0; z-index: 5; background: #1c1009; color: #fff3d6; display: flex; flex-direction: column;
+    align-items: center; justify-content: flex-start; padding-top: 7vh; text-align: center; pointer-events: none; }
+  #padView .pvTag { font-size: 18px; color: #f2b33d; letter-spacing: 1px; }
+  #padView .pvName { font-size: 34px; margin-top: 6px; }
+  #padView .pvScore { font-size: 54px; margin-top: 2px; color: #ffe27a; font-variant-numeric: tabular-nums; }
+  #padView p { font-size: 15px; color: #a08a6a; margin-top: 8px; line-height: 1.4; }
+  body.padmode #wrap canvas { visibility: hidden; }
 
 </style>
 </head>
@@ -829,6 +840,9 @@
 <!-- ======== Handy: Touch-Steuerung und Bildschirm-Elemente (liegen über dem ganzen Bildschirm) ======== -->
 <div id="touch" class="hidden"></div>
 <button id="pauseBtn" class="hidden" aria-label="Pause">Ⅱ</button>
+<button id="padBtn" class="hidden" aria-label="Controller-Modus">🎮</button>
+<div id="padView" class="hidden"><div class="pvTag">🎮 Controller-Modus</div><div class="pvName"></div><div class="pvScore"></div>
+  <p>Das Spiel läuft auf dem großen Bildschirm.<br>Tippe oben auf 🎮, um es hier wieder zu sehen.</p></div>
 <div id="netInfo" class="hidden"></div>
 <div id="specBar" class="hidden"><div class="sbGrp"><span id="specTag">Zuschauer</span><button id="sayBtn" aria-label="Spruch schreiben">💬</button><button id="cheerBtn">🍻 Prost!</button></div></div>
 <div id="toast" class="hidden"></div>
@@ -4126,8 +4140,8 @@ requestAnimationFrame(loop);
 // =====================================================================
 const NET = (() => {
   const $ = id => document.getElementById(id);
-  const VER = 1, PREFIX = 'drunkenant-v1-', BUILD = '22.12. 23:50';
-  const BUILD_TS = 1797979817;   // Zeitstempel der Version (für Updates über die Laptop-Kneipe)
+  const VER = 1, PREFIX = 'drunkenant-v1-', BUILD = '23.12. 01:18';
+  const BUILD_TS = 1797985106;   // Zeitstempel der Version (für Updates über die Laptop-Kneipe)
   const SEND_MS = 1000 / 45;              // so oft geht der Spielstand raus (bei schwacher Verbindung 30/s)
   const BTN = ['l', 'r', 'j', 't', 'k'];
   const store = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem('da_' + k)); localStorage.setItem('da_' + k, JSON.stringify(v)); } catch (err) { /* egal */ } return v; };
@@ -4848,8 +4862,8 @@ const NET = (() => {
       }
       setPos(g, P);
     }
-    predictOwn(g, now, dt);
-    buildTrails(g);
+    const pad = MOB.padOn();
+    if (!pad) { predictOwn(g, now, dt); buildTrails(g); }
     g.fx = cfx; g.stats = st.stats || g.stats;
     seatPlayers(!!g.swap);
     Music.tension = s0.mt || 0;
@@ -4865,7 +4879,8 @@ const NET = (() => {
     if (cfx.length > 300) cfx.splice(0, cfx.length - 300);
     const paused = s0.m === 'pause';
     if (paused !== wasPause) { wasPause = paused; MOB.remotePause(paused); }
-    render(t);
+    MOB.syncPad(g, paused);
+    if (!pad || paused) render(t);   // Controller-Modus: das Spiel wird auf dem Handy nicht gemalt
     MOB.updateTouchState();
   }
   function setPos(G, P) {
@@ -5167,6 +5182,7 @@ var MOB = (() => {
     AI.tick(performance.now());
     if (window.LOCAL) LOCAL.poll();
     ctx = mainCtx;
+    if (padShown) return;   // Controller-Modus: nichts malen
     const cw = canvas.width, ch = canvas.height, z = Math.min(cw / 1280, ch / 720);
     mainCtx.setTransform(1, 0, 0, 1, 0, 0);
     mainCtx.fillStyle = '#1c1009'; mainCtx.fillRect(0, 0, cw, ch);
@@ -5423,6 +5439,25 @@ var MOB = (() => {
   let zones = [], btns = {};
   const held = new Map();               // Finger -> {slot, b}
   const count = {};                     // "slot:b" -> wie viele Finger drauf
+  // Controller-Modus (nur als Gast mit eigener Ameise): Handy malt das Spiel nicht mehr, zeigt nur Knöpfe und
+  // den Spielstand – man schaut auf den großen Bildschirm. Spart Akku, weil das ganze Zeichnen wegfällt.
+  let padMode = !!store.get('padMode', false), padShown = false, padTxtT = 0;
+  const padAvail = () => !!touchMode && NET.role === 'client';
+  const padOn = () => padMode && padAvail() && mode === 'remote';
+  function syncPad(G, paused) {
+    $('padBtn').classList.toggle('hidden', !padAvail() || mode !== 'remote');
+    $('padBtn').classList.toggle('on', padMode);
+    const show = padOn() && !paused;
+    if (show !== padShown) { padShown = show; $('padView').classList.toggle('hidden', !show); document.body.classList.toggle('padmode', show); }
+    const now = performance.now();
+    if (show && G && G.players && now - padTxtT > 250) {   // Spielstand 4× pro Sekunde reicht
+      padTxtT = now;
+      const c = NET.myCtrl(), side = G.swap ? 1 - c : c, me = G.players[side], sc = G.score || [0, 0];
+      $('padView').querySelector('.pvName').textContent = me && PLAYERS[side] ? PLAYERS[side].name : '';
+      $('padView').querySelector('.pvScore').textContent = `${sc[side] ?? 0} : ${sc[1 - side] ?? 0}`;
+    }
+  }
+  $('padBtn').addEventListener('click', () => { padMode = !padMode; store.set('padMode', padMode); syncPad(g, false); toast(padMode ? 'Controller-Modus an – schau auf den großen Bildschirm' : 'Controller-Modus aus', 2000); });
   function setTouch(m, ctrl = -1) {
     touchMode = m; myCtrl = ctrl;
     releaseAll();
@@ -5442,6 +5477,7 @@ var MOB = (() => {
     const T = $('touch'); T.innerHTML = ''; zones = []; btns = {};
     const pb = $('pauseBtn'), sb = $('specBar');
     pb.style.left = (view.sl + 10) + 'px'; pb.style.top = (view.st + 10) + 'px';
+    const pd = $('padBtn'); pd.style.left = (view.sl + 62) + 'px'; pd.style.top = (view.st + 10) + 'px';
     const ni = $('netInfo'); ni.style.left = (view.sl + 10) + 'px'; ni.style.top = (view.st + 60) + 'px';
     sb.style.right = (view.sr + 12) + 'px'; sb.style.left = (view.sl + 64) + 'px'; sb.style.bottom = (view.sb + 12) + 'px';
     sb.style.height = (stripCss() - view.sb - 24) + 'px';
@@ -6022,7 +6058,7 @@ var MOB = (() => {
     if (host) NET.onEnd();
   }
   function showEnd(html) {   // Gast: Endbildschirm vom Gastgeber
-    releaseAll(); $('sayDlg').classList.add('hidden');
+    releaseAll(); $('sayDlg').classList.add('hidden'); syncPad(null, true); $('padBtn').classList.add('hidden');
     $('touch').classList.add('hidden'); $('pauseBtn').classList.add('hidden'); $('specBar').classList.add('hidden');
     $('pauseMenu').classList.add('hidden');
     $('endContent').innerHTML = html;
@@ -6137,7 +6173,7 @@ var MOB = (() => {
   }
 
   return {
-    syncLanOpt, localDir, fit, quality: () => q, cachedSunset, frameStart, frameEnd, remoteFrame: (now, t) => NET.remoteFrame(now, t),
+    syncLanOpt, localDir, fit, quality: () => q, cachedSunset, frameStart, frameEnd, remoteFrame: (now, t) => NET.remoteFrame(now, t), padOn, syncPad,
     touchCtrl, setTouch, updateTouchState, vkey, KEYMAP, toast, ask, myName: () => myName, setMyName, syncMusicBtn,
     showLobby, hideLobby, openJoin, hideJoin, joinStatus, joinAnswerShown, applyAudio,
     onStart, onPause, onEnd, showEnd, remotePause, leftGame, beforeMenu, saveDev, restoreDev, init,
