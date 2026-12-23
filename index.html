@@ -463,6 +463,8 @@
   .rrt tr.top td { color: #ffe27a; }
   .rrrounds { display: grid; grid-template-columns: repeat(2, minmax(220px, 1fr)); gap: 10px 14px; }
   .rrd .rl { font-size: 14px; } .rrd .rest { color: #a08a6a; } .rrd .bm { margin-bottom: 6px; min-width: 200px; }
+  .cupFmt label.off { opacity: 0.45; }
+  .rrt caption { color: #f2b33d; font-size: 15px; text-align: left; padding-left: 8px; }
 
 </style>
 </head>
@@ -839,7 +841,7 @@
       <p class="help">Wer spielt mit? Jedes Spiel: ein Satz bis 11. Die Giraffe lost aus. Welches Handy wen steuert, wählst du vor jedem Spiel.</p>
       <div id="cupWho"></div>
       <div class="cupAdd"><input id="cupAddName" type="text" maxlength="16" autocomplete="off" placeholder="Name"><button class="small" id="cupAddBtn">+ Mitspieler ohne Handy</button></div>
-      <div class="cupFmt"><label><input type="radio" name="cupFmt" value="rr">Jeder gegen jeden + Finale</label><label><input type="radio" name="cupFmt" value="ko" checked>K.-o.-System</label></div>
+      <div class="cupFmt"><label><input type="radio" name="cupFmt" value="rr" checked><span id="rrLbl">Jeder gegen jeden + Finale</span></label><label><input type="radio" name="cupFmt" value="ko">K.-o.-System <span class="tag">nur bei 2, 4, 8, 16</span></label></div>
       <p class="help" id="cupN"></p>
       <div class="mini"><button id="cupGo">Auslosung starten</button><button class="small" id="cupBack">Abbrechen</button></div>
     </div>
@@ -4163,8 +4165,8 @@ requestAnimationFrame(loop);
 // =====================================================================
 const NET = (() => {
   const $ = id => document.getElementById(id);
-  const VER = 1, PREFIX = 'drunkenant-v1-', BUILD = '24.12. 00:40';
-  const BUILD_TS = 1798069201;   // Zeitstempel der Version (für Updates über die Laptop-Kneipe)
+  const VER = 1, PREFIX = 'drunkenant-v1-', BUILD = '24.12. 00:42';
+  const BUILD_TS = 1798069350;   // Zeitstempel der Version (für Updates über die Laptop-Kneipe)
   const SEND_MS = 1000 / 45;              // so oft geht der Spielstand raus (bei schwacher Verbindung 30/s)
   const BTN = ['l', 'r', 'j', 't', 'k'];
   const store = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem('da_' + k)); localStorage.setItem('da_' + k, JSON.stringify(v)); } catch (err) { /* egal */ } return v; };
@@ -6704,28 +6706,42 @@ var CUP = (() => {
   }
   // Jeder gegen jeden (Rundenplan nach dem Kreis-Verfahren; bei ungerader Zahl hat pro Runde einer Pause),
   // danach Finale Platz 1 gegen 2 und (ab 4 Leuten) Spiel um Platz 3 – nach der Tabelle
-  function buildRR(players) {
+  // Jeder gegen jeden – niemand kommt kampflos weiter. Ab 9 Leuten in zwei Gruppen (dann Halbfinale über Kreuz).
+  // Rundenplan nach dem Kreis-Verfahren: bei ungerader Gruppengröße setzt pro Runde einer aus (er spielt aber
+  // genauso oft wie alle anderen – es ist nur Warten, kein Weiterkommen).
+  function buildRR(players, G = players.length >= 9 ? 2 : 1) {
     const M = [], ids = shuffle(players.map(p => p.id));
     const mk = o => { const m = {id: M.length, a: null, b: null, from: [null, null], sets: [0, 0], win: null, lose: null, ...o}; M.push(m); return m; };
-    const L = ids.length % 2 ? ids.concat(['BYE']) : ids.slice(), n = L.length, rounds = [], rest = [];
-    for (let r = 0; r < n - 1; r++) {
-      const rd = [];
-      for (let i = 0; i < n / 2; i++) {
-        const a = L[i], b = L[n - 1 - i];
-        if (a === 'BYE' || b === 'BYE') { rest[r] = a === 'BYE' ? b : a; continue; }
-        rd.push(mk({kind: 'rr', r, ord: r * 10 + i, label: `Runde ${r + 1}`, a: r % 2 ? b : a, b: r % 2 ? a : b}).id);
+    const groups = Array.from({length: G}, (_, g) => ids.filter((_, k) => k % G === g));
+    const rounds = [], rest = [];
+    groups.forEach((ids2, g) => {
+      const L = ids2.length % 2 ? ids2.concat(['BYE']) : ids2.slice(), n = L.length;
+      for (let r = 0; r < n - 1; r++) {
+        rounds[r] = rounds[r] || []; rest[r] = rest[r] || [];
+        for (let i = 0; i < n / 2; i++) {
+          const a = L[i], b = L[n - 1 - i];
+          if (a === 'BYE' || b === 'BYE') { rest[r].push(a === 'BYE' ? b : a); continue; }
+          rounds[r].push(mk({kind: 'rr', grp: g, r, ord: r * 100 + g * 10 + i, label: G > 1 ? `Gruppe ${'AB'[g]} · Runde ${r + 1}` : `Runde ${r + 1}`, a: r % 2 ? b : a, b: r % 2 ? a : b}).id);
+        }
+        L.splice(1, 0, L.pop());   // alle außer dem ersten rücken eins weiter
       }
-      rounds.push(rd);
-      L.splice(1, 0, L.pop());   // alle außer dem ersten rücken eins weiter
+    });
+    if (G === 1) {
+      if (ids.length >= 3) mk({kind: 'rrf', label: 'Finale', ord: 9999, from: [{table: 1, grp: 0}, {table: 2, grp: 0}]});
+      if (ids.length >= 4) mk({kind: 'p3', label: 'Spiel um Platz 3', ord: 9000, from: [{table: 3, grp: 0}, {table: 4, grp: 0}]});
+    } else {   // Halbfinale über Kreuz: Erster A – Zweiter B, Erster B – Zweiter A
+      const s1 = mk({kind: 'sf', label: 'Halbfinale', ord: 8000, from: [{table: 1, grp: 0}, {table: 2, grp: 1}]});
+      const s2 = mk({kind: 'sf', label: 'Halbfinale', ord: 8001, from: [{table: 1, grp: 1}, {table: 2, grp: 0}]});
+      mk({kind: 'rrf', label: 'Finale', ord: 9999, from: [{m: s1.id, take: 'win'}, {m: s2.id, take: 'win'}]});
+      mk({kind: 'p3', label: 'Spiel um Platz 3', ord: 9000, from: [{m: s1.id, take: 'lose'}, {m: s2.id, take: 'lose'}]});
     }
-    if (ids.length >= 3) mk({kind: 'rrf', label: 'Finale', ord: 9999, from: [{table: 1}, {table: 2}]});
-    if (ids.length >= 4) mk({kind: 'p3', label: 'Spiel um Platz 3', ord: 9000, from: [{table: 3}, {table: 4}]});
-    return {matches: M, rounds, rest, draws: rounds[0] || []};
+    return {matches: M, rounds, rest, groups, draws: rounds[0] || []};
   }
-  const rrDone = () => cup.matches.filter(m => m.kind === 'rr').every(m => m.win);
+  const rrDone = grp => cup.matches.filter(m => m.kind === 'rr' && (grp === undefined || (m.grp || 0) === grp)).every(m => m.win);
   // Tabelle: Siege, dann Punktdifferenz, dann erzielte Punkte
-  function table() {
-    const T = cup.players.map(p => ({id: p.id, sp: 0, w: 0, pf: 0, pa: 0}));
+  function table(grp) {
+    const inG = id => grp === undefined || !cup.groups || cup.groups[grp].includes(id);
+    const T = cup.players.filter(p => inG(p.id)).map(p => ({id: p.id, sp: 0, w: 0, pf: 0, pa: 0}));
     const row = id => T.find(t => t.id === id);
     for (const m of cup.matches.filter(x => x.kind === 'rr' && x.win)) {
       const A = row(m.a), B = row(m.b), pts = m.pts || [0, 0];
@@ -6744,8 +6760,9 @@ var CUP = (() => {
         m.from.forEach((f, s) => {
           if (!f) return;
           if (f.table) {   // nach der Tabelle (Jeder gegen jeden)
-            if (!rrDone()) return;
-            const t = table()[f.table - 1], key = s ? 'b' : 'a';
+            const grp = cup.groups ? (f.grp || 0) : undefined;
+            if (!rrDone(grp)) return;
+            const t = table(grp)[f.table - 1], key = s ? 'b' : 'a';
             if (t && m[key] !== t.id) { m[key] = t.id; changed = true; }
             return;
           }
@@ -6812,7 +6829,10 @@ var CUP = (() => {
       const fin = cup.matches.find(m => m.kind === 'rrf'), p3 = cup.matches.find(m => m.kind === 'p3');
       if (fin) { put(fin.win, 1); put(fin.lose, 2); }
       if (p3) { put(p3.win, 3); put(p3.lose, 4); }
-      table().forEach(t => put(t.id, Object.keys(out).length + 1));
+      if (cup.groups && cup.groups.length > 1) {   // Rest: erst alle Gruppen-Dritten, dann Vierten … (untereinander nach Siegen/Punkten)
+        const T = cup.groups.map((_, g) => table(g)), cmp = (x, y) => y.w - x.w || (y.pf - y.pa) - (x.pf - x.pa) || y.pf - x.pf;
+        for (let r = 0; r < Math.max(...T.map(t => t.length)); r++) T.map(t => t[r]).filter(Boolean).sort(cmp).forEach(t => put(t.id, Object.keys(out).length + 1));
+      } else table().forEach(t => put(t.id, Object.keys(out).length + 1));
       return out;
     }
     const fin = cup.matches.find(m => m.ord === 9999);
@@ -6844,13 +6864,20 @@ var CUP = (() => {
     const upd = () => {
       const n = $('cupWho').querySelectorAll('input:checked').length;
       $('cupGo').disabled = n < 2 || n > 16;
-      if (!fmtTouched) { const v = n % 2 && n >= 3 && n <= 9 ? 'rr' : 'ko'; document.querySelectorAll('input[name=cupFmt]').forEach(r => r.checked = r.value === v); }
+      // K.-o. nur, wenn es ohne Freilose aufgeht (2, 4, 8, 16) – sonst käme jemand kampflos weiter
+      const pow2 = n >= 2 && (n & (n - 1)) === 0;
+      const koEl = document.querySelector('input[name=cupFmt][value=ko]');
+      koEl.disabled = !pow2; koEl.closest('label').classList.toggle('off', !pow2);
+      if (!pow2 || !fmtTouched) document.querySelectorAll('input[name=cupFmt]').forEach(r => r.checked = r.value === (pow2 && n >= 8 && !fmtTouched ? 'ko' : 'rr'));
       const f = (document.querySelector('input[name=cupFmt]:checked') || {}).value;
-      const rrN = n * (n - 1) / 2 + (n >= 3 ? 1 : 0) + (n >= 4 ? 1 : 0);
-      let S = 1; while (S < n) S *= 2;
+      const G = n >= 9 ? 2 : 1, gs = [Math.ceil(n / G), Math.floor(n / G)].slice(0, G);
+      const rrN = gs.reduce((a, k) => a + k * (k - 1) / 2, 0) + (G > 1 ? 4 : (n >= 3 ? 1 : 0) + (n >= 4 ? 1 : 0));
+      $('rrLbl').textContent = G > 1 ? 'Zwei Gruppen (jeder gegen jeden) + Halbfinale' : 'Jeder gegen jeden + Finale';
       $('cupN').textContent = n < 2 ? 'Mindestens 2 Leute.' : n > 16 ? 'Höchstens 16 Leute.'
-        : f === 'rr' ? `${n} Teilnehmer · ${rrN} Spiele: jeder spielt ${n - 1}×${n % 2 ? ', pro Runde hat einer Pause' : ''}, dann Finale${n >= 4 ? ' und Spiel um Platz 3' : ''}`
-        : `${n} Teilnehmer · K.-o.${S - n ? ` · ${S - n} Freilos${S - n > 1 ? 'e' : ''} in Runde 1` : ''}`;
+        : f === 'rr' ? (G > 1
+          ? `${n} Teilnehmer · Gruppen mit ${gs.join(' und ')} – jeder spielt gegen jeden seiner Gruppe, die besten zwei jeder Gruppe ins Halbfinale · ${rrN} Spiele. Niemand kommt kampflos weiter.`
+          : `${n} Teilnehmer · ${rrN} Spiele: jeder spielt ${n - 1}× gegen jeden${n % 2 ? ' (pro Runde wartet einer, alle spielen gleich oft)' : ''}, dann Finale${n >= 4 ? ' und Spiel um Platz 3' : ''}. Niemand kommt kampflos weiter.`)
+        : `${n} Teilnehmer · K.-o.-System: wer verliert, ist raus (bei ${n} Leuten geht es ohne Freilose auf)`;
     };
     $('cupWho').onchange = upd;
     document.querySelectorAll('input[name=cupFmt]').forEach(r => r.onchange = () => { fmtTouched = true; upd(); });
@@ -6868,7 +6895,7 @@ var CUP = (() => {
       : {id: 'X-' + Math.random().toString(36).slice(2, 8), name: extras[+el.dataset.x], col: cols[k % cols.length], dev: null});
     const format = (document.querySelector('input[name=cupFmt]:checked') || {}).value === 'rr' ? 'rr' : 'ko';
     const b = format === 'rr' ? buildRR(players) : build(players);
-    cup = {phase: 'draw', format, toWin: 1, players, matches: b.matches, rounds: b.rounds, rest: b.rest || null, draws: b.draws, cur: null, live: [], cerAt: performance.now(), year: new Date().getFullYear()};
+    cup = {phase: 'draw', format, toWin: 1, players, matches: b.matches, rounds: b.rounds, rest: b.rest || null, groups: b.groups && b.groups.length > 1 ? b.groups : null, draws: b.draws, cur: null, live: [], cerAt: performance.now(), year: new Date().getFullYear()};
     flow();
     send();
     show();
@@ -7044,10 +7071,13 @@ var CUP = (() => {
       <circle cx="31" cy="11" r="6.5" fill="${b}"/><path d="M25.5 8.5 q5.5-3 11.5 0" stroke="${band}" stroke-width="3" fill="none"/>
       <circle cx="34" cy="11" r="2.2" fill="#fff"/><circle cx="34.6" cy="11.2" r="1.1" fill="#111"/></svg>`; };
   function rrHtml() {
-    const T = table(), fin = cup.matches.filter(m => m.kind === 'rrf' || m.kind === 'p3').sort((a, b) => b.ord - a.ord);
-    const tab = `<table class="rrt"><tr><th></th><th>Ameise</th><th>Sp.</th><th>Siege</th><th>Punkte</th></tr>${T.map((t, k) =>
-      `<tr${k < 2 && cup.players.length >= 3 ? ' class="top"' : ''}><td>${k + 1}.</td><td>${colDot(t.id)}${esc(nameOf(t.id))}</td><td>${t.sp}</td><td><b>${t.w}</b></td><td>${t.pf}:${t.pa}</td></tr>`).join('')}</table>`;
-    const rds = cup.rounds.map((rd, r) => `<div class="rrd"><div class="rl">Runde ${r + 1}${cup.rest && cup.rest[r] ? ` <span class="rest">· Pause: ${esc(nameOf(cup.rest[r]))}</span>` : ''}</div>${rd.map(id => pairHtml(cup.matches[id])).join('')}</div>`).join('');
+    const fin = cup.matches.filter(m => m.kind === 'rrf' || m.kind === 'p3' || m.kind === 'sf').sort((a, b) => b.ord - a.ord);
+    const G = cup.groups ? cup.groups.length : 1;
+    const tab = (cup.groups || [null]).map((_, g) => { const T = table(cup.groups ? g : undefined);
+      return `<table class="rrt">${G > 1 ? `<caption>Gruppe ${'AB'[g]}</caption>` : ''}<tr><th></th><th>Ameise</th><th>Sp.</th><th>Siege</th><th>Punkte</th></tr>${T.map((t, k) =>
+      `<tr${k < 2 && cup.players.length >= 3 ? ' class="top"' : ''}><td>${k + 1}.</td><td>${colDot(t.id)}${esc(nameOf(t.id))}</td><td>${t.sp}</td><td><b>${t.w}</b></td><td>${t.pf}:${t.pa}</td></tr>`).join('')}</table>`; }).join('');
+    const restOf = r => { const x = cup.rest && cup.rest[r]; const l = Array.isArray(x) ? x : x ? [x] : []; return l.length ? ` <span class="rest">· wartet: ${l.map(id => esc(nameOf(id))).join(', ')}</span>` : ''; };
+    const rds = cup.rounds.map((rd, r) => `<div class="rrd"><div class="rl">Runde ${r + 1}${restOf(r)}</div>${rd.map(id => pairHtml(cup.matches[id])).join('')}</div>`).join('');
     const fx = fin.map(m => `<div class="exm"><div class="rl">${esc(m.label)}</div>${pairHtml(m, m.kind === 'rrf')}</div>`).join('');
     return `<div class="rrwrap"><div class="rrleft">${tab}${fx}</div><div class="rrrounds">${rds}</div></div>`;
   }
@@ -7326,6 +7356,22 @@ var CUP = (() => {
     onMsg, onSetEnd, onAgain, onGameStart, beforeRemote, stopPractice, lobbyButton, show, restore,
     duelResult, duelResend, hideForDuel,
     get practicing() { return practicing; }, get state() { return cup; }, _build: build,
+    // Test: Turnier mit n Leuten komplett zufällig durchspielen (ändert nichts am echten Turnier)
+    _sim(n, fmt = 'rr') {
+      const keep = cup, players = Array.from({length: n}, (_, k) => ({id: 'p' + k, name: 'P' + k, col: ANT_COLS[0]}));
+      const b = fmt === 'rr' ? buildRR(players) : build(players);
+      cup = {format: fmt, toWin: 1, players, matches: b.matches, rounds: b.rounds, groups: b.groups && b.groups.length > 1 ? b.groups : null, cur: null, live: []};
+      flow(); let games = 0, guard = 0, byes = cup.matches.filter(m => m.bye).length;
+      const played = {};
+      while (!allDone() && guard++ < 500) {
+        const m = cup.matches.find(x => !x.win && x.a && x.b && x.a !== 'BYE' && x.b !== 'BYE'); if (!m) break;
+        const k = Math.random() < 0.5 ? 0 : 1; m.pts = k ? [5, 11] : [11, 5]; m.sets = k ? [0, 1] : [1, 0]; games++;
+        played[m.a] = (played[m.a] || 0) + 1; played[m.b] = (played[m.b] || 0) + 1;
+        m.win = k ? m.b : m.a; m.lose = k ? m.a : m.b; flow();
+      }
+      const out = {n, games, done: allDone(), byes: cup.matches.filter(m => m.bye).length + byes, minPlayed: Math.min(...players.map(p => played[p.id] || 0)), places: allDone() ? Object.values(places()).sort((a, b) => a - b).join(',') : null};
+      cup = keep; return out;
+    },
   };
 })();
 
