@@ -4140,8 +4140,8 @@ requestAnimationFrame(loop);
 // =====================================================================
 const NET = (() => {
   const $ = id => document.getElementById(id);
-  const VER = 1, PREFIX = 'drunkenant-v1-', BUILD = '23.12. 22:41';
-  const BUILD_TS = 1798062085;   // Zeitstempel der Version (für Updates über die Laptop-Kneipe)
+  const VER = 1, PREFIX = 'drunkenant-v1-', BUILD = '23.12. 23:38';
+  const BUILD_TS = 1798065509;   // Zeitstempel der Version (für Updates über die Laptop-Kneipe)
   const SEND_MS = 1000 / 45;              // so oft geht der Spielstand raus (bei schwacher Verbindung 30/s)
   const BTN = ['l', 'r', 'j', 't', 'k'];
   const store = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem('da_' + k)); localStorage.setItem('da_' + k, JSON.stringify(v)); } catch (err) { /* egal */ } return v; };
@@ -4374,7 +4374,8 @@ const NET = (() => {
     if (st.role !== 'host' || st.view !== 'online') return;
     connView('cWait');
     $('cWaitTitle').textContent = lan ? 'Laptop-Kneipe antwortet nicht' : 'Kein Internet?';
-    $('cWaitText').textContent = lan ? 'Läuft das Programm „Drunken Ant – Laptop-Kneipe“ noch? Dann nochmal versuchen.' : 'Der Raum-Code braucht kurz Internet. Ohne Internet geht es per QR-Code, Gerät für Gerät.';
+    $('cWaitText').textContent = lan ? 'Läuft das Programm „Drunken Ant – Laptop-Kneipe“ noch? Dann nochmal versuchen.'
+      : 'Der Raum-Code braucht Internet. Im WLAN ohne Internet: am Laptop die „Laptop-Kneipe“ starten und dort den Raum eröffnen – die Handys scannen dann den QR-Code am Laptop. Ohne Laptop geht es per QR-Code, Gerät für Gerät.';
     $('retryOnline').classList.remove('hidden');
   }
   function showCode() {
@@ -4820,7 +4821,8 @@ const NET = (() => {
         st.role = null; lanStop(); MOB.joinStatus(msg); if (retry > 0) rejoinSave(null);
         if (retry > 0) { MOB.leftGame(); MOB.ask('Verbindung weg', 'Der Gastgeber ist nicht mehr erreichbar. Nochmal versuchen?', 'Neu verbinden', () => { MOB.openJoin(); joinOnline(code); }); }
       };
-      const to = setTimeout(() => fail('Keine Antwort. Stimmt der Code? Hat das Handy Internet?'), retry ? 9000 : 15000);
+      const NOWEB = 'Ohne Internet klappt der Raum-Code nur über die Laptop-Kneipe: Spiel über den QR-Code am Laptop öffnen (Adresse wie http://192.168…:8471) – nicht über den GitHub-Link.';
+      const to = setTimeout(() => fail(lan ? 'Keine Antwort vom Laptop. Läuft die Laptop-Kneipe noch? Stimmt der Code?' : navigator.onLine === false ? NOWEB : 'Keine Antwort. Stimmt der Code? Hat das Handy Internet? ' + NOWEB), retry ? 9000 : 15000);
       peer.on('open', () => {
         const conn = peer.connect(PREFIX + code, {reliable: true});
         conn.on('open', () => {
@@ -4830,7 +4832,9 @@ const NET = (() => {
         });
         conn.on('error', () => fail('Verbindung abgebrochen.'));
       });
-      peer.on('error', err => fail(err && err.type === 'peer-unavailable' ? `Raum ${code} gibt es nicht (mehr). Code richtig?` : 'Kein Kontakt zum Vermittlungs-Server. Hat das Handy Internet? Sonst „ohne Internet“ verbinden.'));
+      peer.on('error', err => fail(err && err.type === 'peer-unavailable'
+        ? (lan ? `Raum ${code} gibt es auf diesem Laptop nicht. Code richtig?` : `Raum ${code} gibt es nicht (mehr). Code richtig? Läuft der Raum über die Laptop-Kneipe, bitte den QR-Code am Laptop scannen.`)
+        : lan ? 'Kein Kontakt zur Laptop-Kneipe. Läuft das Programm noch? Hat die Windows-Firewall es zugelassen?' : 'Kein Kontakt zum Vermittlungs-Server. ' + NOWEB));
     }, () => MOB.joinStatus('Konnte die Verbindungs-Bibliothek nicht laden.'));
   }
   async function joinOffline(text) {
