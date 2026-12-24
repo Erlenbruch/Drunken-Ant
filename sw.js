@@ -1,6 +1,6 @@
 // Service Worker: hält alle Dateien auf dem Handy bereit, damit das Spiel auch ohne Internet startet.
 // Mit Internet wird das Spiel selbst (index.html) immer frisch geholt – so kommt jede neue Version sofort an.
-const CACHE = 'drunken-ant-a73b76df9d';
+const CACHE = 'drunken-ant-3d688a5683';
 const FILES = ["./", "index.html", "manifest.webmanifest", "peerjs.min.js", "jsQR.js", "qrcode.js", "da-cooper.woff2", "icon-192.png", "icon-512.png", "apple-touch-icon.png", "maskable-512.png"];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, {cache: 'reload'})))).then(() => self.skipWaiting()));

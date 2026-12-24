@@ -437,11 +437,23 @@
     border-width: 3px; border-radius: 50%; background: rgba(43,26,14,0.55); border-color: rgba(255,243,214,0.6); }
   #padBtn.on { background: #e8772e; border-color: #fff3d6; }
   #padView { position: fixed; inset: 0; z-index: 5; background: #1c1009; color: #fff3d6; display: flex; flex-direction: column;
-    align-items: center; justify-content: flex-start; padding-top: 4vh; text-align: center; pointer-events: none; }
-  #padView .pvTag { font-size: 18px; color: #f2b33d; letter-spacing: 1px; }
-  #padView .pvName { font-size: 34px; margin-top: 6px; }
-  #padView .pvScore { font-size: 46px; margin-top: 0; color: #ffe27a; font-variant-numeric: tabular-nums; }
-  #padView p { font-size: 13px; color: #a08a6a; margin-top: 2px; line-height: 1.3; }
+    align-items: center; justify-content: flex-start; padding-top: max(4vh, 60px); text-align: center; pointer-events: none; }
+  #padView .pvTag { font-size: 13px; color: #f2b33d; letter-spacing: 0.5px; }
+  #padView .pvRow { display: flex; align-items: baseline; gap: 18px; margin-top: 2px; }
+  #padView .pvName { font-size: 26px; }
+  #padView .pvScore { font-size: 36px; color: #ffe27a; font-variant-numeric: tabular-nums; }
+  #padView canvas#padAnt { position: static; width: 40vw; height: 27vh; margin-top: 1vh; border: 0; border-radius: 14px; box-shadow: none; padding: 0; background: none; display: block; }
+  #padView p { font-size: 12px; color: #a08a6a; margin-top: 3px; line-height: 1.3; max-width: 40vw; }
+  #layBtn { position: fixed; z-index: 12; margin: 0; padding: 0 12px 0 8px; height: 44px; font-size: 14px; line-height: 1; border-width: 3px;
+    border-radius: 22px; background: rgba(43,26,14,0.55); border-color: rgba(255,243,214,0.6); display: flex; align-items: center; gap: 7px; white-space: nowrap; }
+  #layBtn.hidden { display: none; }
+  /* kleines gezeichnetes Symbol: drei Knöpfe außen (lang) bzw. mittig (rund) */
+  #layBtn .li { position: relative; display: inline-block; width: 30px; height: 20px; border-bottom: 2px solid rgba(255,243,214,0.6); }
+  #layBtn .li b { position: absolute; bottom: 2px; background: #fff3d6; }
+  #layBtn .li.rand b { width: 6px; height: 14px; border-radius: 3px; }
+  #layBtn .li.rand b:nth-child(1) { left: 0; } #layBtn .li.rand b:nth-child(2) { left: 7px; } #layBtn .li.rand b:nth-child(3) { right: 0; }
+  #layBtn .li.mitte b { width: 8px; height: 8px; border-radius: 50%; bottom: 4px; }
+  #layBtn .li.mitte b:nth-child(1) { left: 3px; } #layBtn .li.mitte b:nth-child(2) { left: 12px; } #layBtn .li.mitte b:nth-child(3) { right: 1px; }
   body.padmode #wrap canvas { visibility: hidden; }
   /* Controller-Abzeichen: Farbe + Zeichen im Kreis */
   .cbadge { display: inline-flex; align-items: center; justify-content: center; width: 1.25em; height: 1.25em; border-radius: 50%; font-size: 0.8em;
@@ -465,6 +477,8 @@
   .rrd .rl { font-size: 14px; } .rrd .rest { color: #a08a6a; } .rrd .bm { margin-bottom: 6px; min-width: 200px; }
   .cupFmt label.off { opacity: 0.45; }
   .rrt caption { color: #f2b33d; font-size: 15px; text-align: left; padding-left: 8px; }
+  html.nomouse, html.nomouse * { cursor: none !important; }
+  .padFocus { outline: 4px solid #ffe27a !important; outline-offset: 3px; box-shadow: 0 0 18px rgba(255,226,122,0.8) !important; }
 
 </style>
 </head>
@@ -609,6 +623,9 @@
           </div>
           <div class="lbl">Steuerung</div>
           <div class="choices"><label><input type="checkbox" id="optLefty">Seiten tauschen (Sprung links)</label></div>
+          <div class="choices"><label><input type="radio" name="touchLay" value="rand">Knöpfe außen (lang)</label><label><input type="radio" name="touchLay" value="mitte">Knöpfe mittig (groß)</label></div>
+          <div class="lbl">Wiederholung</div>
+          <div class="choices"><label><input type="checkbox" id="optReplay">bei richtig schnellen Bällen (Zeitlupe)</label></div>
           <div class="lbl">Vibration</div>
           <div class="choices"><label><input type="checkbox" id="optVib">kurz bei jedem Tipp</label></div>
           <div class="lbl">Verbindung</div>
@@ -865,8 +882,10 @@
 <div id="touch" class="hidden"></div>
 <button id="pauseBtn" class="hidden" aria-label="Pause">Ⅱ</button>
 <button id="padBtn" class="hidden" aria-label="Controller-Modus">🎮</button>
-<div id="padView" class="hidden"><div class="pvTag">🎮 Controller-Modus</div><div class="pvName"></div><div class="pvScore"></div>
-  <p>Das Spiel läuft auf dem großen Bildschirm.<br>Tippe oben auf 🎮, um es hier wieder zu sehen.</p></div>
+<button id="layBtn" class="hidden" aria-label="Knöpfe anordnen"></button>
+<div id="padView" class="hidden"><div class="pvTag">🎮 Controller-Modus · Spiel läuft auf dem großen Bildschirm</div>
+  <div class="pvRow"><span class="pvName"></span><span class="pvScore"></span></div>
+  <canvas id="padAnt" aria-hidden="true"></canvas><p>Übungsplatz: probier die Knöpfe aus · 🎮 oben zeigt das Spiel wieder hier</p></div>
 <div id="netInfo" class="hidden"></div>
 <div id="ctrlBadge" class="hidden" aria-label="Dein Controller"></div>
 <div id="specBar" class="hidden"><div class="sbGrp"><span id="specTag">Zuschauer</span><button id="sayBtn" aria-label="Spruch schreiben">💬</button><button id="cheerBtn">🍻 Prost!</button></div></div>
@@ -2400,6 +2419,7 @@ function awardsLine(stats, names, score) {
 }
 
 function startGame(beers, target, maxTouches, ceiling, ctrl2, net, sets = null, swap = false) {
+  RP.buf.length = 0; RP.clip = null; RP.save = null;
   if (!sets) { MATCH = {stats: [newStats(), newStats()], sets: 0, bestRally: 0}; if (!startGame.keepMode) modeEnd(); }   // neues Match
   const coop = false;
   seatPlayers(swap);   // nach jedem Satz wechseln die Seiten
@@ -2446,9 +2466,157 @@ function ernstGrumbles(text) {
 function hansSays(text) { if (g.hans.visit) g.hans.say = {text, t: 2.4}; }   // nur wenn er gerade da ist
 
 // =====================================================================
+//  WIEDERHOLUNG wie im Retro-Fernsehen
+// =====================================================================
+// Die letzten zwei Sekunden werden mitgeschrieben (nicht in g, damit sie nicht übers Netz gehen).
+// Macht ein richtig schneller Krug den Punkt, kommt kurz danach eine Wiederholung: erst flott,
+// dann in Zeitlupe kurz vor dem Einschlag. Währenddessen steht das Spiel, danach geht es normal weiter.
+const REPLAY_SPEED = 1000;   // ab diesem Krug-Tempo (kurz vor dem Aufprall) gibt es eine Wiederholung
+const RP = {buf: [], clip: null, save: null, INTRO: 0.28, FAST: 1.3, SLOW: 0.3, HOLD: 0.45};
+let replayOn = true;
+function recFrame(dt) {
+  const b = g.ball; if (!b) return;
+  RP.buf.push({dt, p: g.players.map(p => [p.x, p.y, p.vx, p.vy, p.phase, p.idle, p.ko, p.hicVis, p.slosh]),
+    b: [b.x, b.y, b.rot, b.vx, b.vy, b.held || b.filling > 0 ? 1 : 0, b.hot ? 1 : 0, b.rainbow ? 1 : 0, b.stale ? 1 : 0], h: [g.hans.x, g.hans.y]});
+  let tot = 0; for (const f of RP.buf) tot += f.dt;
+  while (tot > 2.2 && RP.buf.length > 2) tot -= RP.buf.shift().dt;
+}
+function maybeReplay() {   // aus point(): war das ein Hammer?
+  RP.clip = null;
+  if (!replayOn || g.coop || g.kind !== 'volley') return;
+  const buf = RP.buf; if (buf.length < 12) return;
+  let i0 = buf.length - 1, peak = 0, tt = 0;
+  for (let i = buf.length - 1; i >= 0 && tt < 0.3; i--) { tt += buf[i].dt; peak = Math.max(peak, Math.hypot(buf[i].b[3], buf[i].b[4])); }
+  const hot = buf[buf.length - 1].b[6];
+  if (peak < REPLAY_SPEED * HIT_SPEED / 660 && !hot) return;   // „schnell“ gemessen am aktuellen Kopfball-Tempo (Zufallsmodi)
+  if (g.time - (g.replayT ?? -99) < 20) return;   // nicht dauernd
+  // Nur der Flug: ab dem Loslassen des Krugs, höchstens 1,7 s
+  tt = 0;
+  while (i0 > 0 && !buf[i0 - 1].b[5] && tt + buf[i0 - 1].dt < 1.7) { tt += buf[i0 - 1].dt; i0--; }
+  const clip = buf.slice(i0); if (clip.length < 8) return;
+  const T = [0]; for (let i = 1; i < clip.length; i++) T.push(T[i - 1] + clip[i].dt);
+  const D = T[T.length - 1];
+  // Zeitlupe ab kurz vor dem letzten harten Richtungswechsel (Kopfball/Knauer), höchstens die letzten 0,75 s
+  let hitT = D - 0.55;
+  for (let i = clip.length - 1; i > 0; i--) {
+    const a = clip[i - 1].b, c = clip[i].b, dv = Math.hypot(c[3] - a[3], c[4] - a[4]);
+    if (dv > 350 && T[i] < D - 0.05) { hitT = T[i] - 0.12; break; }
+  }
+  const slow0 = clamp(hitT, Math.max(0, D - 0.75), D - 0.25);
+  RP.clip = {f: clip, T, D, slow0, len: RP.INTRO + slow0 / RP.FAST + (D - slow0) / RP.SLOW + RP.HOLD};
+  g.replayT = g.time; g.replayWait = 0.4;
+  g.pause = Math.max(g.pause, 1.6);
+}
+function startReplay() {
+  const c = RP.clip; if (!c || !g.ball) return;
+  const P = g.players, b = g.ball;
+  RP.save = {p: P.map(p => [p.x, p.y, p.vx, p.vy, p.phase, p.idle, p.ko, p.hicVis, p.slosh]), b: {x: b.x, y: b.y, rot: b.rot, vx: b.vx, vy: b.vy, held: b.held, hot: b.hot, rainbow: b.rainbow, stale: b.stale, rtrail: b.rtrail, ftrail: b.ftrail, tip: b.tip, gulp: b.gulp, filling: b.filling},
+    h: [g.hans.x, g.hans.y], fx: g.fx, shots: g.shots, banners: g.banners, pops: g.pops, shake: g.shake, lick: g.lick};
+  g.fx = []; g.shots = []; g.banners = []; g.pops = []; g.shake = 0; g.lick = null;
+  b.tip = null; b.gulp = null; b.filling = 0;   // umgekippter oder geschlürfter Krug gehört nicht in die Wiederholung
+  g.replay = {t: 0, len: Math.round(c.len * 100) / 100, slow: 0, ct: 0};
+  sfx('flip');
+}
+function updateReplay(dt) {
+  const R = g.replay, c = RP.clip;
+  if (!c) { g.replay = null; return; }
+  R.t += dt;
+  const u = R.t - RP.INTRO;
+  let ct = u <= 0 ? 0 : u < c.slow0 / RP.FAST ? u * RP.FAST : c.slow0 + (u - c.slow0 / RP.FAST) * RP.SLOW;
+  ct = Math.min(ct, c.D); R.ct = ct;
+  R.slow = u > c.slow0 / RP.FAST && ct < c.D ? 1 : 0;
+  let i = 0; while (i < c.T.length - 2 && c.T[i + 1] < ct) i++;
+  const A = c.f[i], B = c.f[Math.min(i + 1, c.f.length - 1)], span = c.T[i + 1] - c.T[i], a = span > 0 ? clamp((ct - c.T[i]) / span, 0, 1) : 0;
+  const L = (x, y) => x + (y - x) * a;
+  g.players.forEach((p, k) => {
+    const pa = A.p[k], pb = B.p[k];
+    p.x = L(pa[0], pb[0]); p.y = L(pa[1], pb[1]); p.vx = pb[2]; p.vy = pb[3]; p.phase = L(pa[4], pb[4]); p.idle = pb[5]; p.ko = pb[6]; p.hicVis = pb[7]; p.slosh = pb[8];
+  });
+  const b = g.ball, ba = A.b, bb = B.b;
+  b.x = L(ba[0], bb[0]); b.y = L(ba[1], bb[1]); b.rot = L(ba[2], bb[2]); b.vx = bb[3]; b.vy = bb[4];
+  b.held = false; b.hot = !!bb[6]; b.rainbow = !!bb[7]; b.stale = !!bb[8];
+  const tail = c.f.slice(Math.max(0, i - 24), i + 1).map(f => ({x: f.b[0], y: f.b[1]}));
+  b.ftrail = b.hot ? tail : []; b.rtrail = b.rainbow ? tail.slice(-22) : [];
+  g.hans.x = L(A.h[0], B.h[0]); g.hans.y = L(A.h[1], B.h[1]);
+  if (R.t >= c.len) endReplay();
+}
+function endReplay() {
+  const S = RP.save; g.replay = null; RP.clip = null; RP.save = null;
+  if (!S) return;
+  g.players.forEach((p, k) => { [p.x, p.y, p.vx, p.vy, p.phase, p.idle, p.ko, p.hicVis, p.slosh] = S.p[k]; });
+  Object.assign(g.ball, S.b);
+  [g.hans.x, g.hans.y] = S.h; g.fx = S.fx; g.shots = S.shots; g.banners = S.banners; g.pops = S.pops; g.shake = S.shake; g.lick = S.lick;
+}
+// Rauschen fürs Fernsehbild: ein paar kleine Bilder, einmal erzeugt
+let TV_NOISE = null, TV_LINES = null;
+function tvAssets() {
+  if (TV_NOISE) return;
+  TV_NOISE = [0, 1, 2].map(() => {
+    const c = document.createElement('canvas'); c.width = 128; c.height = 72;
+    const x = c.getContext('2d'), im = x.createImageData(128, 72);
+    for (let k = 0; k < im.data.length; k += 4) { const v = Math.random() * 255 | 0; im.data[k] = im.data[k + 1] = im.data[k + 2] = v; im.data[k + 3] = 255; }
+    x.putImageData(im, 0, 0); return c;
+  });
+  const l = document.createElement('canvas'); l.width = 2; l.height = 4;
+  const lx = l.getContext('2d'); lx.fillStyle = 'rgba(0,0,0,0.32)'; lx.fillRect(0, 0, 2, 2);
+  TV_LINES = l;
+}
+// Fernseh-Look über das Spielfeld (x, y, w, h in den aktuellen Zeichen-Einheiten)
+function drawReplayTV(x, y, w, h, t) {
+  const R = g.replay; if (!R) return;
+  tvAssets();
+  const len = R.len || 3, e = Math.min(R.t, len - R.t);   // Abstand zu Anfang/Ende (für das Rauschen beim Umschalten)
+  ctx.save();
+  ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+  // Farben ausgewaschen und leicht warm, wie ein altes Röhrengerät
+  ctx.globalCompositeOperation = 'saturation'; ctx.fillStyle = 'rgba(128,128,128,0.55)'; ctx.fillRect(x, y, w, h);
+  ctx.globalCompositeOperation = 'overlay'; ctx.fillStyle = 'rgba(255,170,90,0.22)'; ctx.fillRect(x, y, w, h);
+  ctx.globalCompositeOperation = 'source-over';
+  // Zeilen, Rauschen, rollender Streifen
+  ctx.save(); const sc = Math.max(1, h / 360); ctx.translate(x, y); ctx.scale(sc, sc);
+  ctx.fillStyle = ctx.createPattern(TV_LINES, 'repeat'); ctx.fillRect(0, 0, w / sc, h / sc); ctx.restore();
+  ctx.imageSmoothingEnabled = false;
+  const nz = TV_NOISE[Math.floor(t * 30) % 3];
+  ctx.globalAlpha = e < 0.22 ? 0.85 * (1 - e / 0.22) + 0.08 : 0.07;
+  ctx.drawImage(nz, x - Math.random() * 20, y - Math.random() * 20, w + 40, h + 40);
+  ctx.globalAlpha = 1; ctx.imageSmoothingEnabled = true;
+  const by = y + ((R.t * 0.35) % 1) * (h + 80) - 40;
+  const gr = ctx.createLinearGradient(0, by - 30, 0, by + 30);
+  gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.5, 'rgba(255,255,255,0.09)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = gr; ctx.fillRect(x, by - 30, w, 60);
+  // gewölbte Röhre: dunkle Ecken
+  const vg = ctx.createRadialGradient(x + w / 2, y + h / 2, Math.min(w, h) * 0.35, x + w / 2, y + h / 2, Math.max(w, h) * 0.68);
+  vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,0.6)');
+  ctx.fillStyle = vg; ctx.fillRect(x, y, w, h);
+  const m = h * 0.025, r = h * 0.09;
+  rrect(x + m, y + m, w - 2 * m, h - 2 * m, r); ctx.rect(x, y, w, h);   // Rahmen = außen minus abgerundetes Innen
+  ctx.fillStyle = '#0d0805'; ctx.fill('evenodd');
+  // Einblendungen wie früher im Fernsehen: Titel oben in der Mitte, REC und Zeitcode unten rechts
+  const s = h / 720, MONO = '"Courier New", Courier, monospace';
+  ctx.font = `bold ${Math.round(36 * s)}px ${MONO}`; ctx.textBaseline = 'top'; ctx.textAlign = 'left';
+  const tw = ctx.measureText('WIEDERHOLUNG').width, tri = 30 * s, lx = x + w / 2 - (tw + tri) / 2, ly = y + m + 22 * s;
+  ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillText('WIEDERHOLUNG', lx + 3 * s, ly + 3 * s);
+  ctx.fillStyle = '#f4f1e6'; ctx.fillText('WIEDERHOLUNG', lx, ly);
+  ctx.beginPath(); ctx.moveTo(lx + tw + 12 * s, ly + 5 * s); ctx.lineTo(lx + tw + tri, ly + 18 * s); ctx.lineTo(lx + tw + 12 * s, ly + 31 * s); ctx.closePath(); ctx.fill();   // Abspiel-Dreieck
+  if (R.slow) {
+    ctx.font = `bold ${Math.round(26 * s)}px ${MONO}`; ctx.textAlign = 'center';
+    ctx.fillStyle = `rgba(255,226,122,${0.65 + 0.35 * Math.sin(t * 8)})`; ctx.fillText('ZEITLUPE x0.3', x + w / 2, ly + 46 * s);
+  }
+  const ct = R.ct || 0, frames = Math.floor((ct % 1) * 25), by2 = y + h - m - 22 * s;
+  ctx.font = `bold ${Math.round(24 * s)}px ${MONO}`; ctx.textAlign = 'right'; ctx.textBaseline = 'bottom';
+  ctx.fillStyle = 'rgba(244,241,230,0.85)';
+  const tc = `00:00:0${Math.floor(ct)}:${String(frames).padStart(2, '0')}`; ctx.fillText(tc, x + w - m - 34 * s, by2);
+  const rx = x + w - m - 46 * s - ctx.measureText(tc).width;
+  ctx.fillText('REC', rx, by2); const rw = ctx.measureText('REC').width;
+  if (Math.floor(R.t * 2.5) % 2 === 0) { ctx.fillStyle = '#ff3b2f'; circle(rx - rw - 16 * s, by2 - 11 * s, 9 * s); }
+  ctx.restore();
+}
+
+// =====================================================================
 //  SPIELLOGIK
 // =====================================================================
 function update(dt) {
+  if (g.replay) return updateReplay(dt);   // Wiederholung läuft: das Spiel steht
   g.time += dt;
   g.players.forEach((p, i) => updatePlayer(p, i, dt));
   updateBall(dt, g.pause <= 0);
@@ -2478,9 +2646,10 @@ function update(dt) {
   if (disco && !g.discoSaid) { g.discoSaid = true; gerdSays(pick(TEXTS.gerd_disco)); ernstGrumbles(pick(TEXTS.ernst_disco)); }
   g.dance = approach(g.dance || 0, pouring || !disco ? 0 : 1, dt * 1.6);
   if (g.pause > 0) {
+    if (g.replayWait > 0 && (g.replayWait -= dt) <= 0) { g.replayWait = 0; startReplay(); }
     g.pause -= dt;
     if (g.pause <= 0) { if (g.over) return endGame(); resetBall(); }
-  }
+  } else recFrame(dt);
   for (const f of g.flips) {
     f.t += dt;
     if (f.t > FLIP.arrive && !f.s1) { f.s1 = true; sfx('flip'); }
@@ -3043,6 +3212,7 @@ function point(winner, why) {
     g.banners.push({text: `Entscheidungsbier für ${PLAYERS[winner].name}!`, sub: `${me}:${other}`, color: PLAYERS[winner].band, t: 2});
   }
   g.pause = 1.6;
+  if (!why) maybeReplay();
 }
 
 // Hans-Heinrich das Flaschenbier flattert oben herum und klopft Kieler Sprüche
@@ -3701,6 +3871,7 @@ function render(t) {
   if (g.shake > 0) ctx.translate(rand(-8, 8) * g.shake, rand(-8, 8) * g.shake);
   drawScene(t);
   ctx.restore();
+  drawReplayTV(0, 0, W, H, t);
   const T = Music.tension || 0;
   if (T > 0.05) {   // Spannung: roter Rand pulsiert im Herzschlag
     const bt = beat(), pulse = Math.exp(-bt.ph * 5);
@@ -4165,8 +4336,8 @@ requestAnimationFrame(loop);
 // =====================================================================
 const NET = (() => {
   const $ = id => document.getElementById(id);
-  const VER = 1, PREFIX = 'drunkenant-v1-', BUILD = '24.12. 00:42';
-  const BUILD_TS = 1798069350;   // Zeitstempel der Version (für Updates über die Laptop-Kneipe)
+  const VER = 1, PREFIX = 'drunkenant-v1-', BUILD = '24.12. 02:05';
+  const BUILD_TS = 1798074315;   // Zeitstempel der Version (für Updates über die Laptop-Kneipe)
   const SEND_MS = 1000 / 45;              // so oft geht der Spielstand raus (bei schwacher Verbindung 30/s)
   const BTN = ['l', 'r', 'j', 't', 'k'];
   const store = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem('da_' + k)); localStorage.setItem('da_' + k, JSON.stringify(v)); } catch (err) { /* egal */ } return v; };
@@ -4246,7 +4417,9 @@ const NET = (() => {
     } catch (err) { lan = null; }
     return lan;
   })();
-  const lanUrl = () => lan && lan.ips && lan.ips.length ? `http://${lan.ips[0]}:${lan.port}/` : null;
+  let lanPick = 0;   // Laptop in mehreren Netzen (z. B. WLAN + eigener Hotspot): Adresse für den QR-Code umschaltbar
+  const lanUrl = () => lan && lan.ips && lan.ips.length ? `http://${lan.ips[lanPick % lan.ips.length]}:${lan.port}/` : null;
+  const netName = ip => /^192\.168\.137\./.test(ip) ? 'Laptop-Hotspot' : /^192\.168\.(43|49)\./.test(ip) ? 'Handy-Hotspot' : 'WLAN';
   const baseUrl = () => (lan && isLocal() && lanUrl()) || location.href.split('#')[0].split('?')[0];
 
   // ------------------------------------------------------------ Kompakter Verbindungs-Code für QR (offline)
@@ -4410,7 +4583,12 @@ const NET = (() => {
     drawQR($('roomQR'), `${baseUrl()}#r=${st.code}`);
     const addr = lan && lanUrl();
     $('lanAddr').classList.toggle('hidden', !addr);
-    if (addr) $('lanAddr').innerHTML = `📱 <b>Handys: diesen QR-Code scannen</b> – nicht den GitHub-Link (der kennt diesen Raum nicht).<br>Ohne QR: im Handy-Browser <b>${esc(addr.replace(/\/$/, ''))}</b> öffnen, „Beitreten“, Code <b>${esc(st.code)}</b>.`;
+    if (addr) {
+      const n = lan.ips.length, ip = lan.ips[lanPick % n];
+      $('lanAddr').innerHTML = `📱 <b>Handys: diesen QR-Code scannen</b> – nicht den GitHub-Link (der kennt diesen Raum nicht).<br>Ohne QR: im Handy-Browser <b>${esc(addr.replace(/\/$/, ''))}</b> öffnen, „Beitreten“, Code <b>${esc(st.code)}</b>.`
+        + (n > 1 ? `<br>Netz: <b>${netName(ip)}</b> (${lanPick % n + 1}/${n}) <button id="lanNext" class="small">Anderes Netz</button> – falls die Handys in einem anderen Netz hängen.` : '');
+      const nb = $('lanNext'); if (nb) nb.onclick = () => { lanPick++; showCode(); };
+    }
     ['goOffline', 'goOffline2'].forEach(id => $(id).classList.toggle('hidden', !!lan));
   }
   // Ohne Internet: Angebot als QR zeigen, Antwort scannen
@@ -5107,7 +5285,7 @@ const NET = (() => {
     const minX = side === 0 ? P_R : NET_X + NET_W / 2 + P_R, maxX = side === 0 ? NET_X - NET_W / 2 - P_R : W - P_R;
     if (!shadow || shadow.side !== side) { shadow = {side, x: p.x, y: p.y, vy: 0, air: 0, held: false}; shHist.length = 0; }
     // Schatten einen Schritt weiterrechnen – mit denselben Regeln wie beim Gastgeber
-    const stun = nw.ko > 0 || snaps[snaps.length - 1].m !== 'play';
+    const stun = nw.ko > 0 || snaps[snaps.length - 1].m !== 'play' || !!snaps[snaps.length - 1].g.replay;   // in der Wiederholung nichts vorausrechnen
     const dir = stun ? 0 : MOB.localDir(), jump = !stun && !!(inMask & 4);
     const onGround = shadow.y >= GROUND - 0.5, pressed = jump && !shadow.held; shadow.held = jump;
     if (onGround) { shadow.air = 0; if (jump) shadow.vy = -P_JUMP; }
@@ -5332,7 +5510,7 @@ var MOB = (() => {
   // Geräte-Einstellungen (gelten nur für dieses Handy)
   const S = {
     music: store.get('music', true), musicGuest: store.get('musicGuest', false), sfx: store.get('sfx', true),
-    gfx: store.get('gfx', 'auto'), predict: store.get('predict', true), lefty: store.get('lefty', false), vib: store.get('vib', true), fs: store.get('fs', true),
+    gfx: store.get('gfx', 'auto'), predict: store.get('predict', true), lefty: store.get('lefty', false), vib: store.get('vib', true), fs: store.get('fs', true), replay: store.get('replay', true),
   };
   let myName = store.get('name', null) || pick(NAME_POOL);
   const KEYMAP = [{l: 'KeyA', r: 'KeyD', j: 'KeyW', t: 'KeyS', k: 'KeyQ'}, {l: 'ArrowLeft', r: 'ArrowRight', j: 'ArrowUp', t: 'ArrowDown', k: 'Enter'}];
@@ -5402,10 +5580,18 @@ var MOB = (() => {
   const cam = {z: 0, ox: 0, oy: 0, top: 0, t: 0};
   // Knopf-Streifen unten: ein Spieler pro Handy bekommt mehr Platz (größere Knöpfe, entspannte Daumen)
   const stripCss = () => (touchMode === 'one' ? clamp(innerHeight * 0.3, 90, 170) : clamp(innerHeight * 0.23, 72, 130)) + (view.sb || 0);
+  // Kein Knopf-Streifen nötig (Laptop als Bildschirm, Spiel mit Tastatur/Controller): das Spielfeld darf größer sein
+  const noStrip = () => !touchMode && $('specBar').classList.contains('hidden');
   function camUpdate() {
     // Feste Kamera: das ganze Spielfeld ist immer zu sehen – beide Ränder und die Decke.
     // Der Boden liegt über dem Knopf-Streifen; übriger Platz links/rechts bzw. oben nimmt die Anzeige auf.
-    const cw = canvas.width, ch = canvas.height, groundC = ch - stripCss() * q;
+    const cw = canvas.width, ch = canvas.height;
+    if (noStrip()) {   // ganze Welt so groß wie möglich, die Tafel sitzt unten in der Erde
+      const z = Math.min(cw / W, ch / H);
+      cam.z = z; cam.ox = (cw - W * z) / 2; cam.oy = ch - H * z; cam.top = -cam.oy / z;
+      return;
+    }
+    const groundC = ch - stripCss() * q;
     const z = Math.min(cw / W, groundC / GROUND);
     cam.z = z; cam.ox = (cw - W * z) / 2; cam.oy = groundC - GROUND * z; cam.top = -cam.oy / z;
   }
@@ -5426,6 +5612,7 @@ var MOB = (() => {
     if (g.halo) drawKnauerVision(g.halo, g.time);
     ctx.restore();
     drawWalls(t);
+    if (g.replay) { const y0 = Math.max(cam.top, -400); drawReplayTV(0, y0, W, Math.min(H, (ch - cam.oy) / z) - y0, t); }   // Wiederholung im Fernseh-Look
     // unterhalb der Welt: Erde als Knopf-Streifen
     const yb = cam.oy + H * z;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -5494,7 +5681,7 @@ var MOB = (() => {
       const w = Math.min(330, SW / 2 - 140 - x0);
       slots = [{x: x0, y: top, w}, {x: SW - Math.max(padR, marg + 10) - w, y: top, w}];
     }
-    g.players.forEach((p, i) => hudPanel(p, i, slots[i], t));
+    if (!g.replay) g.players.forEach((p, i) => hudPanel(p, i, slots[i], t));   // in der Wiederholung nur das Fernsehbild
     // Klapptafel: unten im Knopf-Streifen in der Mitte (bei zwei Spielern auf einem Handy oben über dem Spielfeld)
     const stripTop = (cam.oy + GROUND * cam.z) / hz, stripH = 720 - stripTop;
     const keepW = W;
@@ -5530,14 +5717,41 @@ var MOB = (() => {
     const tx = x + 16, tw = w - 28, ty = y + (narrow ? 56 : 34), th = 14, f = clamp(p.beers / 10, 0, 1);
     ctx.fillStyle = 'rgba(255,250,235,0.14)'; rrect(tx, ty, tw, th, 7); ctx.fill();
     if (f > 0.01) { ctx.fillStyle = '#f0a81e'; rrect(tx + 2, ty + 2, Math.max(8, (tw - 4) * f), th - 4, 5); ctx.fill(); }
-    UNLOCKS.forEach(u => { const mx = tx + 2 + (tw - 4) * u.at / 10; ctx.fillStyle = has(p, u.key) ? '#fff3d6' : 'rgba(255,243,214,0.4)'; ctx.fillRect(mx - 1, ty - 2, 2, th + 4); });
     ctx.textAlign = 'right'; ctx.font = `12px ${FONT}`; ctx.fillStyle = '#fff3d6';
-    ctx.fillText(`${p.beers.toFixed(1).replace('.', ',')} L`, tx + tw - 6, ty + th / 2 + 1);
+    ctx.fillText(`${p.beers.toFixed(1).replace('.', ',')} L`, tx + tw - 22, ty + th / 2 + 1);
+    // An jedem Freischalt-Strich ein gezeichnetes Abzeichen: was man dort bekommt
+    UNLOCKS.forEach(u => {
+      const mx = Math.min(tx + 2 + (tw - 4) * u.at / 10, tx + tw - 9), ok = has(p, u.key);
+      unlockBadge(u.key, mx, ty + th / 2, 11, ok, ok && u.key === 'throw' ? clamp(p.throwCd / 2.5, 0, 1) : 0, t);
+    });
     if (SPRINT_ON) {
       const ny = ty + th + 6;
       ctx.fillStyle = 'rgba(255,255,255,0.1)'; rrect(tx, ny, tw, 5, 2.5); ctx.fill();
       ctx.fillStyle = p.sprint ? '#a0e1ff' : '#5ab8ef'; if (p.nitro > 0.01) { rrect(tx, ny, tw * p.nitro, 5, 2.5); ctx.fill(); }
     }
+  }
+  // Abzeichen für die Bierröhre: Doppelsprung (zwei Pfeile), Lecker Bierchen (Krug), Dreifachsprung (drei Pfeile)
+  function unlockBadge(key, x, y, r, ok, cd, t) {
+    ctx.save(); ctx.translate(x, y);
+    ctx.fillStyle = ok ? '#e8772e' : 'rgba(43,26,14,0.92)'; circle(0, 0, r);
+    if (cd > 0) {   // Lecker Bierchen lädt nach: dunkles Tortenstück
+      ctx.fillStyle = 'rgba(43,26,14,0.7)'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, r, -Math.PI / 2, -Math.PI / 2 + cd * Math.PI * 2); ctx.closePath(); ctx.fill();
+    }
+    ctx.strokeStyle = ok ? '#fff3d6' : 'rgba(255,243,214,0.5)'; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.stroke();
+    const ink = ok ? '#fff3d6' : 'rgba(255,243,214,0.55)';
+    ctx.strokeStyle = ink; ctx.fillStyle = ink; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    if (key === 'throw') {   // kleiner Maßkrug, schräg im Flug, mit zwei Wurfstrichen
+      ctx.rotate(-0.35); ctx.scale(1.2, 1.2); ctx.lineWidth = 1.3;
+      rrect(-3.6, -3, 6.2, 7.2, 1.4); ctx.fill();
+      ctx.beginPath(); ctx.arc(3, 0.6, 2.2, -Math.PI / 2, Math.PI / 2); ctx.stroke();
+      ctx.fillStyle = ok ? '#fffaf0' : ink; circle(-2.2, -3.4, 1.6); circle(0.4, -4, 1.8); circle(2.4, -3.3, 1.3);
+      ctx.lineWidth = 1.1; poly([[-6.8, -1], [-5, -1]]); poly([[-7.2, 2], [-5.2, 2]]);
+    } else {   // Sprung-Pfeile übereinander (Hicks!)
+      const n = key === 'triple' ? 3 : 2, step = n === 3 ? 3.4 : 4.2, w = n === 3 ? 4.2 : 4.8;
+      ctx.lineWidth = n === 3 ? 1.7 : 2;
+      for (let k = 0; k < n; k++) { const yy = (k - (n - 1) / 2) * step + 1.6; poly([[-w, yy + w * 0.55], [0, yy - w * 0.4], [w, yy + w * 0.55]]); }
+    }
+    ctx.restore();
   }
   let fpsT = 0, fpsN = 0, fps = 60, touchStateT = 0, netInfoT = 0;
   function frameEnd(now) {
@@ -5664,9 +5878,77 @@ var MOB = (() => {
       const c = NET.myCtrl(), side = G.swap ? 1 - c : c, me = G.players[side], sc = G.score || [0, 0];
       $('padView').querySelector('.pvName').textContent = me && PLAYERS[side] ? PLAYERS[side].name : '';
       $('padView').querySelector('.pvScore').textContent = `${sc[side] ?? 0} : ${sc[1 - side] ?? 0}`;
+      mini.col = me && PLAYERS[side] ? [PLAYERS[side].body, PLAYERS[side].band] : mini.col;
     }
+    if (show) miniAnt(now); else mini.last = 0;
+  }
+  // ------------------------------------------------------------ Übungsplatz im Controller-Modus
+  // Eine kleine Ameise auf dem Handy macht genau das, was die Knöpfe gerade sagen – zum Ausprobieren der Anordnung.
+  const mini = {x: 210, y: 0, vx: 0, vy: 0, face: 1, air: false, jumps: 0, phase: 0, last: 0, prev: {}, mugs: [], spark: 0, hicks: 0, col: ['#5a2a12', '#e8772e']};
+  function miniAnt(now) {
+    const cv = $('padAnt'); if (!cv) return;
+    const r = cv.getBoundingClientRect(); if (r.width < 20 || r.height < 20) return;
+    const dpr = Math.min(2, devicePixelRatio || 1), cw = Math.round(r.width * dpr), ch = Math.round(r.height * dpr);
+    if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; }
+    const dt = mini.last ? Math.min(0.05, (now - mini.last) / 1000) : 0, t = now / 1000; mini.last = now;
+    const hold = b => (count['0:' + b] || 0) > 0 || kbHeld[b] > 0;
+    const edge = b => { const h = hold(b), e = h && !mini.prev[b]; mini.prev[b] = h; return e; };
+    const WW = 420, WH = 170, GY = 146;
+    const dir = (hold('r') ? 1 : 0) - (hold('l') ? 1 : 0);
+    mini.vx += (dir * 290 - mini.vx) * Math.min(1, dt * 12);
+    if (dir) mini.face = dir;
+    mini.x = clamp(mini.x + mini.vx * dt, 34, WW - 34); if (mini.x <= 34 || mini.x >= WW - 34) mini.vx *= 0.5;
+    if (edge('j')) {
+      if (!mini.air) { mini.vy = -380; mini.air = true; mini.jumps = 0; }
+      else if (mini.jumps < 2) { mini.vy = -320; mini.jumps++; mini.hicks = 0.6; }   // Hicks-Sprung in der Luft
+    }
+    if (mini.air) { mini.vy += 1250 * dt; mini.y += mini.vy * dt; if (mini.y >= 0) { mini.y = 0; mini.vy = 0; mini.air = false; } }
+    mini.phase += Math.abs(mini.vx) * dt * 0.07;
+    if (edge('t') && mini.mugs.length < 4) mini.mugs.push({x: mini.x + mini.face * 24, y: GY - 62 + mini.y, vx: mini.face * 320, vy: -250, rot: 0, life: 1.4});
+    if (edge('k')) mini.spark = 0.7;
+    mini.hicks = Math.max(0, mini.hicks - dt); mini.spark = Math.max(0, mini.spark - dt);
+    const c = cv.getContext('2d'), z = Math.min(cw / WW, ch / WH);
+    c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cw, ch);
+    c.setTransform(z, 0, 0, z, (cw - WW * z) / 2, (ch - WH * z) / 2);
+    const keep = ctx; ctx = c;
+    try {
+      const gr = c.createLinearGradient(0, 0, 0, WH); gr.addColorStop(0, '#3a2212'); gr.addColorStop(1, '#24150b');
+      c.fillStyle = gr; rrect(0, 0, WW, WH, 16); c.fill();
+      c.fillStyle = '#5a3418'; c.fillRect(8, GY, WW - 16, WH - GY - 8);
+      c.strokeStyle = '#d9a520'; c.lineWidth = 3; poly([[8, GY], [WW - 8, GY]]);
+      c.strokeStyle = 'rgba(30,15,5,0.4)'; c.lineWidth = 2; for (let x = 40; x < WW - 10; x += 46) poly([[x, GY + 4], [x, WH - 10]]);
+      // Wurf-Bierchen fliegen im Bogen
+      mini.mugs = mini.mugs.filter(m => (m.life -= dt) > 0 && m.y < GY - 6);
+      for (const m of mini.mugs) {
+        m.vy += 900 * dt; m.x += m.vx * dt; m.y += m.vy * dt; m.rot += m.vx * dt * 0.03;
+        c.save(); c.translate(m.x, m.y); c.rotate(m.rot); c.scale(0.5, 0.5); miniMug(c); c.restore();
+      }
+      c.save(); c.translate(mini.x, GY + mini.y); c.scale(0.6, 0.6);
+      drawAntSide(0, 0, mini.face, {d: 0.25, t, phase: mini.phase, air: mini.air, tilt: mini.vx * 0.0005, slosh: Math.sin(t * 2.3) * 0.08, body: mini.col[0], band: mini.col[1]});
+      c.restore();
+      if (mini.hicks > 0) outlinedText('hicks!', mini.x - mini.face * 30, GY - 100 + mini.y, 15, `rgba(255,243,214,${Math.min(1, mini.hicks * 2)})`);
+      if (mini.spark > 0) {   // Knauer: kleiner Blitzkranz
+        const a = Math.min(1, mini.spark * 2), cx = mini.x, cy = GY - 50 + mini.y;
+        c.strokeStyle = `rgba(255,226,122,${a})`; c.lineWidth = 3;
+        for (let k = 0; k < 8; k++) { const an = k * Math.PI / 4 + t * 3, r0 = 46 + (0.7 - mini.spark) * 40; poly([[cx + Math.cos(an) * r0, cy + Math.sin(an) * r0], [cx + Math.cos(an) * (r0 + 12), cy + Math.sin(an) * (r0 + 12)]]); }
+      }
+      c.textAlign = 'left'; c.textBaseline = 'top'; c.font = `13px ${FONT}`; c.fillStyle = 'rgba(255,243,214,0.45)'; c.fillText('Übungsplatz', 14, 10);
+    } finally { ctx = keep; }
+  }
+  function miniMug(c) {   // gezeichneter Mini-Maßkrug (kein Emoji)
+    c.fillStyle = '#f0a81e'; rrect(-12, -14, 24, 30, 5); c.fill();
+    c.strokeStyle = '#fff3d6'; c.lineWidth = 3; rrect(-12, -14, 24, 30, 5); c.stroke();
+    c.beginPath(); c.arc(14, 1, 7, -Math.PI / 2, Math.PI / 2); c.stroke();
+    c.fillStyle = '#fffaf0'; circle(-7, -15, 6); circle(1, -17, 7); circle(9, -15, 5);
   }
   $('padBtn').addEventListener('click', () => { padMode = !padMode; store.set('padMode', padMode); syncPad(g, false); toast(padMode ? 'Controller-Modus an – schau auf den großen Bildschirm' : 'Controller-Modus aus', 2000); });
+  // Am PC: Mauszeiger verschwindet nach kurzer Zeit ohne Bewegung und kommt bei Bewegung sofort zurück
+  if (!coarse) {
+    let mouseT = 0;
+    const showMouse = () => { document.documentElement.classList.remove('nomouse'); clearTimeout(mouseT); mouseT = setTimeout(() => document.documentElement.classList.add('nomouse'), 2500); };
+    addEventListener('mousemove', showMouse, {passive: true}); addEventListener('mousedown', showMouse, {passive: true});
+    showMouse();
+  }
   // Gast: eigenes Controller-Abzeichen oben rechts (Farbe + Zeichen) – so weiß jeder, welches Handy wen steuert
   let myBadge = null;
   function showBadge(c) {
@@ -5682,9 +5964,10 @@ var MOB = (() => {
     releaseAll();
     $('pauseBtn').style.visibility = ''; $('specBar').style.visibility = '';
     $('touch').classList.toggle('hidden', !m);
-    const spectator = !m && (NET.role === 'host' || NET.role === 'client') && NET.phase !== 'lobby';
+    // Zuschauer-Leiste (Prost, Zuruf) nur auf Gäste-Handys – der Gastgeber ist der große Bildschirm
+    const spectator = !m && NET.role === 'client' && NET.phase !== 'lobby';
     $('specBar').classList.toggle('hidden', !spectator);
-    $('pauseBtn').classList.toggle('hidden', !m && !spectator);
+    $('pauseBtn').classList.toggle('hidden', !m && !spectator && !(NET.role === 'host' && NET.phase !== 'lobby'));
     layoutTouch();
   }
   function mkBtn(id, cls, txt) {
@@ -5692,18 +5975,71 @@ var MOB = (() => {
     $('touch').appendChild(el); return el;
   }
   function place(el, x, y, s) { el.style.left = (x - s / 2) + 'px'; el.style.top = (y - s / 2) + 'px'; el.style.width = el.style.height = s + 'px'; return {x, y, r: s / 2}; }
+  // längliche Knöpfe (Pille): Trefferprüfung über das Rechteck
+  function placeR(el, x, y, w, h) {
+    el.style.left = (x - w / 2) + 'px'; el.style.top = (y - h / 2) + 'px'; el.style.width = w + 'px'; el.style.height = h + 'px';
+    el.style.borderRadius = Math.min(w, h) / 2 + 'px'; return {x, y, w, h, yMin: -1e9, yMax: 1e9};
+  }
+  // Zwei Knopf-Anordnungen für ein Handy = eine Ameise (umschaltbar, wird gemerkt):
+  //  'rand'  – wie am Anfang ganz außen, aber größer und nach oben verlängert (lange Pillen)
+  //  'mitte' – große runde Knöpfe, zur Mitte gerückt
+  let touchLay = store.get('touchLay', 'rand') === 'mitte' ? 'mitte' : 'rand';
+  const LAY_TXT = {rand: 'Knöpfe außen', mitte: 'Knöpfe mittig'};
+  function syncLayBtn() {
+    const b = $('layBtn'); if (!b) return;
+    b.classList.toggle('hidden', touchMode !== 'one' || !(mode === 'play' || mode === 'remote'));
+    b.innerHTML = `<i class="li ${touchLay}"><b></b><b></b><b></b></i>${LAY_TXT[touchLay]}`;
+  }
+  $('layBtn').addEventListener('click', () => {
+    touchLay = touchLay === 'rand' ? 'mitte' : 'rand'; store.set('touchLay', touchLay);
+    document.querySelectorAll('input[name=touchLay]').forEach(el => { el.checked = el.value === touchLay; });
+    releaseAll(); layoutTouch(); syncLayBtn(); toast(touchLay === 'rand' ? 'Knöpfe außen – lang nach oben gezogen' : 'Knöpfe mittig – groß und rund', 1800);
+  });
+  function layoutRand(vw, vh, strip, pad) {
+    const sbm = view.sb || 0;
+    const bottom = vh - sbm - (pad ? Math.max(14, vh * 0.07) : 8);
+    const bh = pad ? clamp(vh * 0.5, 150, 340) : clamp(strip - 12, 64, 170);
+    const bw = pad ? clamp(vw * 0.12, 72, 150) : clamp(vw * 0.1, 64, 130);
+    const gap = bw * 0.14, cy = bottom - bh / 2, js = bw * 1.3, ss = bw * 0.9;
+    const padL = view.sl + 12, padR = view.sr + 12, moveLeft = !S.lefty;
+    // Laufen ganz außen
+    const x0 = moveLeft ? padL : vw - padR - 2 * bw - gap;
+    const bL = mkBtn('l', 'move', '◀'), bR = mkBtn('r', 'move', '▶');
+    placeR(bL, x0 + bw / 2, cy, bw, bh); placeR(bR, x0 + bw * 1.5 + gap, cy, bw, bh);
+    bL.style.fontSize = bR.style.fontSize = Math.round(bw * 0.4) + 'px';
+    const split = x0 + bw + gap / 2;
+    // Sprung ganz außen auf der anderen Seite, daneben eine Säule: ⚡ oben, 🍺 unten
+    const dir = moveLeft ? -1 : 1;
+    const jx = moveLeft ? vw - padR - js / 2 : padL + js / 2;
+    const bJ = mkBtn('j', 'jump', 'SPRUNG'); placeR(bJ, jx, cy, js, bh); bJ.style.fontSize = Math.round(js * 0.19) + 'px';
+    const colX = jx + dir * (js / 2 + gap + ss / 2), hh = (bh - gap) / 2;
+    const bK = mkBtn('k', 'kn', '⚡'), bT = mkBtn('t', 'thr', '🍺');
+    const kPos = placeR(bK, colX, cy - (hh + gap) / 2, ss, hh), tPos = placeR(bT, colX, cy + (hh + gap) / 2, ss, hh);
+    kPos.yMax = cy; tPos.yMin = cy;   // obere Hälfte der Säule = ⚡, untere = 🍺
+    bT.style.fontSize = bK.style.fontSize = Math.round(Math.min(ss, hh) * 0.44) + 'px';
+    btns[0] = {l: bL, r: bR, j: bJ, t: bT, k: bK};
+    const moveEdge = moveLeft ? x0 + 2 * bw + gap : x0, actEdge = colX - dir * ss / 2;
+    const border = moveLeft ? Math.min(Math.max(moveEdge + 10, vw * 0.42), actEdge - 10) : Math.max(Math.min(moveEdge - 10, vw * 0.58), actEdge + 10);
+    const top = vh * 0.24;
+    zones.push({slot: 0, kind: 'move', x0: moveLeft ? 0 : border, x1: moveLeft ? border : vw, y0: top, split});
+    zones.push({slot: 0, kind: 'act', x0: moveLeft ? border : 0, x1: moveLeft ? vw : border, y0: top, t: tPos, k: kPos});
+  }
   function layoutTouch() {
     const T = $('touch'); T.innerHTML = ''; zones = []; btns = {};
     const pb = $('pauseBtn'), sb = $('specBar');
     pb.style.left = (view.sl + 10) + 'px'; pb.style.top = (view.st + 10) + 'px';
     const pd = $('padBtn'); pd.style.left = (view.sl + 62) + 'px'; pd.style.top = (view.st + 10) + 'px';
+    const ly = $('layBtn'); ly.style.left = (view.sl + 114) + 'px'; ly.style.top = (view.st + 10) + 'px';
     const ni = $('netInfo'); ni.style.left = (view.sl + 10) + 'px'; ni.style.top = (view.st + 60) + 'px';
     sb.style.right = (view.sr + 12) + 'px'; sb.style.left = (view.sl + 64) + 'px'; sb.style.bottom = (view.sb + 12) + 'px';
     sb.style.height = (stripCss() - view.sb - 24) + 'px';
+    syncLayBtn();
+    if (!ly.classList.contains('hidden')) { ni.style.left = (view.sl + 114 + ly.offsetWidth + 10) + 'px'; ni.style.top = (view.st + 22) + 'px'; }   // Ping neben die Knopf-Wahl
     if (!touchMode) return;
     const vw = view.vw || innerWidth, vh = view.vh || innerHeight;
     const one = touchMode === 'one';
     const strip = stripCss() - (view.sb || 0);
+    if (one && touchLay === 'rand') return layoutRand(vw, vh, strip, padShown);
     // Ein Spieler: große Knöpfe, etwas zur Mitte gerückt – die Daumen müssen nicht bis an den Rand.
     // Im Controller-Modus (kein Spielbild) noch größer und auf halber Höhe.
     const pad = one && padShown;
@@ -5735,7 +6071,7 @@ var MOB = (() => {
       bT.style.fontSize = bK.style.fontSize = Math.round(ss * 0.42) + 'px';
       btns[slot] = {l: bL, r: bR, j: bJ, t: bT, k: bK};
       // Trefferzonen: großzügig, damit man nicht genau zielen muss
-      const moveEdge = moveLeft ? cR + bs / 2 : cL - bs / 2, actEdge = one ? kPos.x - dir * kPos.r : jx - (moveLeft ? 1 : -1) * js / 2;
+      const moveEdge = moveLeft ? cR + bs / 2 : cL - bs / 2, actEdge = one ? kPos.x - dir * kPos.r : jx - (moveLeft ? 1 : -1) * js / 2;   // (runde Knöpfe)
       const border = one ? (moveLeft ? Math.max(moveEdge + 10, vw * 0.4) : Math.min(moveEdge - 10, vw * 0.6)) : (moveEdge + actEdge) / 2;
       zones.push({slot, kind: 'move', x0: moveLeft ? x0 : border, x1: moveLeft ? border : x1, y0: top, split});
       zones.push({slot, kind: 'act', x0: moveLeft ? border : x0, x1: moveLeft ? x1 : border, y0: top, t: tPos, k: kPos});
@@ -5745,7 +6081,7 @@ var MOB = (() => {
     for (const z of zones) {
       if (x < z.x0 || x >= z.x1 || y < z.y0) continue;
       if (z.kind === 'move') return {slot: z.slot, b: x < z.split ? 'l' : 'r', move: true};
-      const near = (p, extra) => Math.hypot(x - p.x, y - p.y) < p.r + extra;
+      const near = (p, extra) => p.w ? Math.abs(x - p.x) <= p.w / 2 + extra && y >= p.yMin && y <= p.yMax : Math.hypot(x - p.x, y - p.y) < p.r + extra;
       if (near(z.k, 10)) return {slot: z.slot, b: 'k'};
       if (near(z.t, 10)) return {slot: z.slot, b: 't'};
       return {slot: z.slot, b: 'j'};
@@ -6350,6 +6686,11 @@ var MOB = (() => {
   syncLanOpt(); lanEl.addEventListener('change', () => NET.setLan(lanEl.checked));
   bind('optPredict', 'predict');
   bind('optMusic', 'music'); $('optMusic').addEventListener('change', syncMusicBtn); syncMusicBtn(); bind('optMusicGuest', 'musicGuest'); bind('optSfx', 'sfx'); bind('optLefty', 'lefty'); bind('optVib', 'vib'); bind('optFs', 'fs');
+  bind('optReplay', 'replay'); replayOn = S.replay; $('optReplay').addEventListener('change', () => { replayOn = S.replay; });
+  document.querySelectorAll('input[name=touchLay]').forEach(el => {
+    el.checked = el.value === touchLay;
+    el.addEventListener('change', () => { if (el.checked) { touchLay = el.value; store.set('touchLay', touchLay); layoutTouch(); } });
+  });
   document.querySelectorAll('input[name=gfx]').forEach(el => {
     el.checked = el.value === S.gfx;
     el.addEventListener('change', () => { S.gfx = el.value; store.set('gfx', S.gfx); autoLow = false; slowSec = 0; fit(); });
@@ -6474,6 +6815,8 @@ var LOCAL = (() => {
         t: btn(2) || btn(1),
         k: btn(3) || btn(4) || btn(5),
         sp: btn(6) || btn(7), start: btn(9), a: btn(0),
+        // fürs Menü: Richtungen und Zurück
+        nu: btn(12) || ay < -0.6, nd: btn(13) || ay > 0.6, nl: btn(14) || ax < -0.6, nr: btn(15) || ax > 0.6, bk: btn(1),
       };
     });
     for (const k in pads) if (!seen.has(+k)) delete pads[k];
@@ -6549,7 +6892,81 @@ var LOCAL = (() => {
       else if (startHit && mode === 'pause') resumeGame();
     }
     for (const c of [0, 1]) if (!used.has(c)) { release(c); if (bots[c]) { for (const b in bots[c].keys) bots[c].press(b, false); delete bots[c]; } }
+    menuNav();
   }
+
+  // ------------------------------------------------------------ Menüs mit dem Controller bedienen
+  // Steuerkreuz/Stick wählt aus (oben/unten/links/rechts zum nächsten Knopf), A drückt, B geht zurück.
+  // Gilt überall außer im laufenden Spiel – Start pausiert dort wie gehabt.
+  const navHeld = {};   // Richtung -> {t: nächste Wiederholung}
+  let navEl = null;
+  const navSel = 'button, select, input[type=radio], input[type=checkbox], input[type=text], .seat, [data-nav]';
+  function navCands() {
+    return Array.from(document.querySelectorAll(navSel)).filter(el => {
+      if (el.disabled || el.closest('.hidden')) return false;
+      const r = el.getBoundingClientRect(); if (r.width < 4 || r.height < 4) return false;
+      if (r.bottom < 0 || r.top > innerHeight || r.right < 0 || r.left > innerWidth) return false;
+      const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);   // nicht verdeckt?
+      return hit && (hit === el || el.contains(hit) || hit.contains(el) || (hit.closest('label') && hit.closest('label').contains(el)));
+    });
+  }
+  const center = el => { const r = el.getBoundingClientRect(); return {x: r.left + r.width / 2, y: r.top + r.height / 2}; };
+  let navVis = null;
+  function navFocus(el) {
+    if (navVis) navVis.classList.remove('padFocus');
+    navEl = el; navVis = null; if (!el) return;
+    navVis = el.closest('label') || el;   // Häkchen/Optionen: den ganzen Kasten markieren
+    navVis.classList.add('padFocus');
+    try { navVis.scrollIntoView({block: 'nearest', inline: 'nearest'}); } catch (err) { /* egal */ }
+  }
+  function navMove(dx, dy) {
+    const C = navCands(); if (!C.length) return;
+    if (!navEl || !C.includes(navEl)) {   // erster Druck: den wichtigsten Knopf nehmen (oben links)
+      return navFocus(C.slice().sort((a, b) => center(a).y - center(b).y || center(a).x - center(b).x)[0]);
+    }
+    if (navEl.tagName === 'SELECT' && dx) {   // Auswahlliste: links/rechts blättert
+      const n = navEl.options.length; navEl.selectedIndex = (navEl.selectedIndex + dx + n) % n; navEl.dispatchEvent(new Event('change', {bubbles: true})); return;
+    }
+    const o = center(navEl);
+    let best = null, bs = 1e9;
+    for (const el of C) {
+      if (el === navEl) continue;
+      const c = center(el), ax = c.x - o.x, ay = c.y - o.y;
+      const along = dx ? ax * dx : ay * dy, side = dx ? Math.abs(ay) : Math.abs(ax);
+      if (along < 8) continue;
+      const sc = along + side * 2.2;
+      if (sc < bs) { bs = sc; best = el; }
+    }
+    if (best) navFocus(best);
+  }
+  function navBack() {
+    const C = navCands();
+    const back = C.find(el => /back|Back|cupLobby|aiBack|Close|close|cerSkip/.test(el.id || '') || /^(✕|×|Zurück|Abbrechen|Schließen)/.test((el.textContent || '').trim()));
+    if (back) back.click(); else document.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape', code: 'Escape', bubbles: true}));
+  }
+  function menuNav() {
+    if (mode === 'play' || mode === 'remote') { if (navEl) navFocus(null); return; }
+    const now = performance.now();
+    for (const k in pads) {
+      const P = pads[k], dev = 'pad' + k;
+      if (joinWait && NET.role === 'host' && !roomLocals().some(m => m.local === dev)) continue;   // Lobby: A = mitspielen
+      for (const [d, dx, dy] of [['nu', 0, -1], ['nd', 0, 1], ['nl', -1, 0], ['nr', 1, 0]]) {
+        const key = k + d;
+        if (P.b[d]) {
+          if (!navHeld[key]) { navHeld[key] = now + 380; navMove(dx, dy); }
+          else if (now >= navHeld[key]) { navHeld[key] = now + 140; navMove(dx, dy); }
+        } else delete navHeld[key];
+      }
+      if (P.b.a && !P.prev.a) {
+        const C = navCands();
+        if (!navEl || !C.includes(navEl)) navMove(0, 1);
+        else if (navEl.tagName === 'INPUT' && navEl.type === 'text') navEl.focus();
+        else navEl.click();
+      }
+      if (P.b.bk && !P.prev.bk) navBack();
+    }
+  }
+  addEventListener('mousemove', () => { if (navEl) navFocus(null); }, {passive: true});
 
   // Lokaler Mehrspieler: im Namen-Fenster zeigen, welche Controller erkannt sind und wie sie belegt sind
   // (Browser melden einen Controller erst, wenn einmal eine Taste gedrückt wurde)
